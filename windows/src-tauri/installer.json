@@ -1,0 +1,11 @@
+{
+  "bundle": {
+    "resources": {
+      "../../target/release/agentsdash.exe": "agentsdash-cli.exe",
+      "../../LICENSE": "LICENSE.txt",
+      "../../THIRD-PARTY-LICENSES.txt": "THIRD-PARTY-LICENSES.txt",
+      "../../mac/Resources/SessionLogos/LICENSE.txt": "SessionLogos-LICENSE.txt",
+      "../../src/eval/dubias/LICENSE": "Dubias-LICENSE.txt"
+    }
+  }
+}

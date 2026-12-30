@@ -1,0 +1,646 @@
+/* The stepper follows the date into the toolbar when a day is opened. */
+:is(.page-actions, .history-page) .stepper {
+  flex: none;
+  display: flex;
+  gap: 4px;
+}
+
+.history-page {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+
+  b {
+    font-weight: 600;
+  }
+  p {
+    margin: 0;
+    padding: 16px;
+    text-align: center;
+  }
+  p > .spinner {
+    display: inline-block;
+  }
+  .mauve {
+    color: var(--mauve);
+  }
+  .line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    white-space: nowrap;
+  }
+  .bar {
+    flex: none;
+    height: 44px;
+    padding: 0 var(--margin);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--fill-banner);
+    white-space: pre;
+
+    > b {
+      font-size: var(--text-title);
+    }
+  }
+
+  .calendar-range {
+    flex: none;
+    height: 38px;
+    padding-inline: var(--margin);
+    .report-popup { left: 0; right: auto; }
+  }
+  .work-title {
+    display: grid;
+    gap: 1px;
+    line-height: 14px;
+    b { font-size: var(--text-title); }
+  }
+  .index-bar {
+    height: 40px;
+    gap: 12px;
+    font-size: 12px;
+
+    > .progress {
+      width: 105px;
+    }
+  }
+  .index {
+    position: relative;
+    display: flex;
+    font-weight: 500;
+  }
+  .coverage {
+    top: 27px;
+    right: auto;
+    left: -4px;
+    width: 510px;
+    display: grid;
+    gap: 12px;
+    padding: 18px;
+    font-weight: 400;
+
+    .agent {
+      width: 105px;
+    }
+    > .hint {
+      line-height: 1.45;
+      white-space: normal;
+    }
+  }
+
+  .metrics {
+    display: flex;
+
+    > * {
+      flex: 1;
+      min-width: 0;
+      height: clamp(72px, 10cqh, 96px);
+      padding: 0 var(--margin);
+      display: grid;
+      align-content: center;
+      gap: 9px;
+      white-space: pre;
+    }
+    > * + * {
+      border-left: var(--hairline) solid var(--line);
+    }
+    > [aria-pressed="true"] {
+      background: color-mix(in srgb, var(--aqua) 7%, transparent);
+      box-shadow: inset 0 -2px var(--aqua);
+
+      .name {
+        color: var(--aqua);
+      }
+    }
+    &.day > * {
+      height: clamp(84px, 12cqh, 110px);
+    }
+    .name {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+    }
+    .icon {
+      color: var(--accent);
+    }
+    .figure {
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      overflow: hidden;
+      font-size: 24px;
+      font-weight: 600;
+      line-height: 28px;
+    }
+    small {
+      margin-left: 5px;
+      color: var(--secondary-ink);
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1;
+    }
+    .cut {
+      white-space: pre;
+    }
+  }
+  .spark {
+    flex: 1 1 40px;
+    min-width: 40px;
+    max-width: 112px;
+    height: 26px;
+    display: flex;
+    align-items: flex-end;
+
+    i {
+      width: calc(var(--slot) * 0.66);
+      margin-right: calc(var(--slot) * 0.34);
+      min-height: 1px;
+      border-radius: 1px;
+      background: var(--accent);
+    }
+    &.none {
+      height: 0;
+      border-top: 1px dashed var(--line);
+    }
+  }
+
+  /* The calendar beside the working hours. Their rows of weekdays are in one line. */
+  .plots {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) var(--hairline) minmax(0, 1fr);
+  }
+  .activity,
+  .work {
+    min-width: 0;
+    padding: clamp(8px, 3cqh - 13px, 18px) var(--margin);
+    display: grid;
+    align-content: start;
+    gap: 10px;
+  }
+  .head {
+    height: 27px;
+    gap: 12px;
+
+    > b {
+      font-size: var(--text-title);
+    }
+    > .segments {
+      margin-left: 4px;
+    }
+    .fitting {
+      text-align: right;
+    }
+  }
+  .plot {
+    position: relative;
+    --day-height: clamp(16px, round(2.1cqh, 1px), 28px);
+    height: calc(7 * var(--day-height));
+    margin: 20px 0 0 40px;
+
+    > svg {
+      width: 100%;
+      overflow: visible;
+    }
+    text {
+      fill: var(--secondary-ink);
+      font-size: 11px;
+      text-anchor: end;
+      white-space: pre;
+    }
+    .when {
+      fill: var(--primary-ink);
+      font-weight: 500;
+    }
+  }
+  .axis,
+  .weekdays {
+    color: var(--secondary-ink);
+    font-size: 11px;
+    white-space: nowrap;
+  }
+  .axis {
+    position: absolute;
+    inset: -20px 0 auto;
+    height: 20px;
+
+    span {
+      position: absolute;
+    }
+  }
+  .weekdays {
+    position: absolute;
+    top: 0;
+    left: -40px;
+    display: grid;
+    line-height: var(--day-height);
+  }
+  .plot-footer {
+    min-width: 0;
+    margin-left: 40px;
+    display: grid;
+    grid-template-rows: 23px 23px;
+    gap: 3px;
+    font-size: 12px;
+  }
+  .plot-key {
+    position: relative;
+    min-width: 0;
+
+    /* The ring of a color needs room beside the first one. */
+    > .line {
+      height: 23px;
+      margin-left: -4px;
+      padding-left: 4px;
+      gap: 0;
+      overflow: hidden;
+
+      > * {
+        flex: none;
+      }
+      > * + * {
+        margin-left: 20px;
+      }
+      > .close {
+        margin-left: 12px;
+      }
+      > .others {
+        margin-left: 14px;
+      }
+    }
+    &.hint {
+      line-height: 23px;
+    }
+  }
+  .chip,
+  .legend .line .line {
+    gap: 5px;
+  }
+  .others {
+    gap: 4px;
+  }
+  .chip i {
+    width: 11px;
+    height: 11px;
+    border-radius: 3px;
+
+    &.lit {
+      outline: 1.5px solid var(--primary-ink);
+      outline-offset: 1px;
+    }
+  }
+  .others-list {
+    top: 27px;
+    right: auto;
+    display: grid;
+    gap: 12px;
+    max-height: 320px;
+    padding: 15px;
+    overflow: auto;
+    font-size: 12px;
+    white-space: pre;
+  }
+  .plot-key .heat-scale {
+    gap: 6px;
+    color: var(--secondary-ink);
+    font-size: 11px;
+
+    .line {
+      gap: 0;
+    }
+    i {
+      width: 12px;
+      height: 10px;
+
+      &:first-child {
+        border-radius: 3px 0 0 3px;
+      }
+      &:last-child {
+        border-radius: 0 3px 3px 0;
+      }
+      &.lit {
+        position: relative;
+        border-radius: 3px;
+        outline: 1.5px solid var(--primary-ink);
+      }
+    }
+  }
+  .facts {
+    position: relative;
+
+    .line {
+      height: 23px;
+      gap: 7px;
+      white-space: pre;
+    }
+    > .line:first-child {
+      gap: 20px;
+    }
+    .wide {
+      gap: 14px;
+    }
+    .reading {
+      position: absolute;
+      inset: 0;
+    }
+  }
+  .fitting {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    white-space: pre;
+  }
+
+  /* One period of the calendar. The list scrolls within the height of the summary. */
+  .breakdown {
+    display: grid;
+    grid-template-columns: clamp(355px, 31cqw, 420px) var(--hairline) minmax(0, 1fr);
+
+    .ranks {
+      min-height: 235px;
+    }
+    .rows {
+      flex: 0 1 auto;
+      max-height: clamp(6 * var(--rank-height), 38cqh - 80px, 12 * var(--rank-height));
+    }
+  }
+  .breakdown-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px 18px;
+    font-size: var(--text-hint);
+    .pair {
+      gap: 5px;
+      white-space: nowrap;
+    }
+  }
+  .summary {
+    min-width: 0;
+    padding: 14px var(--margin);
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+
+    strong {
+      font-size: 24px;
+      font-weight: 600;
+    }
+    .value {
+      user-select: text;
+    }
+    .mix-body { margin-top: 5px; }
+    .mix-key { margin-right: 0; }
+    .mix-key button { min-height: 16px; }
+    .tool { padding-inline: 8px; }
+    > .hint {
+      line-height: 1.35;
+    }
+  }
+  .pair {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  /* Numbers of another period keep the layout and do not show. */
+  .waiting {
+    .value,
+    .pair .secondary,
+    .hint,
+    .rows .cut,
+    .rows .who + span,
+    .rows .who ~ span {
+      border-radius: 4px;
+      color: transparent;
+      background: var(--line);
+    }
+    .mix,
+    .series-mark,
+    .track i {
+      visibility: hidden;
+    }
+  }
+
+  .ranks {
+    --rank-height: clamp(42px, 6cqh, 62px);
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+
+    .rows {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+    }
+  }
+  .rank {
+    width: 100%;
+    height: var(--rank-height);
+    padding: 0 var(--margin);
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(85px, 1fr) minmax(82px, 1fr) minmax(94px, 1fr) minmax(76px, 1fr);
+    align-items: center;
+    gap: 8px;
+    text-align: right;
+
+    .who,
+    .who .cut {
+      text-align: left;
+    }
+    .who > :first-child {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 500;
+    }
+    .model-name {
+      gap: 8px;
+    }
+  }
+  .narrow .rank {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .track {
+    display: block;
+    height: 4px;
+    margin-top: 7px;
+    border-radius: 2px;
+    background: var(--line);
+
+    i {
+      display: block;
+      height: 100%;
+      border-radius: 2px;
+    }
+  }
+  .rows .rank,
+  button.session-line {
+    box-shadow: inset 0 calc(-1 * var(--hairline)) var(--line);
+
+    &:hover:not(:disabled) {
+      background: var(--fill-row-hover);
+    }
+  }
+  .heads {
+    background: var(--fill-list);
+    color: var(--secondary-ink);
+    font-size: 12px;
+    font-weight: 500;
+
+    button {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 4px;
+      white-space: nowrap;
+
+      &:first-child {
+        justify-content: flex-start;
+      }
+      &:not(.aqua):hover {
+        color: var(--primary-ink);
+      }
+    }
+  }
+  .rank.heads {
+    height: 34px;
+  }
+
+  /* One day: its hours, then its sessions. */
+  .hours {
+    height: clamp(230px, 35cqh, 390px);
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) var(--hairline) minmax(0, 1fr);
+  }
+  .hour-chart {
+    min-width: 0;
+    min-height: 0;
+    padding: clamp(8px, 2cqh - 4px, 16px) var(--margin);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    > .line {
+      flex: none;
+      gap: 10px;
+    }
+    > .legend {
+      height: 19px;
+      gap: 12px;
+      font-size: 12px;
+    }
+    .legend .plot-key {
+      flex: 1;
+
+      > .line {
+        height: 19px;
+
+        > * + * {
+          margin-left: 12px;
+        }
+      }
+    }
+  }
+  .session-line {
+    width: 100%;
+    height: clamp(48px, 6cqh, 58px);
+    padding: 0 var(--margin);
+    display: grid;
+    grid-template-columns: minmax(0, 2.4fr) minmax(126px, 1fr) minmax(132px, 1fr) minmax(118px, 1fr) minmax(126px, 1fr) 12px;
+    align-items: center;
+    gap: 12px;
+    white-space: pre;
+
+    &.heads {
+      height: 32px;
+
+      :nth-child(2) {
+        justify-content: flex-start;
+      }
+    }
+    > span:not(.who) {
+      display: grid;
+      justify-items: end;
+      gap: 3px;
+    }
+    > :nth-child(2):not(button) {
+      justify-items: start;
+    }
+    .who {
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+
+      > span {
+        min-width: 0;
+        display: grid;
+        gap: 4px;
+      }
+    }
+    strong {
+      font-size: 13.5px;
+      font-weight: 600;
+
+      > span {
+        display: inline-block;
+        margin-right: 5px;
+      }
+    }
+    b {
+      margin-left: 6px;
+      font-size: 12.5px;
+      font-weight: 500;
+    }
+  }
+  .foot {
+    height: 42px;
+    padding: 0 var(--margin);
+  }
+  .kept {
+    padding: 0 0 12px;
+  }
+
+  .placeholder {
+    i {
+      display: block;
+      border-radius: 4px;
+      background: var(--line);
+    }
+    .metrics > * {
+      gap: 12px;
+    }
+    .lines {
+      padding: 0 20px;
+      display: grid;
+      align-content: center;
+      gap: 8px;
+
+      i {
+        height: 20px;
+      }
+    }
+  }
+}
+
+@container window (width < 1060px) {
+  .history-page .metrics:not(.day) {
+    .figure { font-size: 20px; }
+    small { margin-left: 3px; font-size: 13px; }
+    .spark { min-width: 34px; flex-basis: 34px; }
+  }
+}
+@container window (height < 820px) {
+  .history-page {
+    .index-bar, .calendar-range { height: 34px; }
+    .metrics > * { gap: 6px; }
+    .activity, .work { gap: 6px; }
+    .breakdown .bar { height: 39px; }
+  }
+}

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleIdentifier</key><string>local.agentsdash.monitor.menubar</string>
+<key>CFBundleName</key><string>agentsDash Menu Bar</string>
+<key>CFBundleExecutable</key><string>agentsDashMenuBar</string>
+<key>CFBundleShortVersionString</key><string>0.5.0</string>
+<key>CFBundleVersion</key><string>10</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleIconFile</key><string>AppIcon</string>
+<key>CFBundleIconName</key><string>AppIcon</string>
+<key>LSMinimumSystemVersion</key><string>26.0</string>
+<key>LSUIElement</key><true/>
+<key>NSLocalNetworkUsageDescription</key><string>agentsDash connects directly to your other computers to keep your usage history the same on all of them.</string>
+<key>NSSupportsLiveActivities</key><true/>
+<key>CFBundleURLTypes</key><array><dict>
+<key>CFBundleURLName</key><string>local.agentsdash.monitor.menubar</string>
+<key>CFBundleURLSchemes</key><array><string>agentsdash</string></array>
+</dict></array>
+</dict></plist>

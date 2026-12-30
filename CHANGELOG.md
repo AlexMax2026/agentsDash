@@ -1,0 +1,25 @@
+# Release history
+
+## 0.5.0
+
+Follow Codex, Claude Code and Antigravity sessions, compare usage and estimated costs, and see which local processes, build caches and ports are still in use.
+
+在一个桌面应用中查看 Codex、Claude Code 和 Antigravity 会话，对比用量与估算费用，检查本机进程、构建缓存和端口占用。
+
+### Highlights
+
+- Sort sessions by status or project and inspect subagents alongside their parent session.
+- Choose Modern for Apple silicon on macOS 26 or later, Classic for Apple silicon starting at macOS 14, or the Windows x64 installer.
+- Open **Annual** from December 25 through January 7 for your Annual Token Review. Export a PNG locally and, if you like, [star the project on GitHub](https://github.com/AlexMax2026/agentsDash).
+- Pair trusted computers with a temporary code in Settings. Sync is optional and can include account email addresses. See PRIVACY.md before pairing.
+- Compare models, explore usage history and track weekly allowances separately when you change plans. Cost estimates can differ from your actual bill.
+- Inspect local resources before choosing what to stop or clean up. Automatic cleanup starts off.
+
+### 主要功能
+
+- 按状态或项目整理会话，在主会话中查看子代理的活动。
+- Apple 芯片 Mac 可选 Modern（macOS 26 起）或 Classic（macOS 14 起）。Windows 提供 x64 安装包。
+- 每年 12 月 25 日至次年 1 月 7 日，打开 **Annual** 查看年度 Token 回顾，可将长图导出为本地 PNG。导出后也可以[前往 GitHub 给项目加星](https://github.com/AlexMax2026/agentsDash)。
+- 可在设置中用临时配对码连接信任的电脑。同步默认关闭，开启后可能共享账号邮箱。配对前请阅读 PRIVACY.md。
+- 对比模型、回顾用量并查看订阅额度。变更套餐后，按不同套餐分别估算每周额度。费用为估算值，实际金额以服务商账单为准。
+- 查看本机资源占用后，自行选择要停止或清理的项目。自动清理默认关闭。

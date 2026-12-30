@@ -1,0 +1,51 @@
+#page { display:flex; flex-direction:column; min-height:0; }
+.annual-tools, .annual-tools label { display:flex; align-items:center; gap:9px; }
+.annual-tools {
+  flex:none; white-space:nowrap; min-height:52px; padding:8px var(--margin); gap:12px; font-size:12px;
+  background:var(--fill-toolbar); border-bottom:1px solid var(--line); color:var(--secondary-ink);
+}
+#page button, .annual-tools label { cursor:pointer; }
+.annual-tools label { gap:4px; }
+.page-actions .release-link { margin-left:8px; font-size:12px; color:var(--aqua); text-decoration:none; font-weight:550; }
+.release-link:hover { text-decoration:underline; }
+.annual-tools .segments button { padding-inline:9px; }
+.version-sheet { padding:18px; border:1px solid var(--line); background:var(--pane); color:var(--primary-ink);
+  border-radius:16px; width:min(95vw,calc(137vh - 120px),1320px); max-height:96vh; }
+.version-sheet::backdrop { background:#000a; }
+.version-sheet header { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+.version-sheet h2 { margin:0; font-size:17px; }
+.versions { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+.versions button { text-align:center; font-size:14px; border-radius:8px; font-weight:600; padding:4px; }
+.versions button:is(:hover,[aria-pressed=true]) { box-shadow:0 0 0 2px var(--aqua); color:var(--aqua); }
+.versions canvas { display:block; width:100%; margin-top:8px; border-radius:5px; }
+@container window (width < 1090px) {
+  .annual-tools { gap:8px; }
+  .annual-tools .segments button { padding-inline:7px; }
+}
+.annual-tools button:hover { box-shadow:0 0 0 2px var(--aqua); }
+#download { --fill:var(--aqua); padding:0 14px; height:32px; font-size:13px; }
+#method { color:var(--primary-ink); }
+#file-status { margin-left:auto; font-variant-numeric:tabular-nums; text-align:right; line-height:16px; }
+#file-status a { display:block; color:var(--aqua); font-weight:600; text-underline-offset:2px; }
+.annual-scroll {
+  flex:1; min-height:0; overflow-y:auto; scrollbar-width:thin; position:relative;
+  background:radial-gradient(ellipse at top, var(--fill-hover), transparent 84%),var(--window);
+  padding:20px 0 32px;
+}
+.poster-page { position:relative; margin:auto; width:clamp(780px,78%,936px); }
+.poster-page a { position:absolute; left:4.5%; top:5.5%; height:2.8%; width:48%; border-radius:6px; }
+.poster-page a.repo-code { left:55.45%; top:1.18%; width:12.33%; height:5.7%; }
+.poster-page a:hover { box-shadow:0 0 0 1px #fff9; }
+#poster { display:block; width:100%; height:auto; border-radius:12px; box-shadow:0 10px 38px #0003,0 0 0 1px var(--line); }
+#inspect {
+  position:absolute; pointer-events:none; z-index:3; background:var(--pane); color:var(--primary-ink);
+  border:1px solid var(--line); box-shadow:0 5px 23px #0003; padding:10px 13px; white-space:pre-line;
+  border-radius:10px; font-size:13px; line-height:1.6; font-variant-numeric:tabular-nums;
+}
+.annual-empty { flex:1; display:grid; place-content:center; justify-items:center; gap:9px; }
+.annual-empty a,.method-sheet a { color:var(--aqua); }
+.method-sheet { background:var(--pane); color:var(--primary-ink); border:1px solid var(--line); border-radius:16px; padding:24px; width:490px; font-size:14px; line-height:1.6; }
+.method-sheet h2 { margin:0; font-size:19px; }
+.method-sheet p { color:var(--secondary-ink); }
+.method-sheet::backdrop { background:#0007; }
+.method-sheet button { float:right; }

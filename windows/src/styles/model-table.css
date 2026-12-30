@@ -1,0 +1,325 @@
+/* The table that Model and a session share. ModelTable.tsx sets the widths. */
+.series-mark {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  background: currentColor;
+  mask: var(--logo) center / contain no-repeat;
+}
+.series-mark.plain {
+  width: 8px;
+  height: 8px;
+  margin: 2.5px;
+  border-radius: 50%;
+  mask: none;
+}
+.model-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.period-bars {
+  display: block;
+  svg {
+    width: 100%;
+    height: 100%;
+  }
+}
+.parts-bar {
+  display: flex;
+  gap: 2px;
+  height: 8px;
+  i {
+    border-radius: 2px;
+  }
+}
+
+.model-table {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  white-space: nowrap;
+  font-size: var(--text-row);
+
+  .spot {
+    position: absolute;
+    top: 22px;
+    bottom: 4px;
+    width: var(--cell);
+    border-radius: 5px;
+    background: var(--fill-row-hover);
+    pointer-events: none;
+  }
+  .table-head,
+  .model-row,
+  .shares {
+    flex: none;
+    display: flex;
+    align-items: center;
+  }
+  .table-head,
+  .shares {
+    background: var(--fill-toolbar);
+    font-size: var(--text-hint);
+  }
+  .table-head {
+    height: 50px;
+    color: var(--secondary-ink);
+    font-weight: 500;
+  }
+  .rows {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    scrollbar-width: none;
+  }
+
+  .values {
+    flex: 1;
+    height: 100%;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: var(--gap);
+    text-align: right;
+    > * {
+      flex: none;
+    }
+    > .model-name, .name-date .model-name {
+      width: var(--name);
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    > .seen {
+      width: var(--seen);
+      text-align: left;
+    }
+    > .period-bars,
+    > .axis {
+      width: var(--bars);
+    }
+    > .period-bars {
+      height: clamp(20px, 3cqh, 32px);
+    }
+    > .tokens {
+      width: var(--tokens);
+    }
+    > .cost {
+      width: var(--cost);
+    }
+    > .cached {
+      width: var(--cached);
+    }
+  }
+  .name-date {
+    width: var(--name);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    gap: 1px;
+    .seen { font-size: var(--text-small); color: var(--secondary-ink); }
+    button { height: 22px; display: flex; align-items: center; }
+    .aqua { color: var(--aqua); }
+  }
+  .model-row .name-date .seen { padding-left: 21px; }
+  /* A sorted title with its arrow is wider than its column. It keeps the edge of the numbers. */
+  .table-head .values > button {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 1px;
+    height: 50px;
+    padding-top: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    &.model-name,
+    &.seen {
+      justify-content: flex-start;
+    }
+    &.model-name {
+      font-size: 13px;
+    }
+    &:hover {
+      color: var(--primary-ink);
+    }
+    &.aqua:hover {
+      color: var(--aqua);
+    }
+  }
+  .axis {
+    text-align: left;
+  }
+  .ticks {
+    position: relative;
+    display: block;
+    height: 14px;
+    margin-top: 7px;
+    font-size: 11px;
+    font-weight: 400;
+    > span {
+      position: absolute;
+    }
+  }
+
+  .check {
+    flex: none;
+    display: grid;
+    place-items: center;
+    height: 100%;
+    padding: 0 var(--gap) 0 19px;
+    i {
+      display: grid;
+      place-items: center;
+      width: var(--check);
+      height: var(--check);
+      border: 1.5px solid var(--secondary-ink);
+      border-radius: 4px;
+    }
+    .on {
+      border: 0;
+      color: var(--on-accent);
+      background: var(--aqua);
+    }
+    &:disabled {
+      visibility: hidden;
+    }
+  }
+  .table-head .check {
+    align-items: end;
+    padding-bottom: 8px;
+  }
+
+  .model-row {
+    position: relative;
+    height: clamp(35px, 5.6cqh, 56px);
+    box-shadow: inset 0 calc(-1 * var(--hairline)) var(--line);
+    &:hover {
+      background: var(--fill-row-hover);
+    }
+    &.selected {
+      background: color-mix(in srgb, var(--aqua) 10%, transparent);
+    }
+    &.selected:hover {
+      background: color-mix(in srgb, var(--aqua) 16%, transparent);
+    }
+  }
+  /* The usage of whole runs has no check box. */
+  .extra {
+    background: var(--fill-banner);
+    box-shadow: inset 0 var(--hairline) var(--line);
+    .values {
+      padding-left: calc(19px + var(--check) + var(--gap));
+    }
+  }
+
+  .costs {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 100%;
+    text-align: center;
+    > * {
+      flex: none;
+      width: var(--cell);
+    }
+    > .first:not(:first-child) {
+      margin-left: var(--space);
+    }
+    > [data-cell] {
+      display: flex;
+      align-items: center;
+      height: 100%;
+      padding-inline: 4px;
+    }
+    > .unknown {
+      position: absolute;
+      width: calc(7 * var(--cell) + var(--space));
+      color: var(--secondary-ink);
+      font-size: var(--text-small);
+      pointer-events: none;
+    }
+  }
+  .track {
+    flex: 1;
+    height: 8px;
+    border-radius: 2px;
+    background: var(--fill-hover);
+    i {
+      display: block;
+      height: 100%;
+      min-width: 2px;
+      border-radius: inherit;
+    }
+  }
+  .cost-groups {
+    align-self: start;
+    display: flex;
+    gap: var(--space);
+    padding-top: 10px;
+    text-align: center;
+    > span {
+      display: grid;
+      row-gap: 7px;
+      font-size: var(--text-small);
+      font-weight: 400;
+    }
+    > span:has(.segments) {
+      row-gap: 2px;
+      margin-top: -5px;
+    }
+    .segments {
+      grid-column: 1 / -1;
+      justify-self: center;
+      button { font-size: var(--text-small); height: 21px; padding-inline: 6px; }
+    }
+    b {
+      grid-column: 1 / -1;
+      color: var(--primary-ink);
+      font-size: 12px;
+      font-weight: 600;
+    }
+  }
+  .shares {
+    height: 36px;
+    > .hint {
+      width: var(--start);
+      padding-right: var(--gap);
+      text-align: right;
+    }
+    b {
+      font-weight: 600;
+    }
+  }
+
+  &.session {
+    flex: none;
+    .rows {
+      flex: none;
+      overflow: visible;
+    }
+    .table-head,
+    .model-row {
+      padding-left: 19px;
+    }
+    .model-row {
+      height: 36px;
+    }
+    .shares {
+      height: 32px;
+    }
+  }
+}
+
+.model-page .model-table {
+  &, .rows { flex: 0 1 auto; }
+}
+@container window (height < 690px) {
+  .model-page .model-table {
+    .table-head, .table-head .values > button { height: 46px; }
+    .shares { height: 32px; }
+  }
+}

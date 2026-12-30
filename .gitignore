@@ -1,0 +1,9 @@
+.DS_Store
+/build/
+/target/
+/windows/node_modules/
+/windows/dist/
+/windows/src-tauri/target/
+/windows/src-tauri/gen/
+*.sqlite*
+*.log

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleIdentifier</key><string>local.agentsdash.monitor</string>
+<key>CFBundleName</key><string>agentsDash</string>
+<key>CFBundleExecutable</key><string>agentsDash</string>
+<key>CFBundleShortVersionString</key><string>0.5.0</string>
+<key>CFBundleVersion</key><string>10</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleIconFile</key><string>AppIcon</string>
+<key>CFBundleIconName</key><string>AppIcon</string>
+<key>LSMinimumSystemVersion</key><string>26.0</string>
+<key>NSHighResolutionCapable</key><true/>
+<!-- libmalloc's space-efficient mode (undocumented, read at launch) hands back the heap pages that leaving
+     a page empties, so the window's memory follows the page it shows, not the peaks of every page it loaded.
+     The helpers and the menu bar that the window starts inherit the mode. -->
+<key>LSEnvironment</key><dict><key>MallocSpaceEfficient</key><string>1</string></dict>
+</dict></plist>

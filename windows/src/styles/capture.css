@@ -1,0 +1,141 @@
+/* The settings of the local gateway. */
+.capture {
+  width: 680px;
+  height: 591px;
+  padding: 22px;
+  gap: 15px;
+
+  > .hairline,
+  > .row {
+    flex: none;
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    white-space: nowrap;
+  }
+  .small {
+    font-size: 12px;
+  }
+  .scroll {
+    flex: 1;
+    min-height: 0;
+    padding: 6px 8px 6px 0;
+    display: grid;
+    align-content: start;
+    justify-items: start;
+    gap: 12px;
+    overflow: auto;
+
+    > .row,
+    > .hairline,
+    > .policy,
+    > .review {
+      width: 100%;
+    }
+  }
+  p {
+    margin: 0;
+    line-height: 1.35;
+  }
+  b {
+    font-weight: 600;
+  }
+  .client {
+    width: 96px;
+  }
+  .unit {
+    width: 40px;
+  }
+
+  input:not(.switch),
+  select {
+    min-width: 0;
+    padding: 5px 8px;
+    font: inherit;
+    color: var(--primary-ink);
+    background: var(--fill-banner);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    outline-color: var(--aqua);
+  }
+  select {
+    width: 122px;
+
+    option {
+      background: var(--pane);
+    }
+  }
+  input[type="text"] {
+    flex: 1;
+    width: 100%;
+
+    &::placeholder {
+      color: var(--secondary-ink);
+      opacity: 1;
+    }
+  }
+  input[type="number"] {
+    width: 82px;
+  }
+  .counter {
+    display: grid;
+    border-radius: 5px;
+    background: var(--fill-segments);
+    overflow: hidden;
+
+    button {
+      width: 18px;
+      height: 12px;
+      display: grid;
+      place-items: center;
+
+      &:hover:not(:disabled) {
+        background: var(--fill-hover);
+      }
+      &:disabled {
+        color: var(--secondary-ink);
+      }
+    }
+  }
+  .policy {
+    display: grid;
+    gap: 10px;
+    padding: 12px;
+    border-radius: 12px;
+    background: var(--fill-footer);
+  }
+  .review {
+    display: grid;
+    gap: 12px;
+    padding-bottom: 12px;
+    box-shadow: inset 0 calc(-1 * var(--hairline)) var(--line);
+  }
+}
+.switch {
+  appearance: none;
+  flex: none;
+  width: 32px;
+  margin: 0;
+  padding: 2px;
+  border-radius: 15px;
+  background: var(--fill-track);
+
+  &::after {
+    content: "";
+    display: block;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: white;
+    transition: transform 0.15s;
+  }
+  &:checked {
+    background: var(--aqua);
+  }
+  &:checked::after {
+    transform: translateX(13px);
+  }
+}

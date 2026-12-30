@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="theme-color" content="#060607">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="Monitor coding sessions and usage across Codex, Claude Code and Antigravity on macOS and Windows.">
+  <title>agentsDash · A desktop monitor for coding agents</title>
+  <link rel="icon" href="mark.svg">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="releases.js"></script>
+  <script defer src="site.js"></script>
+  <script defer src="downloads.js"></script>
+</head>
+<body id="top">
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></symbol>
+    <symbol id="shield" viewBox="0 0 24 24"><path d="m12 2 8 3v6q0 7-8 11-8-4-8-11V5zM8.5 12l2.5 2.5 4.5-5"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+    <symbol id="apple" viewBox="0 0 24 24"><path d="M17.1 1c.1 1.3-.5 2.6-1.3 3.5-.8.9-2 1.6-3.3 1.5-.1-1.2.5-2.6 1.3-3.4.9-1 2.2-1.6 3.3-1.6ZM20.8 8.5a5 5 0 0 0 .7 8.9c-.4 1.1-1 2.2-1.7 3.2-1.1 1.6-2 2.4-3.3 2.4-1.2 0-2-.8-3.7-.8-1.6 0-2.5.8-3.7.8-1.4 0-2.6-1.4-3.5-2.7-2.3-3.2-3.4-8.4-1.5-11.5C5.2 7 6.9 6 8.9 6c1.4 0 2.8.9 3.8.9 1 0 2.6-1 4.1-1 1.5 0 3.1.7 4 2.6Z"/></symbol>
+    <symbol id="microsoft" viewBox="0 0 24 24"><path d="M2 2h9.3v9.3H2zm10.7 0H22v9.3h-9.3zM2 12.7h9.3V22H2zm10.7 0H22V22h-9.3z"/></symbol>
+  </svg>
+  <header>
+    <a href="#top" class="brand"><img src="mark.svg" width="30" height="30" alt="">agentsDash</a>
+    <nav id="navigation" aria-label="Main" data-label-zh="主导航">
+      <a href="#features" data-zh="产品预览">Product</a>
+      <a href="#annual" data-zh="年度回顾">Annual</a>
+      <a href="#install" data-zh="安装指南" id="guide-link" hidden>Installation</a>
+      <a href="#releases"><span data-zh="版本记录">Releases</span><span class="narrow" data-zh="与源码"> &amp; source</span></a>
+      <a href="#privacy" data-zh="隐私">Privacy</a>
+      <a href="#license" data-zh="许可协议">License</a>
+    </nav>
+    <div class="utilities">
+      <a id="language" href="?lang=zh" lang="zh-CN">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.2" ry="9.5"/><path d="M3 12h18"/></svg>
+        <span data-zh="English">中文</span>
+      </a>
+      <a href="#releases" id="source"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 6-6 6 6 6M17 6l6 6-6 6M14 4l-4 16"/></svg><span data-zh="源码">Source</span></a>
+      <a href="#downloads" class="top-download" aria-label="Download" data-label-zh="下载"><svg aria-hidden="true"><use href="#download"/></svg><span data-zh="下载">Download</span></a>
+      <button id="menu" type="button" aria-label="Menu" data-label-zh="菜单" aria-expanded="false" aria-controls="navigation">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18M3 16h18"/></svg>
+      </button>
+    </div>
+  </header>
+  <main>
+    <section class="hero" aria-labelledby="headline">
+      <div class="intro">
+        <h1 id="headline"><span data-zh="所有编程助手，">All your agents.</span><br><span data-zh="尽在一个窗口。">One window.</span></h1>
+        <p><span data-zh="同时跟进 Codex、Claude Code 和 Antigravity。">Track Codex, Claude Code and Antigravity in one place.</span> <span data-zh="随时查看任务进度、待批准的操作和剩余额度。">See running sessions, pending approvals and remaining quotas.</span></p>
+        <div class="actions">
+          <a href="#downloads" class="button primary" id="view-downloads"><svg aria-hidden="true"><use href="#download"/></svg><span data-zh="查看下载">View downloads</span></a>
+          <a id="quick-mac" class="button" hidden><svg class="os" aria-hidden="true"><use href="#apple"/></svg><span data-zh="下载 Mac 版">Download for Mac</span></a>
+          <a id="quick-windows" class="button" hidden><svg class="os" aria-hidden="true"><use href="#microsoft"/></svg><span data-zh="下载 Windows 版">Download for Windows</span></a>
+        </div>
+        <div class="meta">
+          <a href="#releases" id="edition" data-zh="首个公开版本准备中">First release in preparation</a>
+          <a href="#downloads" id="requirements" hidden><span data-zh="系统要求与校验">Requirements &amp; checksums</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        </div>
+      </div>
+      <div class="art" aria-hidden="true">
+        <img class="orbits" src="orbits.svg" alt="" width="700" height="420">
+        <div class="satellite claude"><img width="96" height="96" src="claude-color.png" alt=""></div>
+        <div class="satellite codex"><img width="96" height="96" src="codex-color.png" alt=""></div>
+        <div class="satellite antigravity"><img width="96" height="96" src="antigravity-color.png" alt=""></div>
+        <div class="app-icon"><img width="128" height="128" src="mark.svg" alt=""></div>
+      </div>
+    </section>
+
+    <figure id="features">
+      <figcaption>
+        <div class="tabs" role="group" aria-label="App screenshots" data-label-zh="应用截图">
+          <button type="button" data-screen="monitor" aria-pressed="true" aria-controls="screen">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg>
+            <span data-zh="会话监控">Monitor</span>
+          </button>
+          <button type="button" data-screen="history" aria-pressed="false" aria-controls="screen">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18M8 15h2m4 0h2"/></svg>
+            <span data-zh="历史统计">History</span>
+          </button>
+          <button type="button" data-screen="model" aria-pressed="false" aria-controls="screen">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg>
+            <span data-zh="模型对比">Models</span>
+          </button>
+        </div>
+        <a id="screenshot" href="macos-monitor.png" target="_blank" rel="noopener">
+          <span data-zh="macOS 实机截图 · 示例数据">macOS screenshot · Sample data</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6m0-6L11 13M10 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-4"/></svg>
+        </a>
+      </figcaption>
+      <button id="inspect" type="button" aria-haspopup="dialog" aria-describedby="screen" aria-label="Enlarge screenshot" data-label-zh="放大查看截图">
+        <img id="screen" src="macos-monitor.png" width="2432" height="1896" fetchpriority="high"
+          alt="Monitor shows sessions across Codex, Claude Code and Antigravity, with approval requests and activity timelines.">
+      </button>
+      <noscript>Enable JavaScript to switch screenshots and see available downloads.</noscript>
+    </figure>
+    <dialog id="viewer" aria-labelledby="view-title">
+      <div class="viewer-bar">
+        <button id="previous" type="button" aria-label="Previous" data-label-zh="上一张"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+        <strong id="view-title" aria-live="polite"></strong>
+        <button id="next" type="button" aria-label="Next" data-label-zh="下一张"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+        <a id="original" target="_blank" rel="noopener" data-zh="查看原图 ↗">Full size ↗</a>
+        <button id="zoom" type="button" aria-controls="view-image" aria-pressed="false" aria-label="Zoom" data-label-zh="缩放">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6"/><path class="plus" d="M10 7v6"/></svg>
+        </button>
+        <button id="close" type="button" aria-label="Close" data-label-zh="关闭" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+      </div>
+      <div class="viewport">
+        <img id="view-image" src="macos-monitor.png" loading="lazy" alt="" width="2432" height="1896">
+      </div>
+    </dialog>
+
+    <section id="annual" aria-labelledby="annual-title">
+      <div class="annual-copy">
+        <p class="season">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18M8 15h2m4 0h2"/></svg>
+          <span data-zh="每年 12 月 25 日至次年 1 月 7 日开放">Available December 25 – January 7</span>
+        </p>
+        <h2 id="annual-title" data-zh="年度 Token 回顾">Annual Token Review</h2>
+        <p data-zh="这一年用了多少 Token？哪天用得最多？打开 Annual，从历史记录里找出活跃天数、最长连续开发天数和每天用量最高的模型。">How many tokens did you use this year? Which day topped the chart? Open Annual to see your active days, longest streak and leading model for each day, drawn from History.</p>
+        <p data-zh="从年轮、星轨和印刷三款设计中选一款，导出 PNG 海报。项目名默认隐藏。">Choose Canopy, Orbit or Press and export your poster as a PNG. Project names stay hidden by default.</p>
+      </div>
+      <a id="annual-sample" href="annual-en.png" target="_blank" rel="noopener">
+        <img src="annual-en.png" width="1800" height="1260" loading="lazy" decoding="async"
+          alt="Sample Annual poster showing 54.62 billion tokens across 345 active days and a calendar of leading models.">
+        <span data-zh="星轨海报节选 · 示例数据 · 查看原图 ↗">Orbit poster excerpt · Sample data · Full size ↗</span>
+      </a>
+    </section>
+
+    <section id="downloads" aria-labelledby="download-title">
+      <div class="section-head">
+        <h2 id="download-title" data-zh="下载 agentsDash">Download agentsDash</h2>
+        <a id="sums" class="inline" hidden><svg aria-hidden="true"><use href="#download"/></svg><span data-zh="下载 SHA256SUMS">Download SHA256SUMS</span></a>
+      </div>
+      <p id="mac-choice" data-zh="Modern 采用 Liquid Glass 界面，Classic 支持较早的 macOS。两版共用本机数据，只需安装一版。">Modern uses Liquid Glass. Classic also runs on earlier versions of macOS. Both share the same local data, so install just one.</p>
+      <div class="platforms">
+        <article id="mac-card">
+          <div class="platform">
+            <svg class="os" aria-hidden="true"><use href="#apple"/></svg>
+            <div><h3>Mac Modern <span>Apple silicon</span></h3><p><span id="mac-system" data-zh="macOS 26 及以上">macOS 26+</span><span id="mac-size"></span></p></div>
+            <div class="get" id="mac" data-zh="即将推出">Coming soon</div>
+          </div>
+          <div class="notice" hidden>
+            <span class="warning" data-zh="临时签名，未经 Apple 公证">Ad hoc signed, no Apple notarization</span>
+            <a href="#install" data-platform="mac" class="inline"><span data-zh="安装指南">Install guide</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+          </div>
+          <div id="mac-hash"></div>
+        </article>
+        <article id="macClassic-card">
+          <div class="platform">
+            <svg class="os" aria-hidden="true"><use href="#apple"/></svg>
+            <div><h3>Mac Classic <span>Apple silicon</span></h3><p><span id="macClassic-system" data-zh="macOS 14 及以上">macOS 14+</span><span id="macClassic-size"></span></p></div>
+            <div class="get" id="macClassic" data-zh="即将推出">Coming soon</div>
+          </div>
+          <div class="notice" hidden>
+            <span class="warning" data-zh="临时签名，未经 Apple 公证">Ad hoc signed, no Apple notarization</span>
+            <a href="#install" data-platform="macClassic" class="inline"><span data-zh="安装指南">Install guide</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+          </div>
+          <div id="macClassic-hash"></div>
+        </article>
+        <article id="windows-card">
+          <div class="platform">
+            <svg class="os" aria-hidden="true"><use href="#microsoft"/></svg>
+            <div><h3>Windows <span>x64</span></h3><p><span data-zh="仅安装到当前账户">Current user only</span><span id="windows-size"></span></p></div>
+            <div class="get" id="windows" data-zh="即将推出">Coming soon</div>
+          </div>
+          <div class="notice" hidden>
+            <span class="warning" data-zh="安装包未签名">Unsigned installer</span>
+            <a href="#install" data-platform="windows" class="inline"><span data-zh="安装指南">Install guide</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+          </div>
+          <div id="windows-hash"></div>
+        </article>
+      </div>
+    </section>
+
+    <section id="install" aria-labelledby="install-title" hidden>
+      <div class="guide">
+        <div class="section-head">
+          <h2 id="install-title" data-zh="安装指南">Installation</h2>
+          <div class="switch" role="group" aria-label="Platform" data-label-zh="操作系统">
+            <button id="tab-mac" aria-controls="guide-mac" data-platform="mac">Mac Modern</button>
+            <button id="tab-macClassic" aria-controls="guide-mac" data-platform="macClassic">Mac Classic</button>
+            <button id="tab-windows" aria-controls="guide-windows" data-platform="windows">Windows</button>
+          </div>
+        </div>
+        <div id="guide-mac">
+          <ol>
+            <li data-zh="下载 DMG 并核对 SHA-256。若已安装旧版，先从菜单栏退出 agentsDash。">Download the DMG and verify its SHA-256. Quit any running copy of agentsDash from the menu bar.</li>
+            <li data-zh="打开 DMG，将 agentsDash 拖入「应用程序」文件夹。切换版本时替换原应用，然后推出磁盘映像。">Open the DMG and drag agentsDash into Applications. Replace the existing app if switching editions, then eject the disk image.</li>
+            <li data-zh="从「应用程序」打开 agentsDash。首次启动会开始索引本机的会话日志。">Open agentsDash from Applications. The first launch starts indexing local session logs.</li>
+          </ol>
+          <p class="note" id="island-system" hidden></p>
+          <p class="note signing-note" hidden data-zh="此版本使用临时签名，未经 Apple 公证。缺少 Developer ID 签名，无法显示每个助手的功耗。">This build is ad hoc signed and has no Apple notarization. Per-agent power readings require a Developer ID signature.</p>
+          <details class="help">
+            <summary data-zh="如果 macOS 无法验证开发者">If macOS can’t verify the developer</summary>
+            <p data-zh="仅在信任来源且校验值一致时，尝试打开一次后，前往「系统设置 → 隐私与安全性」。若系统提供「仍要打开」，可选择它并确认。若提示文件已损坏、包含恶意软件或会损害电脑，请停止安装。">Only if you trust the source and the checksum matches, try opening the app once, then go to System Settings → Privacy &amp; Security. Choose Open Anyway if offered and confirm. Stop if macOS reports damage, malware or harm to your computer.</p>
+            <a href="https://support.apple.com/en-us/102445" data-zh="Apple 官方说明 ↗" rel="noreferrer">Apple Support ↗</a>
+          </details>
+        </div>
+        <div id="guide-windows" hidden>
+          <ol>
+            <li data-zh="下载 x64 安装包并核对 SHA-256。如果已在运行，请从系统托盘退出 agentsDash。">Download the x64 installer and verify its SHA-256. Quit any running copy of agentsDash from the system tray.</li>
+            <li><span data-zh="双击 EXE，为当前账户安装。安装包内含 WebView2 离线安装程序。如果安装失败，可从微软下载 ">Run the EXE for your account. Setup includes the offline WebView2 installer. If it fails, download the </span><a href="https://developer.microsoft.com/en-us/microsoft-edge/webview2/" rel="noreferrer">Microsoft WebView2 Evergreen Runtime ↗</a></li>
+            <li data-zh="启动 agentsDash。首次正常启动会索引本机会话日志并启用登录时启动，可在设置里关闭自启动。">Open agentsDash. The first regular launch indexes local session logs and enables startup at sign-in. You can turn off startup in Settings.</li>
+          </ol>
+          <p class="note signing-note" hidden data-zh="此安装包未签名，SmartScreen 可能会显示警告。">This installer is unsigned. SmartScreen may show a warning.</p>
+          <details class="help">
+            <summary data-zh="如果 Windows 显示安全警告">If Windows shows a security warning</summary>
+            <p data-zh="智能应用控制可能阻止运行此安装包。请保持系统防护开启。如果无法确认文件来源、校验失败或系统阻止安装，请停止。">Smart App Control may block the installer. Keep protections enabled. Stop if you can’t verify the source, the checksum differs or Windows blocks installation.</p>
+            <a href="https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation" data-zh="Microsoft 官方说明 ↗" rel="noreferrer">Microsoft SmartScreen guidance ↗</a>
+          </details>
+        </div>
+      </div>
+      <aside id="verify">
+        <h3><svg aria-hidden="true"><use href="#shield"/></svg><span data-zh="本机文件校验">Verify a download</span></h3>
+        <p data-zh="浏览器在本机计算 SHA-256，文件不会上传。校验值一致只能确认文件匹配，无法验证发布者身份。">Your browser checks SHA-256 locally. No files are uploaded. A match confirms file integrity. Verify the source separately.</p>
+        <button id="choose" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z"/></svg>
+          <span data-zh="选择文件或拖到这里">Choose a file or drop it here</span>
+          <small>DMG &nbsp; / &nbsp; EXE &nbsp; / &nbsp; ZIP</small>
+        </button>
+        <input type="file" id="file" accept=".dmg,.exe,.zip" hidden>
+        <p id="result" role="status"></p>
+        <details class="help">
+          <summary id="command-title"></summary>
+          <p data-zh="在保存文件的文件夹中运行以下命令，将输出与上方的 SHA-256 对比。">Run this in the folder where you saved the file. Compare the output with the SHA-256 above.</p>
+          <div id="command"></div>
+        </details>
+      </aside>
+    </section>
+
+    <section id="releases" class="info">
+      <h2 data-zh="版本记录与源码">Releases &amp; source</h2>
+      <div id="history"><p data-zh="首个公开版本正在准备中。发布后可在这里查看版本说明，下载安装包和对应的源码。">The first public release is in preparation. Each version will include release notes, installers and the matching source code.</p></div>
+    </section>
+    <section id="privacy" class="info">
+      <h2 data-zh="隐私与控制">Privacy &amp; controls</h2>
+      <div>
+        <details>
+          <summary data-zh="哪些数据会保存在我的电脑上？">What stays on my computer?</summary>
+          <p data-zh="本机索引会保存项目路径、标识符和用量历史，删除原日志后仍可能保留。索引不保存消息正文。会话监控会直接从日志读取最近的提问和回复。配对两台电脑后，每台还会保存对方的用量统计和账号信息。">The local index keeps project paths, IDs and usage history, even if you remove the logs. It excludes message bodies. Monitor reads text directly from your logs to show recent prompts and replies. If you pair two computers, each also keeps a copy of the other's usage statistics and account details.</p>
+        </details>
+        <details>
+          <summary data-zh="应用什么时候会联网？">When does the app go online?</summary>
+          <p data-zh="已登录的客户端可在后台查询服务商的额度。应用也会联网刷新公开价格。配对 Mac 和 Windows 电脑后，两台会通过加密连接直接同步历史记录、额度和账号信息（含邮箱）。可选的模型评测会发出请求，可能产生费用。可选网关会转发请求到你选择的服务商，开启正文捕获可能在本机保存敏感内容。">Signed-in clients can check limits in the background. The app also fetches public pricing. If you pair a Mac with a Windows PC, they sync their history, limits and account details, including email addresses, over a direct encrypted connection. Optional model evaluations send requests that may incur charges. The optional gateway forwards requests to your chosen provider. Enabling body capture can save sensitive content locally.</p>
+        </details>
+        <details>
+          <summary data-zh="资源优化会自动清理文件吗？">Does Resource Optimize delete files automatically?</summary>
+          <p data-zh="打开资源优化页面或启用后台检查时，应用会在本机查看进程、端口和缓存。后台检查与自动清理默认关闭。自动清理只会停止残留的无头浏览器和闲置测试模拟器。手动清理可以永久删除选中的构建缓存，请先核对路径。">Resource Optimize checks local processes, ports and caches when you open its page or enable background checks. Background checks and automatic cleanup start off. Automatic cleanup only stops leftover headless browsers and unused test simulators. Manual cleanup can permanently delete selected build caches. Review the paths first.</p>
+        </details>
+        <details>
+          <summary data-zh="如何停止监控？">How do I stop monitoring?</summary>
+          <p data-zh="关闭窗口后采集器可能仍在运行。可在设置中停止采集器，或从菜单栏或系统托盘退出应用。Windows 默认在登录时启动，可在设置中关闭。">Closing the window can leave the collector running. Use Stop collector in Settings, or quit from the menu bar or system tray. On Windows, the app starts at sign-in by default. You can turn that off in Settings.</p>
+        </details>
+      </div>
+    </section>
+    <section id="license" class="info">
+      <h2 data-zh="许可协议">License</h2>
+      <div>
+        <p data-zh="agentsDash 采用 Aladdin Free Public License, version 8（AFPL v8）。协议对修改与再分发设有条件，包括对商业组织收费分发的限制。">agentsDash uses the Aladdin Free Public License, version 8 (AFPL v8). It sets conditions on modification and redistribution, including limits on paid distribution by commercial organizations.</p>
+        <p data-zh="解压源码 ZIP 后，打开 LICENSE 即可阅读或打印该版本的完整协议。">To read or print the license for a release, extract its Source ZIP and open LICENSE in a text editor.</p>
+        <div class="links"><a href="https://spdx.org/licenses/Aladdin.html" rel="license noreferrer" data-zh="在 SPDX 阅读 AFPL v8 ↗">Read AFPL v8 on SPDX ↗</a></div>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <a href="#top" class="brand"><img src="mark.svg" width="24" height="24" alt="">agentsDash</a>
+    <span>© Alex Max 2026</span>
+    <a href="icon-license.txt" data-zh="图标许可">Icon credits</a>
+    <a href="#top" data-zh="返回顶部 ↑">Back to top ↑</a>
+  </footer>
+</body>
+</html>
