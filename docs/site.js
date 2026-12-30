@@ -13,21 +13,14 @@ if (chinese) {
   document.querySelectorAll("[data-zh]").forEach(node => node.textContent = node.dataset.zh);
   document.querySelectorAll("#install a[rel=noreferrer]").forEach(a => a.href = a.href.replace("/en-us/", "/zh-cn/"));
   document.querySelectorAll("[data-label-zh]").forEach(node => node.setAttribute("aria-label", node.dataset.labelZh));
+  document.querySelectorAll("[data-alt-zh]").forEach(img => img.alt = img.dataset.altZh);
   const sample = byId("annual-sample");
   const poster = sample.querySelector("img");
   sample.href = poster.src = "annual-zh.png";
   poster.alt = "年度回顾示例海报，展示 345 个活跃日内的 546.2 亿 Token 用量，日历按每天用量最高的模型着色。";
 }
 
-const descriptions = {
-  monitor: t("Monitor shows sessions across Codex, Claude Code and Antigravity, with approval requests and activity timelines.",
-             "会话监控按状态列出 Codex、Claude Code 和 Antigravity 的会话、待批准操作与活动时间线。"),
-  history: t("History compares activity across agents and shows daily token usage and hours of activity.",
-             "历史统计显示三个助手的每日 Token 用量、活动时段和汇总数据。"),
-  model: t("Model compares token counts, cache hit rates and estimated costs for three selected models.",
-           "模型对比显示三个选中模型的 Token 用量、缓存命中率和预估费用。"),
-};
-const screenButtons = [...document.querySelectorAll("button[data-screen]")];
+const shots = [...document.querySelectorAll(".shot")];
 const viewer = byId("viewer");
 const zoom = byId("zoom");
 const fullImage = byId("view-image");
@@ -35,30 +28,23 @@ const viewport = fullImage.parentElement;
 let selected = 0;
 function showScreen(index) {
   selected = index;
-  const key = screenButtons[index].dataset.screen;
-  const filename = "macos-" + key + ".png";
-  byId("screen").src = filename;
-  byId("screen").alt = descriptions[key];
-  byId("screenshot").href = filename;
-  screenButtons.forEach((button, i) => button.setAttribute("aria-pressed", String(i === index)));
-  if (viewer.open) updateViewer();
-}
-function updateViewer() {
+  const shot = shots[index];
+  const image = shot.querySelector("img");
   zoom.setAttribute("aria-pressed", "false");
-  fullImage.src = byId("screen").src;
-  fullImage.alt = byId("screen").alt;
-  byId("view-title").textContent = screenButtons[selected].textContent.trim();
-  byId("original").href = byId("screen").src;
+  fullImage.src = image.src;
+  fullImage.alt = image.alt;
+  byId("view-title").textContent = shot.querySelector(".shot-label").textContent.trim();
+  byId("original").href = shot.href;
 }
 function step(offset) {
-  showScreen((selected + offset + screenButtons.length) % screenButtons.length);
+  showScreen((selected + offset + shots.length) % shots.length);
 }
-screenButtons.forEach((button, index) => button.addEventListener("click", () => showScreen(index)));
-showScreen(0);
-byId("inspect").onclick = () => {
-  updateViewer();
+shots.forEach((shot, index) => shot.addEventListener("click", event => {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  showScreen(index);
   viewer.showModal();
-};
+}));
 byId("previous").onclick = () => step(-1);
 byId("next").onclick = () => step(1);
 byId("close").onclick = () => viewer.close();

@@ -48,7 +48,7 @@ Choose **Export PNG** to save a copy on your computer. Check the poster before s
 
 | **History** | **Models** |
 | --- | --- |
-| [![Activity calendar and hourly patterns](https://raw.githubusercontent.com/AlexMax2026/agentsDash/v0.5.0/docs/macos-history.png)](https://raw.githubusercontent.com/AlexMax2026/agentsDash/v0.5.0/docs/macos-history.png) | [![Model usage, cache hits and estimated costs](https://raw.githubusercontent.com/AlexMax2026/agentsDash/v0.5.0/docs/macos-model.png)](https://raw.githubusercontent.com/AlexMax2026/agentsDash/v0.5.0/docs/macos-model.png) |
+| [![Activity calendar and hourly patterns](https://raw.githubusercontent.com/AlexMax2026/agentsDash/v0.5.0/docs/macos-history.png)](https://raw.githubusercontent.com/AlexMax2026/agentsDash/v0.5.0/docs/macos-history.png) | [![Model usage, cache hits and estimated costs](https://raw.githubusercontent.com/AlexMax2026/agentsDash/main/docs/macos-model.png)](https://raw.githubusercontent.com/AlexMax2026/agentsDash/main/docs/macos-model.png) |
 | Find busy days and see when you tend to code. | Compare token counts, cache hits and estimated costs. |
 
 - **Monitor** shows which agents are running, waiting for approval or ready for input.
