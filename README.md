@@ -1,42 +1,87 @@
-# agentsDash
+<div align="center">
+  <img src="https://raw.githubusercontent.com/AlexMax2026/agentsDash/v0.5.0/docs/mark.svg" width="72" height="72" alt="">
+  <h1>agentsDash</h1>
+  <strong>All your agents. One window.</strong>
+  <p>See which sessions need you, how many tokens you used, and where your time went.</p>
+  <p>
+    <img src="https://raw.githubusercontent.com/AlexMax2026/agentsDash/v0.5.0/docs/codex-color.png" width="18" alt=""> &nbsp;Codex &nbsp; · &nbsp;
+    <img src="https://raw.githubusercontent.com/AlexMax2026/agentsDash/v0.5.0/docs/claude-color.png" width="18" alt=""> &nbsp;Claude Code &nbsp; · &nbsp;
+    <img src="https://raw.githubusercontent.com/AlexMax2026/agentsDash/v0.5.0/docs/antigravity-color.png" width="18" alt=""> &nbsp;Antigravity
+  </p>
+  <p>
+    <b><a href="#download">Download</a></b> &nbsp; · &nbsp;
+    <a href="https://alexmax2026.github.io/agentsDash/">Website</a> &nbsp; · &nbsp;
+    <a href="https://alexmax2026.github.io/agentsDash/?lang=zh">中文官网</a> &nbsp; · &nbsp;
+    <a href="#annual-token-review">Annual Token Review</a> &nbsp; · &nbsp;
+    <a href="#build-from-source">Build from source</a>
+  </p>
+</div>
 
-[Website](https://alexmax2026.github.io/agentsDash/) · [Downloads and checksums](https://github.com/AlexMax2026/agentsDash/releases/latest) · [Annual Token Review](#annual-token-review) · [Build from source](#build-from-source)
+[![The macOS Monitor shows live sessions, pending approvals and time spent thinking, writing and running tools.](https://raw.githubusercontent.com/AlexMax2026/agentsDash/v0.5.0/docs/macos-monitor.png)](https://raw.githubusercontent.com/AlexMax2026/agentsDash/v0.5.0/docs/macos-monitor.png)
 
-Follow Codex, Claude Code and Antigravity sessions in one desktop dashboard. See which task needs attention, compare model usage and estimated costs, and explore activity over time. Resource Optimize finds processes, build caches and local ports that finished work left behind.
+## Download
 
-The Rust core indexes local logs and serves both desktop apps. The Mac app uses SwiftUI and a menu bar process. The Windows app runs the core inside a Tauri host with a React interface. Fingerprint evaluations, Dynamic Island and per-agent power readings are Mac features.
+**[v0.5.0](https://github.com/AlexMax2026/agentsDash/releases/tag/v0.5.0)** &nbsp; · &nbsp; [Release notes](https://github.com/AlexMax2026/agentsDash/releases/latest) &nbsp; · &nbsp; [SHA-256 checksums](https://github.com/AlexMax2026/agentsDash/releases/download/v0.5.0/SHA256SUMS) &nbsp; · &nbsp; [Source ZIP](https://github.com/AlexMax2026/agentsDash/releases/download/v0.5.0/agentsDash-source.zip)
 
-Read [Privacy and controls](PRIVACY.md) before opening the app. The first launch starts indexing. Price refreshes and subscription checks can contact providers. Cost estimates can differ from actual bills.
-
-## Install and get started
-
-Choose one installer from the [latest release](https://github.com/AlexMax2026/agentsDash/releases/latest). Both Mac editions require Apple silicon and share the same app name and local history. Install only one edition at a time.
-
-| Computer | Package | Installation |
+| Download | System | Install |
 | --- | --- | --- |
-| Apple silicon, macOS 26 or later | Modern | Open the disk image and drag agentsDash to Applications. |
-| Apple silicon, macOS 14 or later | Classic | Open the disk image and drag agentsDash to Applications. |
-| Windows x64 | Current-user installer | Run the installer under your own account. It includes the offline WebView2 Runtime installer. |
+| [**Mac Modern** ↓](https://github.com/AlexMax2026/agentsDash/releases/download/v0.5.0/agentsDash-0.5.0-macOS-arm64-Modern.dmg) | Apple silicon · macOS 26+ | Drag agentsDash to Applications. |
+| [**Mac Classic** ↓](https://github.com/AlexMax2026/agentsDash/releases/download/v0.5.0/agentsDash-0.5.0-macOS-arm64-Classic.dmg) | Apple silicon · macOS 14+ | Drag agentsDash to Applications. |
+| [**Windows** ↓](https://github.com/AlexMax2026/agentsDash/releases/download/v0.5.0/agentsDash_0.5.0_x64-setup.exe) | Windows x64 | Run the installer for your account. |
 
-Open agentsDash from Applications or the Windows Start menu. Each package includes the command-line helper. You can use the dashboard without a terminal or developer tools. Quit the running copy from the menu bar or system tray before replacing it.
+Both Mac editions share the same app and history. Install only one. Quit agentsDash from the menu bar or system tray before upgrading. Windows includes the offline WebView2 installer.
 
-Check the source and SHA-256 digest of a downloaded package before opening it. macOS may block an ad hoc signed app without Apple notarization. Windows may warn about or block an unsigned installer. Keep system protections enabled.
-
-Open the dashboard even if you have no agents installed. The first time you use Codex, Claude Code or Antigravity, agentsDash discovers supported local logs automatically. An empty history can mean that no supported session has been saved yet. You can use just one agent. Local activity and the resource monitor work independently of subscription checks.
-
-Open Sessions to see subagents under their parent session. To combine history from trusted computers, pair them in Settings with a temporary code. Review [what gets shared](PRIVACY.md) first.
-
-For subscription readings, install and sign in to the corresponding client with its provider. Return to Overview or Usage to recheck. Existing history stays available if you remove the client. The optional Mac power helper needs administrator approval. Dynamic Island needs macOS 27.3 or later and system permission. You can leave both off.
-
-For support, run the bundled helper with `capabilities` (`Contents/Helpers/agentsdash` inside the Mac app or `agentsdash-cli.exe` beside the Windows app). It checks local folders, installed clients and the last recorded quota result without starting a client. A detected executable does not confirm sign-in. The diagnostic excludes paths, accounts, prompts and credentials.
+> [!IMPORTANT]
+> Check the SHA-256 digest before opening a package. The Mac downloads are signed ad hoc and have no Apple notarization. The Windows installer is unsigned. Your system may warn you or block installation. Keep system protections enabled.
 
 ## Annual Token Review
 
-From December 25 through January 7, open **Annual** to see your token totals, busiest day and activity patterns. The review uses your local calendar and the history available on this computer. In January it covers the previous year.
+**What did your year in code look like?** Open **Annual** from **December 25 to January 7** to find your busiest day, see which models you used most, and turn your local history into a poster. In January, the review covers the previous year.
 
-Choose **Export PNG** to save a poster locally. Review the image before sharing it. The poster includes the project address and a QR code. After saving, you can open [agentsDash on GitHub](https://github.com/AlexMax2026/agentsDash) to give the project a star. This is optional.
+[![Annual Token Review poster with token totals, active hours, model usage and a calendar of activity](https://raw.githubusercontent.com/AlexMax2026/agentsDash/v0.5.0/docs/annual-en.png)](https://raw.githubusercontent.com/AlexMax2026/agentsDash/v0.5.0/docs/annual-en.png)
+
+Choose **Export PNG** to save a copy on your computer. Check the poster before sharing it. It includes the project address and a QR code. After export, you can [star agentsDash on GitHub](https://github.com/AlexMax2026/agentsDash).
+
+[查看中文年度回顾示例 ↗](https://raw.githubusercontent.com/AlexMax2026/agentsDash/v0.5.0/docs/annual-zh.png)
+
+## Explore your sessions
+
+| **History** | **Models** |
+| --- | --- |
+| [![Activity calendar and hourly patterns](https://raw.githubusercontent.com/AlexMax2026/agentsDash/v0.5.0/docs/macos-history.png)](https://raw.githubusercontent.com/AlexMax2026/agentsDash/v0.5.0/docs/macos-history.png) | [![Model usage, cache hits and estimated costs](https://raw.githubusercontent.com/AlexMax2026/agentsDash/v0.5.0/docs/macos-model.png)](https://raw.githubusercontent.com/AlexMax2026/agentsDash/v0.5.0/docs/macos-model.png) |
+| Find busy days and see when you tend to code. | Compare token counts, cache hits and estimated costs. |
+
+- **Monitor** shows which agents are running, waiting for approval or ready for input.
+- **Sessions** groups subagents under the task that started them.
+- **Resource Optimize** helps you find leftover processes, build caches and occupied ports.
+
+### First launch
+
+Read [Privacy and controls](PRIVACY.md) before opening agentsDash. It starts indexing supported local logs on first launch. Price refreshes and subscription checks can contact providers. Estimated costs may differ from your bill.
+
+Open agentsDash from Applications or the Windows Start menu. One supported agent is enough. If History is empty, finish a session in your agent and check again. The dashboard works without a terminal.
+
+<details>
+<summary><strong>Accounts, pairing and optional Mac features</strong></summary>
+
+Sign in to the corresponding client to see subscription readings, then return to Overview or Usage. Local history and resource monitoring work independently of subscription checks. Removing a client leaves existing history available.
+
+To combine history from trusted computers, pair them in Settings with a temporary code. Review [what gets shared](PRIVACY.md) first.
+
+Fingerprint evaluations, Dynamic Island and per-agent power readings are Mac features. Dynamic Island requires macOS 27.3 or later and system permission. Per-agent power readings require a developer-signed build and administrator approval.
+
+</details>
+
+<details>
+<summary><strong>Check which agents were detected</strong></summary>
+
+Run the bundled helper with `capabilities` using `Contents/Helpers/agentsdash` inside the Mac app or `agentsdash-cli.exe` beside the Windows app. It checks local folders, installed clients and the last recorded quota result without starting a client. A detected executable does not confirm sign-in. The diagnostic excludes paths, accounts, prompts and credentials.
+
+</details>
 
 ## Build from source
+
+A shared Rust core indexes local logs. The Mac app uses SwiftUI and a menu bar process. The Windows app runs the core in a Tauri host with a React interface.
 
 Use a current stable Rust toolchain with Cargo, edition 2024 support and standard library file locking. Keep the lockfiles. Start in the repository root, with the default Cargo target directory. These steps build local copies. Installing an existing release alongside another copy can affect the same running collector and local database.
 
