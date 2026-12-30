@@ -1,6 +1,6 @@
 # Release history
 
-## 0.5.0
+## 0.5.0 · 2026-12-30
 
 Follow Codex, Claude Code and Antigravity sessions, compare usage and estimated costs, and see which local processes, build caches and ports are still in use.
 

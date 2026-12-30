@@ -1,7 +1,35 @@
-// Published releases, newest first. Keep this empty until the first release is public.
-// Each entry has tag, date, notes, optional notesZh, mac (Modern), optional macClassic, windows and source.
-// Each asset has name, size (bytes) and sha256 (lowercase hex), or is null.
-// Each Mac edition needs signing (adhoc or notarized), minimum and islandMinimum.
-// Windows needs signing (unsigned or signed). Attach SHA256SUMS too.
-// The offline preview generator supplies its own data in a separate folder.
-const releases = [];
+const releases = [
+  {
+    "tag": "v0.5.0",
+    "mac": {
+      "name": "agentsDash-0.5.0-macOS-arm64-Modern.dmg",
+      "size": 39543618,
+      "sha256": "692df7b70d96d395b327a1f22e01681cbf5c3674c8f64fd5df0a0f1e926724fb",
+      "signing": "adhoc",
+      "minimum": "26.0",
+      "islandMinimum": "27.3"
+    },
+    "macClassic": {
+      "name": "agentsDash-0.5.0-macOS-arm64-Classic.dmg",
+      "size": 39587227,
+      "sha256": "83ab563bf4ea50660610a67e4822d41ebb2655de75b11841dea4d10bc2bddd43",
+      "signing": "adhoc",
+      "minimum": "14.0",
+      "islandMinimum": "27.3"
+    },
+    "windows": {
+      "name": "agentsDash_0.5.0_x64-setup.exe",
+      "size": 330714593,
+      "sha256": "01344b799999fb821a2ccd7d63895ac331c7c375d9aa8ca1b4d98994f5a135b8",
+      "signing": "unsigned"
+    },
+    "source": {
+      "name": "agentsDash-source.zip",
+      "size": 9833545,
+      "sha256": "4106ad36a55eaf75310a4708f466f140bb3b88a614204dd81a7ca8ffcc745f7b"
+    },
+    "date": "2026-12-30",
+    "notes": "Follow Codex, Claude Code and Antigravity sessions, compare usage and estimated costs, and see which local processes, build caches and ports are still in use.",
+    "notesZh": "在一个桌面应用中查看 Codex、Claude Code 和 Antigravity 会话，对比用量与估算费用，检查本机进程、构建缓存和端口占用。"
+  }
+];
