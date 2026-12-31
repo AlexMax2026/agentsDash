@@ -21,6 +21,28 @@ function link(text, href, filename) {
   return a;
 }
 
+const invite = byId("star-invite");
+byId("invite-dismiss").addEventListener("click", () => invite.close());
+invite.querySelector("a.button.primary").addEventListener("click", () => invite.close());
+invite.addEventListener("click", event => {
+  if (event.target !== invite) return;
+  const rect = invite.getBoundingClientRect();
+  if (event.clientX < rect.left || event.clientX > rect.right ||
+      event.clientY < rect.top || event.clientY > rect.bottom) invite.close();
+});
+
+function assetLink(anchor, file) {
+  anchor.href = file.href;
+  anchor.download = file.name;
+  anchor.addEventListener("click", event => {
+    // Let the browser handle the download before moving focus to the invitation.
+    window.setTimeout(() => {
+      if (!event.defaultPrevented && !invite.open) invite.showModal();
+    }, 0);
+  });
+  return anchor;
+}
+
 function assetsFor(release) {
   const assets = {};
   const base = release.preview ? "downloads/" : repo + "/releases/download/" + release.tag + "/";
@@ -133,6 +155,7 @@ function setupInstaller(assets) {
     for (const key of platformKeys) {
       byId("tab-" + key).setAttribute("aria-pressed", String(key === platform));
     }
+    updateLanguageLink();
     const file = assets[platform];
     const mac = systemFor(platform) === "mac";
     byId("guide-mac").hidden = !mac;
@@ -155,7 +178,7 @@ function setupInstaller(assets) {
     byId("tab-" + platform).hidden = !file;
     if (!file) continue;
     const type = extensions[platform].toUpperCase();
-    const button = link("", file.href, file.name);
+    const button = assetLink(element("a"), file);
     button.innerHTML = '<svg aria-hidden="true"><use href="#download"/></svg>';
     button.append(element("span", t("Download ", "下载 ") + type));
     button.setAttribute("aria-label", button.textContent + " · " + platformName[platform]);
@@ -175,8 +198,7 @@ function setupInstaller(assets) {
     if (system !== "mac" || !dualMac) {
       const quick = byId("quick-" + system);
       quick.hidden = false;
-      quick.href = file.href;
-      quick.download = file.name;
+      assetLink(quick, file);
       quick.addEventListener("click", () => select(platform));
       const platformInfo = card.querySelector(".platform h3").textContent;
       const details = card.querySelector(".platform p").textContent;
@@ -192,9 +214,12 @@ function setupInstaller(assets) {
     quick.href = "#downloads";
     quick.querySelector("span").textContent = t("Choose Mac edition", "选择 Mac 版本");
   }
-  const preferWindows = navigator.userAgent.includes("Windows") && assets.windows;
-  if (preferWindows && (assets.mac || assets.macClassic)) showMacRequirements(assets.mac || assets.macClassic);
-  const preferred = preferWindows ? "windows" : available[0];
+  // A poster may be scanned on a different device from the one being set up.
+  const guide = new URLSearchParams(location.search).get("platform");
+  const target = location.hash === "#install" && available.includes(guide)
+    ? guide : available.find(key => location.hash === "#" + key + "-card");
+  const preferred = target ?? (navigator.userAgent.includes("Windows") && assets.windows ? "windows" : available[0]);
+  if (preferred === "windows" && (assets.mac || assets.macClassic)) showMacRequirements(assets.mac || assets.macClassic);
   const primary = byId("quick-" + systemFor(preferred));
   primary.classList.add("primary");
   primary.parentElement.prepend(primary);
@@ -218,8 +243,7 @@ function showReleases() {
   const { assets, sums } = assetsFor(current);
   byId("edition").textContent = (current.preview ? t("Local preview", "本地预览") : t("Latest release", "最新版本")) + " " + current.tag;
   if (assets.source) {
-    byId("source").href = assets.source.href;
-    byId("source").download = assets.source.name;
+    assetLink(byId("source"), assets.source);
     byId("source").querySelector("span").textContent = t("Source ZIP", "下载源码");
   }
   if (Object.keys(assets).length) {
@@ -247,7 +271,7 @@ function showReleases() {
       const size = platform === "source" ? " · " + asset.sizeLabel : "";
       const caution = asset.signing === "adhoc" ? t(" · Not notarized", " · 未公证")
         : asset.signing === "unsigned" ? t(" · Unsigned", " · 未签名") : "";
-      links.append(link(platformName[platform] + size + caution, asset.href, asset.name));
+      links.append(assetLink(element("a", platformName[platform] + size + caution), asset));
     }
     if (Object.keys(assets).length) links.append(link("SHA256SUMS", sums, "SHA256SUMS"));
     row.append(links);

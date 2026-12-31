@@ -8,7 +8,6 @@ const t = (en, zh) => chinese ? zh : en;
 if (chinese) {
   document.documentElement.lang = "zh-CN";
   document.title = "agentsDash · 编程助手会话监控";
-  byId("language").href = "?lang=en";
   byId("language").lang = "en";
   document.querySelectorAll("[data-zh]").forEach(node => node.textContent = node.dataset.zh);
   document.querySelectorAll("#install a[rel=noreferrer]").forEach(a => a.href = a.href.replace("/en-us/", "/zh-cn/"));
@@ -17,8 +16,18 @@ if (chinese) {
   const sample = byId("annual-sample");
   const poster = sample.querySelector("img");
   sample.href = poster.src = "annual-zh.png";
-  poster.alt = "年度回顾示例海报，展示 345 个活跃日内的 546.2 亿 Token 用量，日历按每天用量最高的模型着色。";
 }
+
+function updateLanguageLink() {
+  const params = new URLSearchParams({lang: t("zh", "en")});
+  if (location.hash === "#install") {
+    const tab = document.querySelector('#install [data-platform][aria-pressed="true"]');
+    if (tab) params.set("platform", tab.dataset.platform);
+  }
+  byId("language").href = "?" + params + location.hash;
+}
+updateLanguageLink();
+window.addEventListener("hashchange", updateLanguageLink);
 
 const shots = [...document.querySelectorAll(".shot")];
 const viewer = byId("viewer");

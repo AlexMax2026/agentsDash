@@ -38,6 +38,11 @@
         <span data-zh="English">中文</span>
       </a>
       <a href="#releases" id="source"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 6-6 6 6 6M17 6l6 6-6 6M14 4l-4 16"/></svg><span data-zh="源码">Source</span></a>
+      <a class="top-star" href="https://github.com/AlexMax2026/agentsDash" target="_blank" rel="noopener noreferrer"
+         aria-label="Star agentsDash on GitHub" data-label-zh="在 GitHub 上给 agentsDash 点 Star">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3.1 6.4 7 1-5.1 5 1.2 7-6.2-3.3-6.2 3.3 1.2-7-5.1-5 7-1Z"/></svg>
+        <span><span>GitHub </span>Star</span>
+      </a>
       <a href="#downloads" class="top-download" aria-label="Download" data-label-zh="下载"><svg aria-hidden="true"><use href="#download"/></svg><span data-zh="下载">Download</span></a>
       <button id="menu" type="button" aria-label="Menu" data-label-zh="菜单" aria-expanded="false" aria-controls="navigation">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18M3 16h18"/></svg>
@@ -129,10 +134,12 @@
         <h2 id="annual-title" data-zh="年度 Token 回顾">Annual Token Review</h2>
         <p data-zh="这一年用了多少 Token？哪天用得最多？打开 Annual，从历史记录里找出活跃天数、最长连续开发天数和每天用量最高的模型。">How many tokens did you use this year? Which day topped the chart? Open Annual to see your active days, longest streak and leading model for each day, drawn from History.</p>
         <p data-zh="从年轮、星轨和印刷三款设计中选一款，导出 PNG 海报。项目名默认隐藏。">Choose Canopy, Orbit or Press and export your poster as a PNG. Project names stay hidden by default.</p>
+        <p data-zh="点开海报原图，扫描顶部的 macOS 或 Windows 二维码，查看对应的安装包和安装指南。">Open the sample at full size and scan the macOS or Windows QR code at the top for the matching installer and setup guide.</p>
       </div>
       <a id="annual-sample" href="annual-en.png" target="_blank" rel="noopener">
-        <img src="annual-en.png" width="1800" height="1260" loading="lazy" decoding="async"
-          alt="Sample Annual poster showing 54.62 billion tokens across 345 active days and a calendar of leading models.">
+        <img src="annual-en.png" width="1800" height="1610" loading="lazy" decoding="async"
+          alt="Sample Annual poster with GitHub, macOS and Windows QR codes, an input estimate of 24,142 books, 54.62 billion tokens across 345 active days and a daily model heatmap."
+          data-alt-zh="年度回顾示例海报，含 GitHub、macOS 和 Windows 二维码。输入量约合 24,142 本书，345 个活跃日共使用 546.2 亿 Token，热力图按每天用量最高的模型着色。">
         <span data-zh="星轨海报节选 · 示例数据 · 查看原图 ↗">Orbit poster excerpt · Sample data · Full size ↗</span>
       </a>
     </section>
@@ -276,8 +283,17 @@
   <footer>
     <a href="#top" class="brand"><img src="mark.svg" width="24" height="24" alt="">agentsDash</a>
     <span>© Alex Max 2026</span>
+    <a href="https://github.com/AlexMax2026/agentsDash" target="_blank" rel="noopener noreferrer">github.com/AlexMax2026/agentsDash</a>
     <a href="icon-license.txt" data-zh="图标许可">Icon credits</a>
     <a href="#top" data-zh="返回顶部 ↑">Back to top ↑</a>
   </footer>
+  <dialog id="star-invite" aria-labelledby="invite-title" aria-describedby="invite-copy">
+    <h2 id="invite-title" data-zh="喜欢 agentsDash 吗？">Enjoying agentsDash?</h2>
+    <p id="invite-copy" data-zh="如果它对你有帮助，欢迎在 GitHub 上点个 Star，让更多人发现它。">If you find agentsDash useful, a star on GitHub helps others discover it.</p>
+    <div class="invite-actions">
+      <button type="button" class="button" id="invite-dismiss" data-zh="暂时不用">Not now</button>
+      <a class="button primary" href="https://github.com/AlexMax2026/agentsDash" target="_blank" rel="noopener noreferrer" data-zh="去 GitHub 点 Star">Star on GitHub</a>
+    </div>
+  </dialog>
 </body>
 </html>

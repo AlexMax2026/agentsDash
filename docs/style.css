@@ -12,7 +12,8 @@
   font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
   background: var(--page);
   color: var(--ink);
-  scroll-padding-top: 24px;
+  --header-height: 70px;
+  scroll-padding-top: calc(var(--header-height) + 16px);
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -41,13 +42,19 @@ header, nav, .brand, .utilities, .utilities a, #menu, .actions, .button, .meta, 
   align-items: center;
 }
 header {
-  position: relative; z-index: 2; min-height: 70px;
+  position: sticky; top: 0; z-index: 2; min-height: var(--header-height); background: var(--page);
   gap: clamp(30px, 4vw, 64px); color: var(--muted); font-size: 14px; font-weight: 480; white-space: nowrap;
 }
 .brand { gap: 9px; color: var(--ink); font-size: 21px; font-weight: 620; letter-spacing: -.027em; }
 nav { gap: clamp(20px, 2.2vw, 36px); }
-.utilities { margin-left: auto; gap: 25px; }
+.utilities { margin-left: auto; gap: 18px; }
 .utilities a { gap: 7px; min-height: 35px; }
+.top-star {
+  padding: 0 12px; border: 1px solid #69552a; border-radius: 9px;
+  color: #ffe4a3; background: #221d12; font-weight: 590;
+}
+.top-star svg { color: #ffcf5c; fill: currentColor; }
+.top-star:hover { background: #372c14; border-color: #bb913e; }
 .top-download { padding: 0 15px; border-radius: 9px; background: var(--ink); color: #101013; font-weight: 590; }
 .top-download:hover { color: #101013; background: #dedee5; }
 #menu, .narrow { display: none; }
@@ -137,7 +144,18 @@ figcaption { margin-bottom: 20px; font-size: 13px; color: var(--subtle); }
 .shot:is(:focus-visible, :hover) .shot-label { color: var(--accent); }
 .shot:is(:focus-visible, :hover) img { box-shadow: 0 0 0 1px #ffffff66, 0 18px 55px #20203980; }
 
-body:has(#viewer[open]) { overflow: hidden; }
+body:has(dialog[open]) { overflow: hidden; }
+#star-invite {
+  width: min(400px, 92vw); padding: clamp(16px, 5vw, 26px); color: var(--ink);
+  background: var(--panel); border: 1px solid #38383f; border-radius: 18px; box-shadow: 0 18px 68px #0009;
+}
+#star-invite::backdrop { background: #000a; }
+#star-invite h2 { font-size: 22px; }
+#star-invite p { margin-top: 10px; font-size: 15px; }
+.invite-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+#star-invite .button {
+  flex: none; flex-direction: row; min-height: 40px; padding: 0 13px; font-size: 14px; border-radius: 9px;
+}
 #viewer {
   width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; border: 0;
   padding: 0 16px 16px; overflow: hidden; color: var(--ink); background: transparent;
@@ -201,6 +219,7 @@ main > #annual {
   .platforms:has(#macClassic-card) .platform h3 span { display: block; padding: 0; margin-top: 2px; }
 }
 article, #verify { padding: 28px; border-radius: 18px; border: 1px solid var(--rule); background: var(--panel); }
+.platforms article:target { border-color: var(--link); }
 .platform { gap: 16px; }
 .platform .os { width: 38px; height: 38px; }
 .platform h3 { font-size: 22px; line-height: 1.3; }
@@ -267,12 +286,19 @@ details p, .release p, .info p + p, .links { margin-top: 10px; }
 .links { flex-wrap: wrap; gap: 8px 24px; font-size: 14px; }
 .links a, .guide a { color: var(--link); }
 .links a:hover, .guide a:hover { text-decoration: underline; text-underline-offset: 3px; }
-footer { padding: 28px 0 40px; border-top: 1px solid var(--rule); color: var(--subtle); font-size: 13px; gap: 22px; }
+footer { padding: 28px 0 40px; border-top: 1px solid var(--rule); color: var(--subtle); font-size: 13px; gap: 22px; flex-wrap: wrap; }
+footer a[target="_blank"] { color: var(--link); overflow-wrap: anywhere; }
+footer a[target="_blank"]:hover { text-decoration: underline; }
 footer .brand { font-size: 18px; }
 footer span { margin-right: auto; }
 
 @media (min-width: 820px) {
   .intro p:lang(zh) span { display: block; }
+}
+@media (min-width: 1161px) and (max-width: 1350px) {
+  header { gap: 22px; }
+  nav { gap: 16px; }
+  .utilities { gap: 12px; }
 }
 @media (max-width: 1190px) {
   body { width: 90%; }
@@ -281,8 +307,6 @@ footer span { margin-right: auto; }
   .shot-label svg { width: 26px; height: 26px; }
   .shot-description { margin-top: 8px; font-size: 15px; }
   figcaption { margin-bottom: 26px; font-size: 12px; }
-  header { gap: 32px; }
-  .utilities { gap: 18px; }
   .platform { gap: 10px; }
   .platform .os { width: 32px; height: 32px; }
   .platform h3 { font-size: 20px; }
@@ -292,17 +316,21 @@ footer span { margin-right: auto; }
   #install { gap: 4%; }
   h2 { font-size: 29px; }
 }
-@media (max-width: 1110px) {
-  header { min-height: 64px; }
+@media (max-width: 1160px) {
+  :root { --header-height: 64px; }
+  header { gap: 20px; }
   #menu { display: flex; justify-content: center; width: 32px; height: 38px; font-size: 18px; }
   .narrow { display: inline; }
   nav {
     display: none; position: absolute; right: 0; top: calc(100% - 4px); width: min(280px, 100%);
+    max-height: calc(100dvh - var(--header-height)); overflow-y: auto;
     padding: 8px; border: 1px solid #353539; border-radius: 15px; background: #151517; box-shadow: 0 14px 30px #0008;
   }
   header:has(#menu[aria-expanded=true]) nav { display: grid; gap: 0; }
   nav a { padding: 10px 14px; border-radius: 8px; color: var(--ink); }
   nav a:hover { background: var(--rule); }
+}
+@media (max-width: 1110px) {
   .actions { gap: 8px; }
   .button { gap: 7px; padding-inline: 13px; min-height: 45px; font-size: 14px; }
   .button .os { width: 17px; height: 17px; }
@@ -349,15 +377,20 @@ footer span { margin-right: auto; }
   .meta { margin-top: 12px; }
   .info h2 { font-size: 24px; }
 }
+@media (max-width: 740px) {
+  #source { display: none; }
+  .utilities { gap: 12px; }
+}
 @media (max-width: 610px) {
   body { width: calc(100% - 36px); }
-  header { gap: 6px; min-height: 58px; }
+  :root { --header-height: 58px; }
+  header { gap: 6px; }
   .brand { font-size: 18px; gap: 7px; }
   .brand img { width: 26px; height: 26px; }
-  .utilities { gap: 12px; font-size: 13px; }
+  .utilities { font-size: 13px; }
   .utilities a { min-height: 32px; gap: 5px; }
-  #source { display: none; }
-  .top-download { padding-inline: 10px; }
+  .top-star span span { display: none; }
+  .top-star, .top-download { padding-inline: 10px; }
   .intro p { max-width: 38ch; }
   .intro p:lang(zh) { max-width: 23em; }
   .hero { padding-bottom: 32px; }
@@ -386,7 +419,7 @@ footer span { margin-right: auto; }
   .checksum code { max-width: 32ch; }
   .switch button { padding-inline: 10px; font-size: 13px; }
   .info { gap: 18px; }
-  footer { flex-wrap: wrap; gap: 14px 20px; font-size: 12px; }
+  footer { gap: 14px 20px; font-size: 12px; }
   footer .brand { width: 100%; }
 }
 @media (max-width: 465px) {
@@ -394,15 +427,15 @@ footer span { margin-right: auto; }
   .intro:lang(en) { width: 100%; }
   #sums { font-size: 12px; }
   #language svg { display: none; }
+  .utilities { gap: 8px; }
+  .top-star, .top-download { padding-inline: 8px; }
+  .top-download span { display: none; }
 }
 @media (max-width: 370px) {
   body { width: calc(100% - 28px); }
   .brand { font-size: 16px; }
-  .utilities { gap: 8px; }
-  .utilities .top-download { padding-inline: 8px; }
-  .top-download svg { display: none; }
-  .top-download:lang(en) span { display: none; }
-  .top-download:lang(en) svg { display: block; }
+  header .brand img { display: none; }
+  .utilities { gap: 6px; }
   .button { padding-inline: 8px; font-size: 13px; gap: 5px; }
   .button:lang(en), .meta { font-size: 12px; }
   .meta { flex-wrap: wrap; gap: 5px; }
