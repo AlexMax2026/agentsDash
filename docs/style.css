@@ -456,8 +456,32 @@ footer span { margin-right: auto; }
   from { opacity: .2; translate: 0 16px; }
   to { opacity: 1; translate: 0 0; }
 }
+@keyframes recede {
+  to { transform: translateY(12%) rotate(10deg) scale(.9); }
+}
+@keyframes lift { to { transform: translateY(-14%); } }
+/* Hold the middle of each pass at 1:1. A reversed scroll retraces the same curve. */
+@keyframes frame {
+  0% { transform: translateY(clamp(28px, 5vh, 56px)) scale(.91); opacity: .48; }
+  28%, 72% { transform: none; opacity: 1; }
+  100% { transform: translateY(clamp(-56px, -5vh, -28px)) scale(.91); opacity: .48; }
+}
+@keyframes caption {
+  0% { transform: translateY(26px); }
+  20%, 80% { transform: none; }
+  100% { transform: translateY(-26px); }
+}
+@keyframes ambient {
+  0%, 100% { opacity: 0; scale: .82; }
+  32%, 68% { opacity: .14; scale: 1; }
+}
+@keyframes card {
+  0% { translate: 0 42px; }
+  22%, 78% { translate: 0 0; }
+  100% { translate: 0 -42px; }
+}
 @keyframes settle {
-  from { translate: 0 24px; scale: .985; }
+  from { translate: 0 32px; scale: .95; }
   to { translate: 0 0; scale: 1; }
 }
 @keyframes drift {
@@ -523,19 +547,62 @@ footer span { margin-right: auto; }
   #motion:hover svg { background: #282832; color: white; }
   .art:not(.paused) #motion path:last-child, .paused #motion path:first-child { display: none; }
 
-  /* Animate a short entrance once. Screenshots stay flat and readable. */
-  .shot.arrived img, #annual-sample.arrived, .platforms article.arrived:not(:target) {
-    animation: settle .65s var(--ease) backwards;
-  }
-  .shot.arrived .shot-copy, .annual-copy.arrived, .info h2.arrived { animation: arrive .6s var(--ease); }
+  .shot img, #annual-sample img { transition: box-shadow .35s, translate .4s var(--ease); }
+  .platforms article { transition: border-color .3s, transform .35s var(--ease); }
   .shot.arrived .shot-label :is(path, rect) {
     stroke-dasharray: 100; animation: trace 1.15s var(--ease);
   }
-  .shot img, #annual-sample img { transition: box-shadow .35s, translate .4s var(--ease); }
-  .platforms article { transition: border-color .3s, transform .35s var(--ease); }
-  @media (min-width: 921px) {
-    .platforms article:nth-child(2) { animation-delay: .08s; }
-    .platforms article:nth-child(3) { animation-delay: .16s; }
+  .info h2.arrived { animation: arrive .55s var(--ease); }
+
+  /* Measure images independently of captions, which stack above them on narrow displays. */
+  @supports (animation-timeline: view()) {
+    .art { view-timeline: --art block; view-timeline-inset: var(--header-height) 0; }
+    .art:not(.paused) :is(.orbits, .track) {
+      animation: recede auto linear both;
+      animation-timeline: --art;
+      animation-range: exit 0% exit 100%;
+    }
+    .hero:not(:has(.paused)) .intro {
+      animation: lift auto linear both;
+      animation-timeline: view(block var(--header-height) 0px);
+      animation-range: exit 0% exit 100%;
+    }
+    .shot, #annual-sample {
+      position: relative; isolation: isolate;
+      view-timeline: --scene block; view-timeline-inset: var(--header-height) 0px;
+    }
+    .shot img, #annual-sample img {
+      animation: frame auto ease-in-out both;
+      animation-timeline: view(block var(--header-height) 0px);
+    }
+    .shot-copy, .annual-copy {
+      animation: caption auto ease-in-out both;
+      animation-timeline: view(block var(--header-height) 0px);
+    }
+    .shot::before, #annual-sample::before {
+      content: ""; position: absolute; inset: -6% -3%; z-index: -1; pointer-events: none;
+      background: radial-gradient(ellipse closest-side at var(--light,50%) 50%, var(--accent,#8294ff), transparent);
+      animation: ambient auto ease-in-out both;
+      animation-timeline: --scene;
+    }
+    @media (min-width: 1191px) {
+      .shot { --light: 68%; }
+      .shot[data-screen=history] { --light: 32%; }
+    }
+    .platforms article:not(:target) {
+      animation: card auto ease-in-out both;
+      animation-timeline: view(block var(--header-height) 0px);
+    }
+    @media (min-width: 921px) {
+      .platforms article:nth-child(2) { animation-range: 3% 97%; }
+      .platforms article:nth-child(3) { animation-range: 6% 94%; }
+    }
+  }
+  @supports not (animation-timeline: view()) {
+    .shot.arrived img, #annual-sample.arrived, .platforms article.arrived:not(:target) {
+      animation: settle .75s var(--ease) backwards;
+    }
+    .shot.arrived .shot-copy, .annual-copy.arrived { animation: arrive .6s var(--ease); }
   }
   .shortcuts a, .get a, .viewer-bar button, .invite-actions .button, .switch button, #menu, #motion {
     transition: transform .22s var(--ease), background-color .18s, border-color .18s, color .18s;

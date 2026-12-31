@@ -58,9 +58,8 @@ if (window.IntersectionObserver) {
     for (const entry of entries) {
       if (entry.target === art) {
         art.classList.toggle("offscreen", !entry.isIntersecting);
-      } else if (entry.isIntersecting) {
-        if (motion.matches) entry.target.classList.add("arrived");
-        observer.unobserve(entry.target);
+      } else {
+        entry.target.classList.toggle("arrived", entry.isIntersecting && motion.matches);
       }
     }
   });
