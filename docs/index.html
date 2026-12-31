@@ -15,6 +15,7 @@
 </head>
 <body id="top">
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="code" viewBox="0 0 24 24"><path d="m7 6-6 6 6 6M17 6l6 6-6 6M14 4l-4 16"/></symbol>
     <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></symbol>
     <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></symbol>
     <symbol id="shield" viewBox="0 0 24 24"><path d="m12 2 8 3v6q0 7-8 11-8-4-8-11V5zM8.5 12l2.5 2.5 4.5-5"/></symbol>
@@ -27,7 +28,6 @@
     <nav id="navigation" aria-label="Main" data-label-zh="主导航">
       <a href="#features" data-zh="产品预览">Product</a>
       <a href="#annual" data-zh="年度回顾">Annual</a>
-      <a href="#downloads" data-zh="下载">Downloads</a>
       <a href="#releases" data-zh="版本记录">Releases</a>
     </nav>
     <div class="utilities">
@@ -35,33 +35,36 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.2" ry="9.5"/><path d="M3 12h18"/></svg>
         <span data-zh="English">中文</span>
       </a>
-      <a class="top-star" href="https://github.com/AlexMax2026/agentsDash" target="_blank" rel="noopener noreferrer"
-         aria-label="Star agentsDash on GitHub" data-label-zh="在 GitHub 上给 agentsDash 点 Star">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3.1 6.4 7 1-5.1 5 1.2 7-6.2-3.3-6.2 3.3 1.2-7-5.1-5 7-1Z"/></svg>
-        <span>Star<span> on GitHub</span></span>
-      </a>
       <button id="menu" type="button" aria-label="Menu" data-label-zh="菜单" aria-expanded="false" aria-controls="navigation">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18M3 16h18"/></svg>
       </button>
+    </div>
+    <div class="shortcuts" role="group" aria-label="Project and downloads" data-label-zh="项目与下载">
+      <a id="repository" href="https://github.com/AlexMax2026/agentsDash" target="_blank" rel="noopener noreferrer"
+         aria-label="View AlexMax2026/agentsDash on GitHub" data-label-zh="在 GitHub 查看 AlexMax2026/agentsDash 源码">
+        <svg aria-hidden="true"><use href="#code"/></svg>GitHub
+      </a>
+      <a class="top-star" href="https://github.com/AlexMax2026/agentsDash" target="_blank" rel="noopener noreferrer"
+         aria-label="Star agentsDash on GitHub" data-label-zh="在 GitHub 上给 agentsDash 点 Star">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3.1 6.4 7 1-5.1 5 1.2 7-6.2-3.3-6.2 3.3 1.2-7-5.1-5 7-1Z"/></svg>
+        <span>Star</span>
+      </a>
+      <div class="actions">
+        <a href="#downloads" class="button primary" id="view-downloads"><svg aria-hidden="true"><use href="#download"/></svg><span data-zh="查看下载">View downloads</span></a>
+        <a id="quick-mac" aria-label="Download for Mac" data-label-zh="下载 Mac 版" class="button" hidden><svg class="os" aria-hidden="true"><use href="#apple"/></svg><span>Mac</span></a>
+        <a id="quick-windows" aria-label="Download for Windows" data-label-zh="下载 Windows 版" class="button" hidden><svg class="os" aria-hidden="true"><use href="#microsoft"/></svg><span>Windows</span></a>
+        <a id="source" class="button" aria-label="Download source ZIP" data-label-zh="下载源码 ZIP" hidden><svg aria-hidden="true"><use href="#download"/></svg><span><span data-zh="源码">Source</span><span class="extension"> ZIP</span></span></a>
+      </div>
     </div>
   </header>
   <main>
     <section class="hero" aria-labelledby="headline">
       <div class="intro">
-        <a id="repository" href="https://github.com/AlexMax2026/agentsDash" target="_blank" rel="noopener noreferrer">
-          <span class="source-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 6-6 6 6 6M17 6l6 6-6 6M14 4l-4 16"/></svg><span data-zh="源码公开">Source available</span></span>
-          <span class="repo-name">AlexMax2026/<strong>agentsDash</strong><svg aria-hidden="true"><use href="#arrow"/></svg></span>
-        </a>
+        <div class="availability"><span class="source-label"><svg aria-hidden="true"><use href="#code"/></svg><span data-zh="源码公开">Source available</span></span><span>AFPL v8</span></div>
         <h1 id="headline"><span data-zh="所有编程助手，">All your agents.</span><br><span data-zh="尽在一个窗口。">One window.</span></h1>
         <p><span data-zh="同时跟进 Codex、Claude Code 和 Antigravity。">Track Codex, Claude Code and Antigravity in one place.</span> <span data-zh="随时查看任务进度、待批准的操作和剩余额度。">See running sessions, pending approvals and remaining quotas.</span></p>
-        <div class="actions">
-          <a href="#downloads" class="button primary" id="view-downloads"><svg aria-hidden="true"><use href="#download"/></svg><span data-zh="查看下载">View downloads</span></a>
-          <a id="quick-mac" class="button" hidden><svg class="os" aria-hidden="true"><use href="#apple"/></svg><span data-zh="下载 Mac 版">Download for Mac</span></a>
-          <a id="quick-windows" class="button" hidden><svg class="os" aria-hidden="true"><use href="#microsoft"/></svg><span data-zh="下载 Windows 版">Download for Windows</span></a>
-        </div>
         <div class="meta">
           <a href="#releases" id="edition" data-zh="首个公开版本准备中">First release in preparation</a>
-          <a id="source" hidden><svg aria-hidden="true"><use href="#download"/></svg><span data-zh="源码 ZIP">Source ZIP</span></a>
           <a href="#install" id="guide-link" hidden><span data-zh="安装指南">Install guide</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
         </div>
       </div>

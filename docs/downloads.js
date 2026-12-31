@@ -211,7 +211,8 @@ function setupInstaller(assets) {
     const quick = byId("quick-mac");
     quick.hidden = false;
     quick.href = "#downloads";
-    quick.querySelector("span").textContent = t("Choose Mac edition", "选择 Mac 版本");
+    quick.title = t("Choose Mac edition", "选择 Mac 版本");
+    quick.setAttribute("aria-label", quick.title);
   }
   // A poster may be scanned on a different device from the one being set up.
   const guide = new URLSearchParams(location.search).get("platform");
