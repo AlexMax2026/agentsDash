@@ -62,6 +62,12 @@ struct LimitsReport: Decodable, Sendable {
         var atLeast: String?
         var amount: Amount { Amount(tokens: tokens, usd: usd) }
     }
+    struct LastEstimate: Decodable, Sendable {
+        let time: Int
+        let tokens, usd: Double
+        let atLeast: String?
+        var amount: Amount { Amount(tokens: tokens, usd: usd) }
+    }
     struct TrendPoint: Decodable, Sendable {
         let time: Int
         let used: Double
@@ -133,6 +139,7 @@ struct LimitsReport: Decodable, Sendable {
         let change: Change?
         let historyMedian: HistoryMedian?
         let trailing: Trailing?
+        var lastEstimate: LastEstimate?
         let trend: [TrendPoint]
         var origin: SessionOrigin?
         var asOf: Int?

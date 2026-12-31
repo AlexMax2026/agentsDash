@@ -30,7 +30,8 @@ function SourceStatus() {
   ) : null;
 }
 
-export function SettingsNavigation({ section, select }: {
+export function SettingsNavigation({ section, select, showUpdates }: {
+  showUpdates: boolean;
   section: Section;
   select: (section: Section, id?: string) => void;
 }) {
@@ -47,6 +48,10 @@ export function SettingsNavigation({ section, select }: {
     { section: "general", id: "fields", name: "Event fields", terms: "inspector summary json" },
     { section: "general", id: "reset", name: "Reset view", terms: "saved views filters time ranges" },
     { section: "general", id: "startup", name: "Start with Windows", terms: "startup launch sign in background system tray" },
+    ...(showUpdates ? [
+      { section: "general" as const, id: "app-version", name: "Software Update", terms: "version check now download" },
+      { section: "general" as const, id: "daily-updates", name: "Check for updates daily", terms: "automatic version release" },
+    ] : []),
     { section: "general", id: "metrics", name: "System metrics", terms: "cpu gpu memory network monitoring" },
     ...sources.map((source, index) => ({
       section: "sources" as const, id: "log-" + index, name: [agentName(source.app), several && source.origin?.name].filter(Boolean).join(" · "), terms: "logs files sessions tokens missing usage scan",

@@ -270,7 +270,7 @@ pub(in crate::app::limits) fn latest(paths: &Paths, now: i64) -> Result<Latest> 
 
 pub(in crate::app::limits) fn page(paths: &Paths, scope: &PageScope, now: i64) -> Result<Value> {
     let Some((source, data)) = histories(paths, host::resident(paths).as_ref(), now, 0)? else {
-        return Ok(report(&[], &[], &[], now));
+        return report_with_coverage(&[], &[], &[], now, |_, _| Ok(None));
     };
     let mut inputs = data.inputs(now)?;
     let snapshot = source.combined_for(None)?;
@@ -287,7 +287,10 @@ pub(in crate::app::limits) fn page(paths: &Paths, scope: &PageScope, now: i64) -
     inputs.explain(&mut lines, &data, snapshot.records(), now)?;
     let several = data.computers.len() > 1;
     let computers = if several { &data.computers[..] } else { &[] };
-    let mut result = report(&inputs.agents, &lines, computers, now);
+    let mut result =
+        report_with_coverage(&inputs.agents, &lines, computers, now, |agent, span| {
+            inputs.missing(&data, snapshot.records(), agent, span, now)
+        })?;
     Reach::new(paths, "")?.describe(&mut result);
     let order: Vec<_> = (result["computers"].as_array().into_iter().flatten())
         .map(|row| row["id"].clone())
@@ -553,7 +556,6 @@ impl Inputs {
                 until,
                 behind,
                 windows: windows.collect::<Result<_>>()?,
-                recent: missing(now - trailing::LOOKBACK, now)?,
             });
         }
         Ok(())

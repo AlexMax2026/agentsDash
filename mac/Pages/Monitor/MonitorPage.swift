@@ -71,11 +71,13 @@ struct MonitorPage: View {
                     let usage = LiveUsage(report, priced: m.view.live.priced)
                 {
                     let ranking = m.view.live.order.ranking(report.lanes, priced: usage.priced)
+                    let current = LaneBoard(report)
                     TimelineView(.periodic(from: origin, by: running ? 1 : 3600)) { tick in
                         let clock = m.paused ? LiveClock.paused(report)
                             : .reading(report, at: tick.date.ms, failing: live.issue != nil)
                         MonitorBoard(
-                            m: m, live: live, report: report, time: time, usage: usage, clock: clock, layout: layout, ranking: ranking)
+                            m: m, live: live, report: report, time: time, usage: usage, clock: clock,
+                            layout: layout, ranking: ranking, current: current)
                     }
                 } else if let issue = live.issue {
                     Blank(title: "Could not read the sessions", reason: issue, icon: "exclamationmark.triangle")
@@ -121,6 +123,7 @@ private struct MonitorBoard: View {
     let clock: LiveClock
     let layout: BoardLayout
     let ranking: [String]?
+    let current: LaneBoard
     // Not a StateObject, which would draw the whole page again for every move.
     @State private var pointer = BoardPointer()
     @State private var lit: TrackKey?
@@ -200,7 +203,6 @@ private struct MonitorBoard: View {
     var body: some View {
         let minutes = live.zoom.preview ?? (live.issue == nil ? m.view.live.minutes : report.minutes)
         let axis = TimeAxis(clock: clock, minutes: minutes, width: layout.track, scale: scale)
-        let current = LaneBoard(report)
         let board = current.keeping(pointer.order)
         let shown = board.matching(term)
         let missed = board[.needs].count - shown[.needs].count

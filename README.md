@@ -19,14 +19,14 @@
 ## Download
 
 <div align="center">
-  <a href="https://github.com/AlexMax2026/agentsDash/releases/download/v0.5.2/agentsDash-0.5.2-macOS-arm64-Modern.dmg"><img src="https://raw.githubusercontent.com/AlexMax2026/agentsDash/main/docs/get-modern.svg" width="164" alt="Download Mac Modern · Apple silicon · macOS 26+"></a>
-  <a href="https://github.com/AlexMax2026/agentsDash/releases/download/v0.5.2/agentsDash-0.5.2-macOS-arm64-Classic.dmg"><img src="https://raw.githubusercontent.com/AlexMax2026/agentsDash/main/docs/get-classic.svg" width="164" alt="Download Mac Classic · Apple silicon · macOS 14+"></a>
-  <a href="https://github.com/AlexMax2026/agentsDash/releases/download/v0.5.2/agentsDash_0.5.2_x64-setup.exe"><img src="https://raw.githubusercontent.com/AlexMax2026/agentsDash/main/docs/get-windows.svg" width="164" alt="Download Windows x64 installer"></a>
-  <a href="https://github.com/AlexMax2026/agentsDash/releases/download/v0.5.2/agentsDash-source.zip"><img src="https://raw.githubusercontent.com/AlexMax2026/agentsDash/main/docs/get-source.svg" width="164" alt="Download source ZIP · AFPL v8"></a>
+  <a href="https://github.com/AlexMax2026/agentsDash/releases/download/v0.5.3/agentsDash-0.5.3-macOS-arm64-Modern.dmg"><img src="https://raw.githubusercontent.com/AlexMax2026/agentsDash/main/docs/get-modern.svg" width="164" alt="Download Mac Modern · Apple silicon · macOS 26+"></a>
+  <a href="https://github.com/AlexMax2026/agentsDash/releases/download/v0.5.3/agentsDash-0.5.3-macOS-arm64-Classic.dmg"><img src="https://raw.githubusercontent.com/AlexMax2026/agentsDash/main/docs/get-classic.svg" width="164" alt="Download Mac Classic · Apple silicon · macOS 14+"></a>
+  <a href="https://github.com/AlexMax2026/agentsDash/releases/download/v0.5.3/agentsDash_0.5.3_x64-setup.exe"><img src="https://raw.githubusercontent.com/AlexMax2026/agentsDash/main/docs/get-windows.svg" width="164" alt="Download Windows x64 installer"></a>
+  <a href="https://github.com/AlexMax2026/agentsDash/releases/download/v0.5.3/agentsDash-source.zip"><img src="https://raw.githubusercontent.com/AlexMax2026/agentsDash/main/docs/get-source.svg" width="164" alt="Download source ZIP · AFPL v8"></a>
   <p>
-    <a href="https://github.com/AlexMax2026/agentsDash/releases/tag/v0.5.2"><strong>v0.5.2 notes</strong></a> &nbsp; · &nbsp;
+    <a href="https://github.com/AlexMax2026/agentsDash/releases/tag/v0.5.3"><strong>v0.5.3 notes</strong></a> &nbsp; · &nbsp;
     <a href="https://alexmax2026.github.io/agentsDash/#install">Install guide</a> &nbsp; · &nbsp;
-    <a href="https://github.com/AlexMax2026/agentsDash/releases/download/v0.5.2/SHA256SUMS">SHA-256</a>
+    <a href="https://github.com/AlexMax2026/agentsDash/releases/download/v0.5.3/SHA256SUMS">SHA-256</a>
   </p>
 </div>
 
@@ -83,6 +83,15 @@ Pick one of three designs and choose **Export PNG**. Each poster includes QR cod
 Read [Privacy and controls](PRIVACY.md) before opening agentsDash. On first launch, the app indexes supported local logs. Price refreshes and subscription checks can contact providers. Estimated costs may differ from your bill.
 
 Open agentsDash from Applications or the Windows Start menu. One supported agent is enough. If History is empty, finish a session in your agent and check again. The dashboard works without a terminal.
+
+<details>
+<summary><strong>Software updates</strong></summary>
+
+agentsDash checks GitHub daily for the latest stable release by default. A small **1** beside **Settings** means an update is available. In **Settings → General → Software Update**, turn off daily checks or select **Check Now**. See [what GitHub receives](PRIVACY.md#software-updates).
+
+Choose **Ignore This Version** to skip a release or **Show Update** to bring it back. **Download** opens your browser. Install the update when you’re ready.
+
+</details>
 
 <details>
 <summary><strong>GitHub Star reminders</strong></summary>

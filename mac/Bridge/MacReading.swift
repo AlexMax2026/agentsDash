@@ -65,16 +65,17 @@ struct MacHour: Equatable, Sendable {
     init(_ readings: [MacReading], end: Int) {
         self.end = end
         latest = readings.last
-        let recent = readings.suffix(12).filter { end - $0.time < 60_000 }
-        now = recent.last.map { end - $0.time < 30_000 } == true ? Minute(recent) : nil
-        var groups = [[MacReading]](repeating: [], count: Self.points)
-        for reading in readings {
+        var recent = MinuteTotals()
+        var groups = [MinuteTotals](repeating: .init(), count: Self.points)
+        for (index, reading) in readings.enumerated() {
             let age = end - reading.time
             // A reading can be a moment newer than the axis.
             let point = Self.points - 1 - max(0, age) / 60_000
-            if point >= 0 { groups[point].append(reading) }
+            if point >= 0 { groups[point].add(reading) }
+            if index >= readings.count - 12 && age < 60_000 { recent.add(reading) }
         }
-        minutes = groups.map { $0.isEmpty ? nil : Minute($0) }
+        minutes = groups.map(\.average)
+        now = recent.snapshot.map { end - $0.time < 30_000 } == true ? recent.average : nil
     }
 
     var blank: Int { minutes.firstIndex { $0 != nil } ?? Self.points }
@@ -92,31 +93,59 @@ struct MacHour: Equatable, Sendable {
     var poweredApps: [String] { apps(in: { $0.chip?.agents }, from: 0.5) }
 }
 
-extension MacHour.Minute {
-    init(_ readings: [MacReading]) {
-        func mean(_ values: [Double]) -> Double { values.isEmpty ? 0 : values.reduce(0, +) / Double(values.count) }
-        func means(_ parts: [[String: Double]]) -> [String: Double] {
-            parts.reduce(into: [:]) { $0.merge($1, uniquingKeysWith: +) }.mapValues { $0 / Double(parts.count) }
+private struct MinuteTotals {
+    var snapshot: MacReading?
+    var count = 0.0, cpu = 0.0, download = 0.0, upload = 0.0
+    var agents = [String: Double]()
+    var watts = 0.0, wattCount = 0.0, temperature = 0.0, temperatureCount = 0.0
+    var read = 0.0, write = 0.0, diskCount = 0.0
+    var chipCPU = 0.0, chipGPU = 0.0, neural = 0.0, chipCount = 0.0
+    var split = [String: Double]()
+    var splitCount = 0.0
+
+    mutating func add(_ reading: MacReading) {
+        snapshot = reading
+        count += 1
+        cpu += reading.cpu
+        download += reading.download
+        upload += reading.upload
+        for (app, agent) in reading.agents { agents[app, default: 0] += agent.cpu }
+        if let value = reading.watts {
+            watts += value
+            wattCount += 1
         }
-        snapshot = readings.last
-        cpu = mean(readings.map(\.cpu))
-        agents = means(readings.map { $0.agents.mapValues(\.cpu) })
-        let draws = readings.compactMap(\.watts)
-        watts = draws.isEmpty ? nil : mean(draws)
-        let heat = readings.compactMap(\.temperature)
-        temperature = heat.isEmpty ? nil : mean(heat)
-        let disks = readings.compactMap(\.disk)
-        if !disks.isEmpty {
-            disk = .init(read: mean(disks.map(\.read)), write: mean(disks.map(\.write)))
+        if let value = reading.temperature {
+            temperature += value
+            temperatureCount += 1
         }
-        download = mean(readings.map(\.download))
-        upload = mean(readings.map(\.upload))
-        let chips = readings.compactMap(\.chip)
-        if !chips.isEmpty {
-            let split = chips.compactMap(\.agents)
-            chip = ChipPower(
-                cpu: mean(chips.map(\.cpu)), gpu: mean(chips.map(\.gpu)), neural: mean(chips.map(\.neural)),
-                agents: split.isEmpty ? nil : means(split))
+        if let disk = reading.disk {
+            read += disk.read
+            write += disk.write
+            diskCount += 1
         }
+        if let chip = reading.chip {
+            chipCPU += chip.cpu
+            chipGPU += chip.gpu
+            neural += chip.neural
+            chipCount += 1
+            // An empty split measures zero per app. A missing split has no measurement.
+            if let parts = chip.agents {
+                split.merge(parts, uniquingKeysWith: +)
+                splitCount += 1
+            }
+        }
+    }
+
+    var average: MacHour.Minute? {
+        guard count > 0 else { return nil }
+        return MacHour.Minute(
+            snapshot: snapshot, cpu: cpu / count, agents: agents.mapValues { $0 / count },
+            watts: wattCount > 0 ? watts / wattCount : nil,
+            temperature: temperatureCount > 0 ? temperature / temperatureCount : nil,
+            disk: diskCount > 0 ? .init(read: read / diskCount, write: write / diskCount) : nil,
+            download: download / count, upload: upload / count,
+            chip: chipCount > 0 ? ChipPower(
+                cpu: chipCPU / chipCount, gpu: chipGPU / chipCount, neural: neural / chipCount,
+                agents: splitCount > 0 ? split.mapValues { $0 / splitCount } : nil) : nil)
     }
 }

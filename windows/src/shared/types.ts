@@ -998,6 +998,8 @@ export interface UsageAgent {
   historyMedian: { tokens: number; usd: number; count: number } | null;
   /** Matching usage and percentage points across resets on this plan. */
   trailing: { start: number; needed: number; used: number; tokens: number; usd: number; size: LimitSize | null; atLeast?: string } | null;
+  /** Most recent comparable estimate when the current sample has no size. */
+  lastEstimate?: { time: number; tokens: number; usd: number; atLeast?: string };
   trend: UsageTrendPoint[];
   signed: boolean;
   issue: string | null;

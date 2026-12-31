@@ -531,11 +531,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "r") {
         e.preventDefault();
         refreshPage();
-      } else if ((e.ctrlKey || e.metaKey) && e.key === ",") {
-        e.preventDefault();
-        setDrillDown(null);
-        updateView({ page: "settings" });
-        refresh();
       } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "q") {
         e.preventDefault();
         void quit();
@@ -543,7 +538,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [quit, refresh, refreshPage, updateView]);
+  }, [quit, refreshPage]);
 
   const filters: PageFilterState = useMemo(() => {
     if (drillDown) return drillDown.filters;

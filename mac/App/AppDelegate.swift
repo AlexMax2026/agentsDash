@@ -75,6 +75,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         win.makeKeyAndOrderFront(nil)
         state.windowVisible = win.occlusionState.contains(.visible)
+        NSWorkspace.shared.notificationCenter.addObserver(
+            self, selector: #selector(resumeUpdates), name: NSWorkspace.didWakeNotification, object: nil)
+        resumeUpdates(notification)
         invitationDate = invitation.deadline()
         if let invitationDate {
             let delay = max(0, invitationDate.timeIntervalSinceNow)
@@ -85,7 +88,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         win.makeFirstResponder(nil)
         NSApp.activate()
     }
-    func applicationDidBecomeActive(_ notification: Notification) { presentInvitationIfDue() }
+    func applicationDidBecomeActive(_ notification: Notification) {
+        resumeUpdates(notification)
+        presentInvitationIfDue()
+    }
+
+    @objc private func resumeUpdates(_ notification: Notification) {
+        Task { await state.updates.resume() }
+    }
 
     private func presentInvitationIfDue() {
         guard let due = invitationDate, due <= Date(), !leaving, NSApp.isActive,

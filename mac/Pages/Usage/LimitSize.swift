@@ -17,12 +17,13 @@ struct LimitSize: View {
                 status("Plan unknown")
                 Note(text: "Usage is saved. Estimates will resume once the plan is known.")
                     .lineLimit(nil)
-            } else if let sample = agent.trailing, sample.size != nil || limit != nil || agent.left.contains(where: \.main) {
-                if let size = sample.size {
-                    estimate(sample, size)
-                } else {
-                    calibration(sample)
-                }
+            } else if let sample = agent.trailing, let size = sample.size {
+                estimate(sample, size)
+            } else if limit == nil, let last = agent.lastEstimate {
+                estimateAmount(last.amount, atLeast: last.atLeast)
+                Pair(name: "Last estimate", value: usageMoment(last.time))
+            } else if let sample = agent.trailing, limit != nil || agent.left.contains(where: \.main) {
+                calibration(sample)
             } else {
                 Note(text: "Waiting for a current 7d reading.").lineLimit(nil)
             }
@@ -38,9 +39,9 @@ struct LimitSize: View {
     }
 
     @ViewBuilder
-    private func estimate(_ sample: LimitsReport.Trailing, _ size: LimitsReport.Size) -> some View {
-        let equivalent = unit.other.text(size.amount) + (unit == .value ? " tokens" : "")
-        let primary = Text(Self.sign(sample.atLeast) + unit.text(size.amount)).font(.system(size: compact ? 22 : 25, weight: .semibold))
+    private func estimateAmount(_ amount: LimitsReport.Amount, atLeast: String?) -> some View {
+        let equivalent = unit.other.text(amount) + (unit == .value ? " tokens" : "")
+        let primary = Text(Self.sign(atLeast) + unit.text(amount)).font(.system(size: compact ? 22 : 25, weight: .semibold))
         ViewThatFits(in: .horizontal) {
             HStack(alignment: .firstTextBaseline, spacing: 5) {
                 primary
@@ -52,10 +53,15 @@ struct LimitSize: View {
                 Text(equivalent).foregroundStyle(secondaryInk)
             }
         }.font(.system(size: 13, weight: .medium)).monospacedDigit().padding(.bottom, 4)
-        if let reason = sample.atLeast {
+        if let reason = atLeast {
             Text("At least. " + reason).foregroundStyle(gold).lineLimit(nil).fixedSize(horizontal: false, vertical: true)
         }
-        Pair(name: "Per 1%", value: unit.text(size.amount.times(0.01)))
+        Pair(name: "Per 1%", value: unit.text(amount.times(0.01)))
+    }
+
+    @ViewBuilder
+    private func estimate(_ sample: LimitsReport.Trailing, _ size: LimitsReport.Size) -> some View {
+        estimateAmount(size.amount, atLeast: sample.atLeast)
         if let some = agent.some.last(where: { $0.current && $0.plan == agent.plan && $0.size != nil }),
            let amount = some.size?.amount {
             Pair(name: some.models + " alone", value: Self.sign(some.atLeast) + unit.text(amount))
@@ -103,6 +109,14 @@ struct LimitSize: View {
                 .progressViewStyle(.linear).tint(aqua).padding(.vertical, 3)
                 .accessibilityLabel("Usage needed for estimate")
             Pair(name: unit == .tokens ? "Tokens used" : "At API prices", value: unit.text(sample.amount))
+            if let last = agent.lastEstimate {
+                let amount = Self.sign(last.atLeast) + unit.text(last.amount)
+                let time = usageMoment(last.time)
+                ViewThatFits(in: .horizontal) {
+                    Pair(name: "Last estimate", value: amount + " · " + time)
+                    Pair(name: "Last estimate", value: amount + "\n" + time).lineLimit(2)
+                }
+            }
         }
         median
         if let previous = agent.previous, let size = previous.size, !previous.plan.isEmpty {

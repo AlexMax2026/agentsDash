@@ -117,6 +117,26 @@
   .quiet::before { width: 7px; height: 7px; }
 }
 :root[data-theme="light"] #settings-content .segments button[aria-pressed="true"] { background: white; }
+#settings-content section:has(#software-update) { grid-column: 1 / -1; }
+#software-update {
+  .item { flex-wrap: wrap; gap: 10px 18px; }
+  .copy { flex-basis: 285px; overflow-wrap: anywhere; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-left: auto; }
+  .release-meta { display: inline-flex; align-items: center; gap: 6px; }
+  .release-meta img { border-radius: 5px; }
+  .release-notes {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    margin-left: 5px;
+    color: var(--aqua);
+    font-size: inherit;
+    white-space: nowrap;
+  }
+  .release-notes:hover { text-decoration: underline; }
+  .command.ignore { box-shadow: none; background: none; color: var(--secondary-ink); }
+  .command.ignore:hover:not(:disabled) { color: var(--primary-ink); background: var(--fill-hover); }
+}
 #appearance-options {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

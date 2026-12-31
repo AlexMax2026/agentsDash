@@ -4,13 +4,15 @@ import { Mark, Segments } from "../../shared/components/Controls";
 import { PageActions } from "../../shared/components/PageActions";
 import { Icon } from "../../shared/icons";
 import { useRead } from "../../shared/read";
+import type { SoftwareUpdateState } from "../../shared/softwareUpdate";
 import { INTERVALS, useApp, useAutostart } from "../../shared/state";
 import { Appearance } from "./Appearance";
 import { LinkSettings } from "./LinkSettings";
 import { SettingsNavigation } from "./SettingsNavigation";
+import { SoftwareUpdate } from "./SoftwareUpdate";
 import { Sources } from "./Sources";
 
-export function SettingsPage() {
+export function SettingsPage({ updates }: { updates?: SoftwareUpdateState }) {
   const { loadComputers, view: { settingsSection: section }, updateView } = useApp();
   // No report names the computers here.
   useRead("computers", loadComputers, () => {}, 30);
@@ -37,6 +39,7 @@ export function SettingsPage() {
       <PageActions>
         <SettingsNavigation
           section={section}
+          showUpdates={!!updates}
           select={(settingsSection, id) => {
             updateView({ settingsSection });
             setDestination(id ? { id } : null);
@@ -44,7 +47,7 @@ export function SettingsPage() {
         />
       </PageActions>
       <div id="settings-content" data-section={section}>
-        {section === "general" && <General />}
+        {section === "general" && <General updates={updates} />}
         {section === "sources" && <><Sources /><History /></>}
         {(section === "computers" || section === "data") && <LinkSettings key={section} section={section} />}
       </div>
@@ -61,11 +64,14 @@ function Item({ id, title, hint, children }: { id: string; title: string; hint: 
   );
 }
 
-function General() {
+function General({ updates }: { updates?: SoftwareUpdateState }) {
   const { refresh, resetView, setProblem, updateView, view: { eventFields, interval } } = useApp();
   const { on, busy, toggle } = useAutostart(setProblem);
+  const software = updates && <SoftwareUpdate key="software" updates={updates} />;
+  const first = !!updates?.status?.release;
   return (
     <>
+      {first && software}
       <section>
         <h2>Appearance</h2>
         <Appearance />
@@ -114,6 +120,7 @@ function General() {
           </Item>
         </div>
       </section>
+      {!first && software}
     </>
   );
 }

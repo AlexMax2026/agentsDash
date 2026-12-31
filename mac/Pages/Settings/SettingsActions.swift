@@ -37,6 +37,8 @@ struct SettingsMatch: Identifiable {
             .init(.general, "Event fields", "inspector summary json"),
             .init(.general, "Reset view", "saved views filters time ranges"),
             .init(.general, "Start at login", "startup launch sign in background menu bar"),
+            .init(.general, "Software Update", "version check now download"),
+            .init(.general, "Check for updates daily", "automatic version release"),
             .init(.general, "System metrics", "cpu gpu memory network monitoring temperature total power"),
             .init(.general, "Power per agent", "watts helper permission approval"),
             .init(.island, "Show Dynamic Island", "live activities camera"),

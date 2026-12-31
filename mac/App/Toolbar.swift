@@ -196,7 +196,10 @@ struct Toolbar: View {
     private var shortcuts: some View {
         Group {
             Button("Refresh now") { m.refreshCurrentPage() }.keyboardShortcut("r")
-            Button("Settings") { m.navigate(.settings) }.keyboardShortcut(",")
+            Button("Settings") {
+                if m.updates.status?.pending != nil { m.openUpdateSettings() }
+                else { m.navigate(.settings) }
+            }.keyboardShortcut(",")
         }.opacity(0).accessibilityHidden(true)
     }
 

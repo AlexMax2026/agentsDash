@@ -22,16 +22,18 @@ pub fn keep(db: &Connection, lists: Lists) -> Result<()> {
     Ok(())
 }
 
-pub(crate) fn lists(db: &Connection) -> Result<Vec<Lists>> {
-    read(db, "b.role IN(1,2,4)")
-}
-
-fn read(db: &Connection, books: &str) -> Result<Vec<Lists>> {
-    let mut query = db.prepare(&format!(
-        "SELECT b.id,r.key,r.body FROM record r JOIN book b ON b.id=r.book
+fn lists_sql() -> String {
+    let books = "b.role IN(1,2,4)";
+    // Drive the (book, kind, key) index from the small set of books.
+    format!(
+        "SELECT b.id,r.key,r.body FROM book b CROSS JOIN record r ON b.id=r.book
          WHERE {books} AND r.kind=? AND r.format=1 AND r.body IS NOT NULL
          AND {SOUND} ORDER BY b.uid,b.id,r.key"
-    ))?;
+    )
+}
+
+pub(crate) fn lists(db: &Connection) -> Result<Vec<Lists>> {
+    let mut query = db.prepare(&lists_sql())?;
     let mut rows = query.query([Kind::ListPrice as i64])?;
     let mut all: Vec<Lists> = Vec::new();
     let mut last = None;

@@ -18,6 +18,11 @@ struct SettingsRoute: Equatable {
 }
 
 extension AppState {
+    func openUpdateSettings() {
+        settingsRoute = SettingsRoute(.general, "Software Update")
+        if page != .settings { navigate(.settings) }
+    }
+
     var settingsCategories: [SettingsCategory] {
         var items: [SettingsCategory] = [.general]
         if #available(macOS 27.3, *) { items.append(.island) }

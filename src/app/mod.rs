@@ -10,6 +10,7 @@ pub mod links;
 mod prices;
 mod rules;
 mod store;
+mod updates;
 mod usage;
 mod via;
 mod week;
@@ -141,7 +142,7 @@ const HELP: &str = "agentsdash watch | capabilities | collector-status [--source
      trail JSON | inspect ID | computers | store verify | \
      store dump (--day YYYY-MM-DD | --app APP --thread ID) [--limit N] | limits | usage JSON | \
      prices-refresh JSON | set-price JSON | eval OP < JSON | hub status | \
-     hub flows/body < JSON";
+     hub flows/body < JSON | software-update modern/classic/windows status/auto/check/enable/disable/ignore/restore [version]";
 
 pub fn dispatch(args: &[String], out: impl std::io::Write) -> Result<Option<Value>> {
     dispatch_with_input(args, std::io::stdin().lock(), out)
@@ -188,6 +189,7 @@ fn dispatch_checked(
     };
     let mut input = || serde_json::from_reader::<_, Value>(&mut stdin);
     let mut value = match arg(1) {
+        "software-update" => updates::command(&paths.state, &args[2..])?,
         "optimize" => resources(paths, arg(2))?,
         "eval" => match evaluation_input(&mut stdin) {
             Ok(payload) => evaluation(paths, arg(2), payload),

@@ -41,8 +41,8 @@ function moveFocus(event: KeyboardEvent<HTMLElement>) {
   items[(next + items.length) % items.length].focus();
 }
 
-export function Sidebar({ annual }: { annual: boolean }) {
-  const { page, hostState, navigate } = useApp();
+export function Sidebar({ annual, updateAvailable }: { annual: boolean; updateAvailable?: boolean }) {
+  const { page, hostState, navigate, updateView } = useApp();
   const [narrow, setNarrow] = useState(narrowWindow);
   const [collapsed, setCollapsed] = useState(savedRail);
   const [peek, setPeek] = useState(false);
@@ -52,6 +52,15 @@ export function Sidebar({ annual }: { annual: boolean }) {
   const label = rail ? "Pin sidebar" : "Collapse sidebar";
   const needs = hostState?.attention ?? 0;
   const missing = (hostState?.compared?.missing ?? 0) > 0;
+  const settingsLabel = "Settings" + (missing ? " · Usage is missing" : "") + (updateAvailable ? " · Update available" : "");
+  const openSettings = useCallback(() => {
+    if (updateAvailable) {
+      updateView({ settingsSection: "general" });
+      // General may already be open and scrolled past the release.
+      document.getElementById("software-update")?.scrollIntoView({ block: "nearest" });
+    }
+    navigate("settings");
+  }, [navigate, updateAvailable, updateView]);
   const switchSidebar = useCallback(() => {
     setPeek(false);
     setCollapsed(!rail);
@@ -70,6 +79,11 @@ export function Sidebar({ annual }: { annual: boolean }) {
   useEffect(() => setPeek(false), [rail]);
   useEffect(() => {
     const keyDown = (event: globalThis.KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key === ",") {
+        event.preventDefault();
+        if (!event.repeat) openSettings();
+        return;
+      }
       if (!event.ctrlKey || event.shiftKey || event.altKey || event.key.toLowerCase() !== "b") return;
       if (document.querySelector(".modal-backdrop, dialog[open]")) return;
       event.preventDefault();
@@ -77,7 +91,7 @@ export function Sidebar({ annual }: { annual: boolean }) {
     };
     window.addEventListener("keydown", keyDown);
     return () => window.removeEventListener("keydown", keyDown);
-  }, [switchSidebar]);
+  }, [openSettings, switchSidebar]);
   useEscape(peek, () => setPeek(false));
   useEffect(() => {
     if (!peek) return;
@@ -116,14 +130,16 @@ export function Sidebar({ annual }: { annual: boolean }) {
             <button
               className="tab"
               aria-current={id === page ? "page" : undefined}
-              aria-label={title}
-              title={id === "settings" ? `${missing ? "Usage is missing  ·  " : ""}Settings  Ctrl+,` : undefined}
+              aria-label={id === "settings" ? settingsLabel : title}
+              title={id === "settings" ? settingsLabel + "  Ctrl+," : undefined}
               onClick={() => {
-                if (page !== id) navigate(id);
+                if (id === "settings" && updateAvailable) openSettings();
+                else if (page !== id) navigate(id);
               }}
             >
               <Icon name={icon} size={18} weight={1.35} />
               <span className="nav-title">{title}</span>
+              {id === "settings" && updateAvailable && <span className="badge update-count" aria-hidden="true">1</span>}
               {id === "settings" && missing && <span className="gap-dot" />}
               {id === "monitor" && needs > 0 && <span className="badge" title="Sessions needing attention">{needs}</span>}
             </button>

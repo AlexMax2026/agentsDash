@@ -97,6 +97,13 @@ export function keeping(board: Board, order: Order | null): Board {
 }
 
 export function matching(board: Board, term: string): Board {
+  if (term === "") {
+    // Queue model aliases before the first search, even for collapsed Quiet rows.
+    for (const group of GROUP_IDS) {
+      for (const lane of board[group]) shortModelName(lane.model);
+    }
+    return board;
+  }
   const wanted = term.toLowerCase();
   return eachGroup((group) =>
     board[group].filter((lane) =>

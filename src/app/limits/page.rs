@@ -312,8 +312,6 @@ struct Reached {
     behind: Option<String>,
     /// Why more can have been used in each window than is known.
     windows: Vec<Option<String>>,
-    /// The same for the last three days.
-    recent: Option<String>,
 }
 impl Line {
     fn at_least(&self, window: usize) -> Option<&str> {
@@ -412,7 +410,13 @@ mod used;
 use used::Used;
 
 /// `computers` has the identifiers by place. It is empty while there is only one.
-fn report(agents: &[Agent], lines: &[Line], computers: &[Arc<str>], now: i64) -> Value {
+fn report_with_coverage(
+    agents: &[Agent],
+    lines: &[Line],
+    computers: &[Arc<str>],
+    now: i64,
+    missing: impl Fn(&Agent, [i64; 2]) -> Result<Option<String>>,
+) -> Result<Value> {
     // All accounts share a stable scale, including when one of their resets passes.
     let end = now + SPAN / 3;
     let start = end - SPAN;
@@ -428,6 +432,7 @@ fn report(agents: &[Agent], lines: &[Line], computers: &[Arc<str>], now: i64) ->
         let mut change = None;
         let mut history = vec![];
         let mut trailing = None;
+        let mut last_estimate = None;
         let mut trend = vec![];
         let mut limits = vec![];
         let mut slots = vec![];
@@ -515,6 +520,9 @@ fn report(agents: &[Agent], lines: &[Line], computers: &[Arc<str>], now: i64) ->
                     trailing = Some(trailing::estimate(line, plan, now));
                 }
                 trend = trailing::trend(line, start, now, trailing.as_ref(), can_estimate_unnamed);
+                if !agent.account.is_empty() && (!plan.is_empty() || can_estimate_unnamed) {
+                    last_estimate = trailing::last_estimate(line, plan, &trend);
+                }
                 // Keep the intersecting quarter hour. The chart prorates it at the left edge.
                 slots = spent.slots(start);
             }
@@ -529,13 +537,21 @@ fn report(agents: &[Agent], lines: &[Line], computers: &[Arc<str>], now: i64) ->
                 "change":change,"historyMedian":plans::median(history),"trailing":trailing,
                 "trend":trend,"issue":client.issue,"credits":client.credits,"left":balances,
                 "limits":limits,"slots":slots});
+            if let Some(sample) = trailing
+                && let Some(why) = missing(agent, [sample.start, now])?
+            {
+                row["trailing"]["atLeast"] = json!(why);
+            }
+            if let Some((interval, mut estimate)) = last_estimate {
+                if let Some(why) = missing(agent, interval)? {
+                    estimate["atLeast"] = json!(why);
+                }
+                row["lastEstimate"] = estimate;
+            }
             if let Some(known) = own().find_map(|line| line.known.as_ref()) {
                 row["until"] = json!(known.until);
                 if let Some(behind) = &known.behind {
                     row["behind"] = json!(behind);
-                }
-                if let (Some(why), true) = (&known.recent, row["trailing"].is_object()) {
-                    row["trailing"]["atLeast"] = json!(why);
                 }
             }
             rows.push((place, !agent.here, !agent.signed, row));
@@ -544,5 +560,5 @@ fn report(agents: &[Agent], lines: &[Line], computers: &[Arc<str>], now: i64) ->
     rows.sort_by_key(|(place, away, out, _)| (*place, *away, *out));
     let rows: Vec<_> = rows.into_iter().map(|(.., row)| row).collect();
     past.sort_by_key(|v| std::cmp::Reverse(v["start"].as_i64()));
-    json!({"now":now,"start":start,"end":end,"agents":rows,"past":past})
+    Ok(json!({"now":now,"start":start,"end":end,"agents":rows,"past":past}))
 }

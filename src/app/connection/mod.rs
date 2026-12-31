@@ -624,15 +624,19 @@ impl Engine {
 
 fn removals(db: &rusqlite::Connection, peers: &[Peer]) -> Result<BTreeMap<Id, link::Removal>> {
     let own: Id = db.query_row("SELECT uid FROM book WHERE id=1", [], |r| r.get(0))?;
+    // Keep books in the outer loop so each lookup uses the (book, kind, key) index.
+    let prefix = Choice::Removed as u8;
     let ids = db
         .prepare_cached(
-            "SELECT DISTINCT substr(r.key,2) FROM record r JOIN book b ON b.id=r.book
-             WHERE b.role IN(1,2,4) AND r.kind=? AND length(r.key)=17 AND substr(r.key,1,1)=? AND r.body IS NOT NULL",
+            "SELECT DISTINCT substr(r.key,2) FROM book b CROSS JOIN record r ON b.id=r.book
+             WHERE b.role IN(1,2,4) AND r.kind=? AND r.key>=? AND r.key<?
+               AND length(r.key)=17 AND r.body IS NOT NULL",
         )?
         .query_map(
             rusqlite::params![
                 crate::history::facts::Kind::Choice as i64,
-                [Choice::Removed as u8]
+                [prefix],
+                [prefix + 1]
             ],
             |r| r.get::<_, Id>(0),
         )?

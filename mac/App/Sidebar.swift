@@ -129,12 +129,16 @@ struct Sidebar: View {
     private func row(_ page: Page) -> some View {
         let selected = page == m.page
         let missing = page == .settings && m.missesUsage
+        let update = page == .settings && m.updates.status?.pending != nil
+        let notices = [missing ? "Usage is missing" : nil, update ? "Update available" : nil]
+            .compactMap { $0 }.joined(separator: " · ")
         let shape = RoundedRectangle(cornerRadius: 8)
         let mark = Circle().fill(gold).frame(width: 7, height: 7).accessibilityHidden(true)
         return Button {
-            if !selected { m.navigate(page) }
+            if update { m.openUpdateSettings() }
+            else if !selected { m.navigate(page) }
         } label: {
-            HStack(spacing: 7) {
+            HStack(spacing: missing && update ? 4 : 7) {
                 Image(systemName: page.icon).font(.system(size: 15, weight: .medium))
                     .foregroundStyle(selected ? aqua : ink(0xBDC3D0, 0x555D6C)).frame(width: 18)
                 if labels {
@@ -142,6 +146,7 @@ struct Sidebar: View {
                         .foregroundStyle(selected ? aqua : primaryInk).lineLimit(1)
                     Spacer(minLength: 0)
                     if page == .monitor { NeedsBadge(m: m) }
+                    if update { updateBadge }
                     if missing { mark }
                     if page == .resources { ResourceAlertBadge(notices: m.resources.notices) }
                 }
@@ -159,13 +164,20 @@ struct Sidebar: View {
                 if !labels {
                     if page == .monitor { NeedsBadge(m: m).offset(x: 5, y: -2) }
                     if page == .resources { ResourceAlertBadge(notices: m.resources.notices).padding(4) }
-                    if missing { mark.offset(x: -1, y: 3) }
+                    if update { updateBadge.offset(x: 3, y: -2) }
+                    if missing { mark.offset(x: -1, y: update ? layout.itemHeight - 9 : 3) }
                 }
             }.contentShape(Rectangle())
         }
         .buttonStyle(.plain).focused($focus, equals: .page(page))
         .accessibilityLabel(page.title).accessibilityAddTraits(selected ? .isSelected : [])
-        .accessibilityValue(missing ? "Usage is missing" : "")
-        .help((missing ? "Usage is missing  ·  " : "") + page.title + (page == .settings ? "  ⌘," : ""))
+        .accessibilityValue(notices)
+        .help((notices.isEmpty ? "" : notices + "  ·  ") + page.title + (page == .settings ? "  ⌘," : ""))
+    }
+
+    private var updateBadge: some View {
+        Text("1").font(.system(size: 11, weight: .semibold)).foregroundStyle(ink(0x58E2CB, 0x005044))
+            .frame(width: 17, height: 17).background(labels ? aqua.opacity(0.12) : pane, in: Circle())
+            .accessibilityHidden(true)
     }
 }

@@ -1,5 +1,38 @@
 const releases = [
   {
+    "tag": "v0.5.3",
+    "mac": {
+      "name": "agentsDash-0.5.3-macOS-arm64-Modern.dmg",
+      "size": 39732851,
+      "sha256": "1b004c1474f065c0846853e47f23f2fa22b9e8dcd6a533240fcbefd7c59382b6",
+      "signing": "adhoc",
+      "minimum": "26.0",
+      "islandMinimum": "27.3"
+    },
+    "macClassic": {
+      "name": "agentsDash-0.5.3-macOS-arm64-Classic.dmg",
+      "size": 39801872,
+      "sha256": "86ae6868c51d1a8f5636fac2de6030759e98711d894194b9cd5e43a104a62a8d",
+      "signing": "adhoc",
+      "minimum": "14.0",
+      "islandMinimum": "27.3"
+    },
+    "windows": {
+      "name": "agentsDash_0.5.3_x64-setup.exe",
+      "size": 330885227,
+      "sha256": "214a871826061e747af95dbbbef7fe6b723d9f3879b00385afcd4d31edd0014e",
+      "signing": "unsigned"
+    },
+    "source": {
+      "name": "agentsDash-source.zip",
+      "size": 9832067,
+      "sha256": "cf10f43a5d4df0eb268b3740296fe5ae3c793bea7e6cbb17061a842f798441ce"
+    },
+    "date": "2026-12-31",
+    "notes": "agentsDash 0.5.3 adds quiet update reminders, keeps weekly estimates visible between readings and reduces background work.",
+    "notesZh": "agentsDash 0.5.3 新增静默更新提醒，等待新读数时保留上次的周额度估算，并减少后台开销。"
+  },
+  {
     "tag": "v0.5.2",
     "mac": {
       "name": "agentsDash-0.5.2-macOS-arm64-Modern.dmg",

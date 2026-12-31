@@ -81,6 +81,13 @@
 }
 #navigation .tab[aria-current] > .icon { color: inherit; }
 #navigation .badge, #navigation .gap-dot { margin-left: auto; }
+#navigation .update-count {
+  color: var(--aqua);
+  background: color-mix(in srgb, var(--aqua) 12%, transparent);
+  font-weight: 600;
+}
+:root[data-theme="light"] #navigation .update-count { color: #005044; }
+#navigation .update-count + .gap-dot { margin-left: 0; }
 
 .nav-column.icon-rail {
   width: 48px;
@@ -94,6 +101,8 @@
   }
   .badge, .gap-dot { position: absolute; right: -5px; top: -2px; box-shadow: 0 0 0 2px var(--pane); }
   .gap-dot { right: 1px; top: 3px; }
+  .update-count { right: -3px; background: var(--pane); }
+  .update-count + .gap-dot { top: auto; bottom: 2px; }
   .tab:is(:hover, :focus-visible)::after {
     content: attr(aria-label);
     position: absolute;

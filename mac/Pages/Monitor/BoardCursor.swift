@@ -23,8 +23,8 @@ final class BoardPointer: ObservableObject {
     // Release hover order after five seconds so a stationary pointer cannot hide alerts.
     var order: LaneBoard.Order? { Date().timeIntervalSince(moved) < 5 ? held : nil }
     var ranking: [String]? { order == nil ? nil : heldRanking }
-    func hold(_ order: LaneBoard.Order, ranking: [String]? = nil) {
-        if self.order == nil { held = order; heldRanking = ranking }
+    func hold(_ order: @autoclosure () -> LaneBoard.Order, ranking: [String]? = nil) {
+        if self.order == nil { held = order(); heldRanking = ranking }
         moved = Date()
     }
     func release() { held = nil; heldRanking = nil }

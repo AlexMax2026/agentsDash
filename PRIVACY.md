@@ -6,6 +6,12 @@ When you open agentsDash, the collector indexes supported session logs on your c
 
 Local state normally lives in `~/Library/Application Support/agentsDash` on macOS and `%APPDATA%\agentsDash` on Windows. Activity history can remain after a source log is deleted. Usage history can include account email addresses. Keep the state folder and exports private.
 
+## Software updates
+
+By default, agentsDash checks GitHub once a day for the latest stable release. In **Settings → General → Software Update**, turn off **Check for updates daily** to stop automatic checks. **Check Now** still works.
+
+For both automatic and manual checks, GitHub receives your IP address and standard request metadata. agentsDash sends no telemetry, device identifiers, account details or session data. It compares versions locally. **Download** and **Release notes** open in your browser. The app never downloads or installs an update in the background.
+
 ## Optional GitHub invitation
 
 After 24 hours from your first use of a version that supports this feature, agentsDash may invite you in English to star the project. **Star on GitHub** opens the project in your browser. You decide whether to star it on GitHub. **Never ask again** permanently turns off this invitation on this device. The app stores your preference locally.

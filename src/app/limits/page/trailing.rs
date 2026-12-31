@@ -2,11 +2,11 @@
 //! A reset ends a measurement interval, while a plan change ends the sample.
 use super::*;
 
-pub(super) const LOOKBACK: i64 = 3 * DAY;
+const LOOKBACK: i64 = 3 * DAY;
 
 #[derive(Serialize)]
 pub(super) struct Trailing {
-    start: i64,
+    pub(super) start: i64,
     needed: f64,
     used: f64,
     tokens: f64,
@@ -140,6 +140,50 @@ pub(super) fn trend(
         points.push(TrendPoint { time, used, size });
     }
     points
+}
+
+/// Return the dated reference and the interval to check for missing usage.
+pub(super) fn last_estimate(
+    line: &Line,
+    plan: &str,
+    points: &[TrendPoint],
+) -> Option<([i64; 2], Value)> {
+    let (live, history) = points.split_last()?;
+    // Enough usage without a size means there were no matching tokens.
+    if live.size.is_some() || live.used >= ENOUGH {
+        return None;
+    }
+    let (time, size) = history
+        .iter()
+        .rev()
+        .find_map(|p| p.size.as_ref().map(|s| (p.time, s)))?;
+    let end = line.windows.partition_point(|w| w.start <= time);
+    let at = end.checked_sub(1)?;
+    if line.windows[at..]
+        .iter()
+        .any(|w| w.plan != plan || w.ends_at_change)
+    {
+        return None;
+    }
+    // A named sample can span resets. An adjustment under the same name can
+    // still be in its lookback even when the plotted timestamp is newer.
+    let mut start = line.windows[at].start;
+    if !plan.is_empty() {
+        for window in line.windows[..at].iter().rev() {
+            if window.plan != plan || window.end <= time - LOOKBACK {
+                break;
+            }
+            if window.ends_at_change {
+                return None;
+            }
+            start = window.start;
+        }
+    }
+    let interval = [start.max(time - LOOKBACK), time];
+    Some((
+        interval,
+        json!({"time":time,"tokens":size.tokens,"usd":size.usd}),
+    ))
 }
 
 #[derive(Default)]

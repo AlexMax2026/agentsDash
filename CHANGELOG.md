@@ -1,5 +1,25 @@
 # Release history
 
+## 0.5.3 · 2026-12-31
+
+agentsDash 0.5.3 adds quiet update reminders, keeps weekly estimates visible between readings and reduces background work.
+
+agentsDash 0.5.3 新增静默更新提醒，等待新读数时保留上次的周额度估算，并减少后台开销。
+
+### Highlights
+
+- By default, agentsDash checks GitHub daily for the latest stable release. GitHub receives your IP address and standard request metadata. The app sends no telemetry. A small **1** beside **Settings** signals an update. In **Settings → General → Software Update**, you can turn off daily checks or select **Check Now**.
+- **Ignore This Version** hides the reminder for that release. Select **Show Update** to bring it back. **Download** opens your browser. You choose when to install.
+- While **Usage** waits for fresh readings after a reset or during calibration, it can show the last valid weekly estimate and its date. The estimate does not affect your current remaining allowance.
+- Background checks for settings and prices skip unrelated history. Monitor does less work when you hover over a session on Mac or leave the search field empty on Windows.
+
+### 主要功能
+
+- agentsDash 默认每天向 GitHub 查询最新稳定版。GitHub 会收到你的 IP 地址和常规请求信息，应用不会发送遥测数据。发现新版本时，侧栏的 **Settings** 旁会显示数字 **1**。在 **Settings → General → Software Update** 中可关闭每日检查，或选择 **Check Now** 手动检查。
+- 选择 **Ignore This Version** 可忽略本次更新，选择 **Show Update** 可恢复提醒。点击 **Download** 会在浏览器中打开下载链接，安装时间由你决定。
+- 额度重置后或校准期间，**Usage** 在等待新读数时可显示上次有效的周额度估算及其日期。该估算不参与当前剩余额度的计算。
+- 后台读取设置和价格时会跳过无关的历史记录。Mac 版在鼠标悬停于会话时、Windows 版在搜索框为空时，Monitor 都会减少重复计算。
+
 ## 0.5.2 · 2026-12-31
 
 agentsDash 0.5.2 adds shared Overview controls on macOS and Windows so you can compare usage and sort sessions by the same metric.

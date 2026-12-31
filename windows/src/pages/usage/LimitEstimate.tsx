@@ -11,6 +11,22 @@ function Pair({ label, value }: { label: string; value: string }) {
   );
 }
 
+function EstimateAmount({ size, unit, atLeast }: { size: Amount; unit: Unit; atLeast?: string }) {
+  const tokens = unit === "tokens";
+  const other = tokens ? amountText(size, "cost") : amountText(size, "tokens") + " tokens";
+  return (
+    <>
+      <div className="big digits">
+        {atLeast ? "≥" : "≈"} {amountText(size, unit)}
+        {tokens && <span className="secondary">tokens</span>}
+        <span className="secondary equivalent">·&nbsp; {other}</span>
+      </div>
+      {atLeast && <div className="hint gold explain">At least. {atLeast}</div>}
+      <Pair label="Per 1%" value={amountText({ tokens: size.tokens / 100, usd: size.usd / 100 }, unit)} />
+    </>
+  );
+}
+
 function Split({ computers, parts, unit }: { computers: Computer[]; parts: UsageLimit["split"]; unit: Unit }) {
   if (!parts) return null;
   const names = computers.map(({ name }) => name).join(" · ");
@@ -37,7 +53,7 @@ export function LimitEstimate({ agent, unit, computers, noMatch }: {
 }) {
   const { main, some } = groupsOf(agent);
   const limit = main.findLast((l) => l.current);
-  const { app, plan, change, historyMedian, trailing } = agent;
+  const { app, plan, change, historyMedian, trailing, lastEstimate: last } = agent;
   const split = <Split computers={computers} parts={limit?.split} unit={unit} />;
   const counted = computers.length > 1 ? computers.map(({ name }) => name).join(" or ") : null;
   if (limit && (limit.plan !== plan || (!plan && !trailing))) {
@@ -46,6 +62,14 @@ export function LimitEstimate({ agent, unit, computers, noMatch }: {
         <div className="calibration">Plan unknown</div>
         <div className="hint explain">Usage is saved. Estimates will resume once the plan is known.</div>
         {split}
+      </div>
+    );
+  }
+  if (!limit && !trailing?.size && last) {
+    return (
+      <div className="limit-estimate">
+        <EstimateAmount size={last} unit={unit} atLeast={last.atLeast} />
+        <Pair label="Last estimate" value={moment(last.time)} />
       </div>
     );
   }
@@ -84,6 +108,14 @@ export function LimitEstimate({ agent, unit, computers, noMatch }: {
               <i style={{ width: used * 100 / needed + "%" }} />
             </div>
             <Pair label={unit === "tokens" ? "Tokens used" : "At API prices"} value={amountText(trailing, unit)} />
+            {last && (
+              <div className="pair" style={{ flexWrap: "wrap", rowGap: 0 }}>
+                <span className="secondary">Last estimate</span>
+                <span className="digits" style={{ maxWidth: "none", marginLeft: "auto" }}>
+                  {last.atLeast ? "≥" : "≈"} {amountText(last, unit)} · {moment(last.time)}
+                </span>
+              </div>
+            )}
           </>
         )}
         {median}
@@ -99,18 +131,10 @@ export function LimitEstimate({ agent, unit, computers, noMatch }: {
     );
   }
   const part = some.findLast((l) => l.current && l.plan === plan && l.size);
-  const tokens = unit === "tokens";
-  const usage = tokens ? amountText(trailing, unit) : "$" + fixed(trailing.usd, 2);
-  const other = tokens ? amountText(size, "cost") : amountText(size, "tokens") + " tokens";
+  const usage = unit === "tokens" ? amountText(trailing, unit) : "$" + fixed(trailing.usd, 2);
   return (
     <div className="limit-estimate">
-      <div className="big digits">
-        {trailing.atLeast ? "≥" : "≈"} {amountText(size, unit)}
-        {tokens && <span className="secondary">tokens</span>}
-        <span className="secondary equivalent">·&nbsp; {other}</span>
-      </div>
-      {trailing.atLeast && <div className="hint gold explain">At least. {trailing.atLeast}</div>}
-      <Pair label="Per 1%" value={amountText({ tokens: size.tokens / 100, usd: size.usd / 100 }, unit)} />
+      <EstimateAmount size={size} unit={unit} atLeast={trailing.atLeast} />
       {part?.size && <Pair label={part.models + " alone"} value={(part.atLeast ? "≥ " : "≈ ") + amountText(part.size, unit)} />}
       {size.range && <Pair label="Range" value={span(size.range.map(([tokens, usd]) => ({ tokens, usd })), unit)} />}
       {median}

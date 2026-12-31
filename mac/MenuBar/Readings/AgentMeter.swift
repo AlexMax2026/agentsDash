@@ -72,8 +72,8 @@ struct AgentMeter {
         // The ancestor that collected an ended process also got the time that was counted while it ran.
         for (pid, record) in last where !survives(pid) {
             var parent = record.parent
-            for _ in 0..<24 where !survives(parent) {
-                guard let next = last[parent] else { break }
+            for _ in 0..<24 {
+                guard !survives(parent), let next = last[parent] else { break }
                 parent = next.parent
             }
             collected[parent]? -= record.own + record.collected

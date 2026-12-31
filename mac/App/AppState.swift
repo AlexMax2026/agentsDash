@@ -185,6 +185,7 @@ final class AppState: ObservableObject {
     let limitsRefresh = LimitsRefresh()
     let mac = MacStore()
     let powerHelper = PowerHelper()
+    let updates = SoftwareUpdateModel()
     let workHours = WorkHoursStore()
     private var loadID = 0
     private var loadingRevision: Int?

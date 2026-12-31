@@ -15,6 +15,10 @@ struct SettingsPage: View {
                         .frame(maxWidth: .infinity, alignment: .top)
                         .id(m.activeSettings)
                 }
+                .onChange(of: m.updates.revealRelease) {
+                    guard m.activeSettings == .general else { return }
+                    reader.scrollTo(SettingsCategory.general, anchor: .top)
+                }
                 .onChange(of: m.settingsRoute, initial: true) {
                     if let target = m.settingsRoute?.target {
                         reader.scrollTo(target, anchor: .center)
@@ -40,6 +44,8 @@ struct SettingsColumns: View {
         VStack(alignment: .leading, spacing: gap) {
             switch m.activeSettings {
             case .general:
+                let showUpdateFirst = m.updates.status?.release != nil
+                if showUpdateFirst { SoftwareUpdate(model: m.updates) }
                 if let generalWidth {
                     let leftWidth = (generalWidth - 38 - gap) / 2.1
                     HStack(alignment: .top, spacing: gap) {
@@ -56,6 +62,7 @@ struct SettingsColumns: View {
                     startup
                     monitoring
                 }
+                if !showUpdateFirst { SoftwareUpdate(model: m.updates) }
             case .island: IslandSettings(m: m)
             case .computers:
                 LinkSettings(host: m.host, visible: m.windowVisible, data: false)

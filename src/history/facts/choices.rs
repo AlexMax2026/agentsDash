@@ -49,13 +49,18 @@ pub(crate) struct Winner {
     pub book: [u8; 16],
 }
 
-const HELD: &str = "FROM record r JOIN book b ON r.book=b.id
+// Keep books in the outer loop so SQLite can seek by (book, kind, key).
+const HELD: &str = "FROM book b CROSS JOIN record r ON r.book=b.id
     WHERE b.role IN(1,2,4) AND r.kind=?1 AND r.format=1 AND r.body IS NOT NULL";
 
-fn latest(db: &Connection, choice: Choice, subject: &[u8]) -> Result<Option<Decision>> {
-    let mut q = db.prepare_cached(&format!(
+fn latest_sql() -> String {
+    format!(
         "SELECT r.body {HELD} AND r.key=?2 AND (?3 IS NULL OR b.uid=?3) AND {SOUND} ORDER BY b.uid"
-    ))?;
+    )
+}
+
+fn latest(db: &Connection, choice: Choice, subject: &[u8]) -> Result<Option<Decision>> {
+    let mut q = db.prepare_cached(&latest_sql())?;
     let key = key(choice, subject);
     let owner = (choice == Choice::Name).then_some(subject);
     let mut rows = q.query(params![Kind::Choice as i64, key, owner])?;
@@ -89,14 +94,19 @@ pub(crate) fn dated(
 ) -> Result<Option<(i64, Value)>> {
     Ok(latest(db, choice, subject)?.map(|d| (d.at, d.value)))
 }
+
+fn said_sql() -> String {
+    format!(
+        "SELECT r.key,r.body,b.uid {HELD} AND r.key>=?2 AND r.key<?3 AND {SOUND}
+         ORDER BY r.key,b.uid"
+    )
+}
+
 /// What every computer said about each subject, the one that counts first. Only for the choices whose
 /// subject is text.
 pub(crate) fn said(db: &Connection, choice: Choice) -> Result<Vec<Vec<Winner>>> {
+    let mut q = db.prepare_cached(&said_sql())?;
     // The keys of one choice are neighbors in the index of each book.
-    let mut q = db.prepare_cached(&format!(
-        "SELECT r.key,r.body,b.uid {HELD} AND r.key>=?2 AND r.key<?3 AND {SOUND}
-         ORDER BY r.key,b.uid"
-    ))?;
     let [first, next] = [choice as u8, choice as u8 + 1].map(|byte| [byte]);
     let mut rows = q.query(params![Kind::Choice as i64, first, next])?;
     let mut all: Vec<Vec<Winner>> = Vec::new();

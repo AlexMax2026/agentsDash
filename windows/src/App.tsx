@@ -19,6 +19,7 @@ import { Confirm } from "./shared/components/Sheet";
 import { Toolbar } from "./shared/components/Toolbar";
 import { TraceSheet } from "./shared/components/TraceSheet";
 import { limitContextMenu } from "./shared/frame";
+import { useSoftwareUpdate } from "./shared/softwareUpdate";
 import { AppProvider, useApp, type QuitQuestion } from "./shared/state";
 
 const ResourcesPage = lazy(() => import("./pages/resources/ResourcesPage").then(page => ({ default: page.ResourcesPage })));
@@ -99,6 +100,7 @@ function Shell() {
     quit,
   } = useApp();
   const annualDay = useAnnualDay();
+  const updates = useSoftwareUpdate();
   useEffect(() => {
     if (page === "annual" && annualDay === null) navigate("history");
   }, [annualDay, navigate, page]);
@@ -107,7 +109,7 @@ function Shell() {
 
   return (
     <div className="app-shell" onContextMenu={limitContextMenu}>
-      <Sidebar annual={annualDay !== null} />
+      <Sidebar annual={annualDay !== null} updateAvailable={updates?.available} />
       <div className="dashboard-body">
         <ActionSlot.Provider value={actions}>
           <Toolbar actionsRef={setActions} exportScope={exportScope} />
@@ -127,7 +129,7 @@ function Shell() {
               {page === "resources" && <Suspense fallback={<div className="blank secondary">Opening Resource…</div>}>
                 <ResourcesPage />
               </Suspense>}
-              {page === "settings" && <SettingsPage />}
+              {page === "settings" && <SettingsPage updates={updates} />}
             </main>
           </div>
 
