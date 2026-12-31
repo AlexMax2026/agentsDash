@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="164" height="60" viewBox="0 0 164 60">
+  <title>Download Source ZIP · AFPL v8</title>
+  <rect x=".5" y=".5" width="163" height="59" rx="11" fill="#0d2425" stroke="#27534d"/>
+  <g transform="translate(10 18)" color="#75e3ca" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 6-6 6 6 6M17 6l6 6-6 6M14 4l-4 16"/></g>
+  <g font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif">
+    <text x="40" y="26" font-size="15" font-weight="600" fill="#f6f8ff">Source ZIP</text>
+    <text x="40" y="44" font-size="12" fill="#75e3ca">AFPL v8</text>
+  </g>
+  <path d="M150 15v10m-4-4 4 4 4-4" fill="none" stroke="#75e3ca" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
