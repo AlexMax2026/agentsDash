@@ -27,23 +27,19 @@
     <nav id="navigation" aria-label="Main" data-label-zh="主导航">
       <a href="#features" data-zh="产品预览">Product</a>
       <a href="#annual" data-zh="年度回顾">Annual</a>
-      <a href="#install" data-zh="安装指南" id="guide-link" hidden>Installation</a>
-      <a href="#releases"><span data-zh="版本记录">Releases</span><span class="narrow" data-zh="与源码"> &amp; source</span></a>
-      <a href="#privacy" data-zh="隐私">Privacy</a>
-      <a href="#license" data-zh="许可协议">License</a>
+      <a href="#downloads" data-zh="下载">Downloads</a>
+      <a href="#releases" data-zh="版本记录">Releases</a>
     </nav>
     <div class="utilities">
       <a id="language" href="?lang=zh" lang="zh-CN">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.2" ry="9.5"/><path d="M3 12h18"/></svg>
         <span data-zh="English">中文</span>
       </a>
-      <a href="#releases" id="source"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 6-6 6 6 6M17 6l6 6-6 6M14 4l-4 16"/></svg><span data-zh="源码">Source</span></a>
       <a class="top-star" href="https://github.com/AlexMax2026/agentsDash" target="_blank" rel="noopener noreferrer"
          aria-label="Star agentsDash on GitHub" data-label-zh="在 GitHub 上给 agentsDash 点 Star">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3.1 6.4 7 1-5.1 5 1.2 7-6.2-3.3-6.2 3.3 1.2-7-5.1-5 7-1Z"/></svg>
-        <span><span>GitHub </span>Star</span>
+        <span>Star<span> on GitHub</span></span>
       </a>
-      <a href="#downloads" class="top-download" aria-label="Download" data-label-zh="下载"><svg aria-hidden="true"><use href="#download"/></svg><span data-zh="下载">Download</span></a>
       <button id="menu" type="button" aria-label="Menu" data-label-zh="菜单" aria-expanded="false" aria-controls="navigation">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18M3 16h18"/></svg>
       </button>
@@ -52,6 +48,10 @@
   <main>
     <section class="hero" aria-labelledby="headline">
       <div class="intro">
+        <a id="repository" href="https://github.com/AlexMax2026/agentsDash" target="_blank" rel="noopener noreferrer">
+          <span class="source-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 6-6 6 6 6M17 6l6 6-6 6M14 4l-4 16"/></svg><span data-zh="源码公开">Source available</span></span>
+          <span class="repo-name">AlexMax2026/<strong>agentsDash</strong><svg aria-hidden="true"><use href="#arrow"/></svg></span>
+        </a>
         <h1 id="headline"><span data-zh="所有编程助手，">All your agents.</span><br><span data-zh="尽在一个窗口。">One window.</span></h1>
         <p><span data-zh="同时跟进 Codex、Claude Code 和 Antigravity。">Track Codex, Claude Code and Antigravity in one place.</span> <span data-zh="随时查看任务进度、待批准的操作和剩余额度。">See running sessions, pending approvals and remaining quotas.</span></p>
         <div class="actions">
@@ -61,7 +61,8 @@
         </div>
         <div class="meta">
           <a href="#releases" id="edition" data-zh="首个公开版本准备中">First release in preparation</a>
-          <a href="#downloads" id="requirements" hidden><span data-zh="系统要求与校验">Requirements &amp; checksums</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+          <a id="source" hidden><svg aria-hidden="true"><use href="#download"/></svg><span data-zh="源码 ZIP">Source ZIP</span></a>
+          <a href="#install" id="guide-link" hidden><span data-zh="安装指南">Install guide</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
         </div>
       </div>
       <div class="art" aria-hidden="true">
@@ -284,6 +285,8 @@
     <a href="#top" class="brand"><img src="mark.svg" width="24" height="24" alt="">agentsDash</a>
     <span>© Alex Max 2026</span>
     <a href="https://github.com/AlexMax2026/agentsDash" target="_blank" rel="noopener noreferrer">github.com/AlexMax2026/agentsDash</a>
+    <a href="#privacy" data-zh="隐私">Privacy</a>
+    <a href="#license" data-zh="许可协议">License</a>
     <a href="icon-license.txt" data-zh="图标许可">Icon credits</a>
     <a href="#top" data-zh="返回顶部 ↑">Back to top ↑</a>
   </footer>

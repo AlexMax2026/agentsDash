@@ -1,6 +1,6 @@
 "use strict";
 
-const repo = "https://github.com/AlexMax2026/agentsDash";
+const repo = byId("repository").href;
 const extensions = { mac: "dmg", macClassic: "dmg", windows: "exe", source: "zip" };
 const platformName = { mac: "Mac Modern", macClassic: "Mac Classic", windows: "Windows", source: t("Source ZIP", "源码 ZIP") };
 const platformKeys = ["mac", "macClassic", "windows"];
@@ -172,7 +172,6 @@ function setupInstaller(assets) {
   if (!available.length) return;
   byId("install").hidden = byId("guide-link").hidden = false;
   byId("view-downloads").hidden = true;
-  byId("requirements").hidden = false;
   for (const platform of platformKeys) {
     const file = assets[platform];
     byId("tab-" + platform).hidden = !file;
@@ -241,10 +240,9 @@ function showReleases() {
   if (!valid.length) return;
   const current = valid[0];
   const { assets, sums } = assetsFor(current);
-  byId("edition").textContent = (current.preview ? t("Local preview", "本地预览") : t("Latest release", "最新版本")) + " " + current.tag;
+  byId("edition").textContent = (current.preview ? t("Local preview", "本地预览") : t("Latest", "最新版本")) + " " + current.tag;
   if (assets.source) {
-    assetLink(byId("source"), assets.source);
-    byId("source").querySelector("span").textContent = t("Source ZIP", "下载源码");
+    assetLink(byId("source"), assets.source).hidden = false;
   }
   if (Object.keys(assets).length) {
     byId("sums").href = sums;
@@ -275,7 +273,7 @@ function showReleases() {
     }
     if (Object.keys(assets).length) links.append(link("SHA256SUMS", sums, "SHA256SUMS"));
     row.append(links);
-    if (assets.source) row.append(copyLine(assets.source.sha256, t("Source ZIP", "源码 ZIP") + " · SHA-256"));
+    if (assets.source) row.append(copyLine(assets.source.sha256, platformName.source + " · SHA-256"));
     history.append(row);
   }
 }
