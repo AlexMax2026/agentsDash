@@ -100,9 +100,11 @@ h1:lang(zh) { font-size: clamp(46px, 4.88vw, 70px); line-height: 1.13; letter-sp
 .meta a + a::before { content: ""; height: 12px; width: 1px; background: #393940; margin-right: 9px; }
 .art {
   position: relative; aspect-ratio: 5 / 3;
-  pointer-events: none; user-select: none;
+  user-select: none; isolation: isolate;
   background: radial-gradient(ellipse closest-side, #27253f6b, #1011215c 55%, transparent);
 }
+.art > :not(button) { pointer-events: none; }
+#motion { display: none; }
 .orbits { position: absolute; display: block; width: 100%; height: 100%; }
 .satellite, .app-icon {
   position: absolute; display: grid; place-items: center; aspect-ratio: 1;
@@ -132,10 +134,10 @@ figcaption { margin-bottom: 20px; font-size: 13px; color: var(--subtle); }
 .gallery { display: grid; gap: clamp(56px, 7vw, 112px); }
 .shot {
   display: grid; grid-template-columns: minmax(0, 1fr) 19%; gap: 4%; align-items: center;
-  cursor: zoom-in; border-radius: 14px; --accent: #67ddc4; --yaw: -9deg;
+  cursor: zoom-in; border-radius: 14px; --accent: #67ddc4;
 }
 .shot[data-screen=history] {
-  grid-template-columns: 19% minmax(0, 1fr); --accent: #b69bff; --yaw: 9deg;
+  grid-template-columns: 19% minmax(0, 1fr); --accent: #b69bff;
 }
 .shot[data-screen=model] { --accent: #ffae75; }
 .shot img {
@@ -449,41 +451,119 @@ footer span { margin-right: auto; }
   .line-head { flex-wrap: wrap; }
   footer { gap: 12px; }
 }
+
 @keyframes arrive {
-  from { opacity: 0; translate: 0 16px; }
+  from { opacity: .2; translate: 0 16px; }
   to { opacity: 1; translate: 0 0; }
 }
-@keyframes turn-in {
-  from { transform: perspective(1700px) rotateY(var(--yaw)) rotateX(3deg) translateY(28px) scale(.96); }
-  to { transform: none; }
+@keyframes settle {
+  from { translate: 0 24px; scale: .985; }
+  to { translate: 0 0; scale: 1; }
 }
 @keyframes drift {
-  0%, 100% { translate: 0 0; }
-  45% { translate: 0 -9%; rotate: 3deg; }
-  75% { translate: 0 3%; rotate: -1deg; }
+  0%, 100% { translate: 0 -4%; rotate: -1deg; }
+  50% { translate: 0 6%; rotate: 2deg; }
+}
+@keyframes orbit { to { offset-distance: 100%; } }
+@keyframes breathe {
+  from { opacity: .45; scale: .85; }
+  to { opacity: .95; scale: 1.12; }
+}
+@keyframes progress { from { scale: 0 1; } to { scale: 1 1; } }
+@keyframes twirl {
+  40% { transform: rotate(-18deg) scale(1.28); }
+  75% { transform: rotate(12deg) scale(.96); }
+}
+@keyframes trace { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+@keyframes pop {
+  from { opacity: .4; scale: .95; translate: 0 6px; }
+  to { opacity: 1; scale: 1; translate: 0 0; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .intro, #viewer[open] .viewport { animation: arrive .58s cubic-bezier(.2,.7,.25,1) backwards; }
-  .app-icon, .satellite { animation: drift 4.2s ease-in-out; }
-  .claude { animation-delay: .35s; }
-  .codex { animation-delay: .65s; }
-  .antigravity { animation-delay: .15s; }
-  .shot img { transition: box-shadow .35s; }
-  #annual-sample img { transition: transform .42s ease-out, box-shadow .35s; }
-  #viewer[open] .viewport { animation-duration: .22s; }
-  @media (hover: hover) {
-    #annual-sample:hover img { transform: perspective(1000px) rotateY(-3deg) translateY(-4px); }
+  :root { --ease: cubic-bezier(.2,.75,.25,1); }
+  .availability, h1 span, .intro p, .meta { animation: arrive .62s var(--ease) backwards; }
+  h1 span { display: inline-block; animation-delay: .06s; }
+  h1 span:last-child { animation-delay: .14s; }
+  .intro p { animation-delay: .21s; }
+  .meta { animation-delay: .28s; }
+  .art { animation: pop .75s var(--ease); }
+  .halo {
+    position: absolute; inset: 6% 14%; border-radius: 50%;
+    background: radial-gradient(ellipse, #7761ff4a, #415aed20 40%, transparent 70%);
+    animation: breathe 4.5s ease-in-out infinite alternate;
   }
-  @supports (animation-timeline: view()) {
-    .shot img {
-      animation: turn-in linear backwards;
-      animation-timeline: view();
-      animation-range: entry 0% entry 40%;
+  /* The three paths follow the ellipses in orbits.svg's 700 × 420 viewBox. */
+  @supports (offset-path: ellipse(50% 50%)) {
+    .track { position: absolute; inset: 0; margin: auto; }
+    .outer { width: 82%; height: 58.095%; rotate: -17deg; color: #a194ff; --lap: 13s; --phase: -5s; }
+    .cross { width: 72.286%; height: 59.048%; rotate: 20deg; color: #ffa36f; --lap: 16s; --phase: -11s; }
+    .inner { width: 56.571%; height: 42.857%; rotate: -33deg; color: #56ead0; --lap: 10s; --phase: -2s; }
+    .track::before {
+      content: ""; position: absolute; width: 5px; height: 5px; border-radius: 50%;
+      background: white; box-shadow: 0 0 5px 2px currentColor, 0 0 16px 5px currentColor,
+        -5px 0 3px -1px currentColor, -10px 0 4px -1px currentColor, -16px 0 6px -1px currentColor;
+      offset-path: ellipse(50% 50%); animation: orbit var(--lap) linear var(--phase) infinite;
     }
-    #annual-sample, .platforms {
-      animation: arrive linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 28%;
+  }
+  .app-icon, .satellite {
+    animation: drift 6s ease-in-out infinite;
+    transform: translate(-50%,-50%) perspective(550px) rotateX(var(--pitch,0deg)) rotateY(var(--yaw,0deg)) rotate(var(--tilt));
+    transition: transform .45s var(--ease);
+  }
+  .claude { animation-duration: 5.2s; animation-delay: -1.8s; }
+  .codex { animation-duration: 6.8s; animation-delay: -3.4s; }
+  .antigravity { animation-duration: 5.7s; animation-delay: -4s; }
+  .art:is(.offscreen, .paused) :is(.halo, .satellite, .app-icon),
+  .art:is(.offscreen, .paused) .track::before { animation-play-state: paused; }
+  #motion {
+    display: grid; place-items: center; position: absolute; right: 0; bottom: 0;
+    width: 40px; height: 40px; color: var(--muted); border-radius: 50%;
+  }
+  #motion svg { width: 27px; height: 27px; padding: 4px; border: 1px solid #404049; border-radius: 50%; }
+  #motion:hover svg { background: #282832; color: white; }
+  .art:not(.paused) #motion path:last-child, .paused #motion path:first-child { display: none; }
+
+  /* Animate a short entrance once. Screenshots stay flat and readable. */
+  .shot.arrived img, #annual-sample.arrived, .platforms article.arrived:not(:target) {
+    animation: settle .65s var(--ease) backwards;
+  }
+  .shot.arrived .shot-copy, .annual-copy.arrived, .info h2.arrived { animation: arrive .6s var(--ease); }
+  .shot.arrived .shot-label :is(path, rect) {
+    stroke-dasharray: 100; animation: trace 1.15s var(--ease);
+  }
+  .shot img, #annual-sample img { transition: box-shadow .35s, translate .4s var(--ease); }
+  .platforms article { transition: border-color .3s, transform .35s var(--ease); }
+  @media (min-width: 921px) {
+    .platforms article:nth-child(2) { animation-delay: .08s; }
+    .platforms article:nth-child(3) { animation-delay: .16s; }
+  }
+  .shortcuts a, .get a, .viewer-bar button, .invite-actions .button, .switch button, #menu, #motion {
+    transition: transform .22s var(--ease), background-color .18s, border-color .18s, color .18s;
+  }
+  .shortcuts a:active, .get a:active, .viewer-bar button:active, .invite-actions .button:active,
+  .switch button:active, #menu:active, #motion:active { transform: scale(.94); transition-duration: .08s; }
+  .top-star:focus-visible svg, .top-star:active svg { animation: twirl .46s var(--ease); }
+  #star-invite[open], header:has(#menu[aria-expanded=true]) nav { animation: pop .25s var(--ease); }
+  #viewer[open] .viewport, details[open] > :not(summary), .guide > [id^="guide-"]:not([hidden]) {
+    animation: arrive .28s var(--ease);
+  }
+  @media (hover: none) {
+    .app-icon, .satellite, .shot img, #annual-sample img { transition: scale .32s var(--ease); }
+    .art:active:not(.paused):not(:has(button:active)) .app-icon { scale: 1.08; }
+    .art:active:not(.paused):not(:has(button:active)) .satellite { scale: .92; }
+    .shot:active img, #annual-sample:active img { scale: .98; }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .top-star:hover svg { animation: twirl .46s var(--ease); }
+    .shortcuts a:hover:not(:active), .get a:hover:not(:active) { transform: translateY(-2px); }
+    .shot:hover img, #annual-sample:hover img { translate: 0 -4px; }
+    .platforms article:hover { transform: translateY(-4px); border-color: #555561; }
+  }
+  @supports (animation-timeline: scroll()) {
+    header::after {
+      content: ""; position: absolute; bottom: 0; left: 0; width: 100%; height: 2px;
+      background: linear-gradient(90deg, #57dac1, #6987ff, #ac8bff); transform-origin: left;
+      animation: progress linear both; animation-timeline: scroll(root);
     }
   }
 }

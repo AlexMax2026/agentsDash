@@ -29,6 +29,45 @@ function updateLanguageLink() {
 updateLanguageLink();
 window.addEventListener("hashchange", updateLanguageLink);
 
+const motion = window.matchMedia("(prefers-reduced-motion: no-preference)");
+const art = document.querySelector(".art");
+const motionButton = byId("motion");
+motionButton.hidden = false;
+motionButton.onclick = () => {
+  const paused = art.classList.toggle("paused");
+  motionButton.setAttribute("aria-label", paused ? t("Play animation", "播放动画") : t("Pause animation", "暂停动画"));
+  resetTilt();
+};
+
+function resetTilt() {
+  art.style.removeProperty("--pitch");
+  art.style.removeProperty("--yaw");
+}
+art.addEventListener("pointermove", event => {
+  if (event.pointerType !== "mouse" || !motion.matches || art.classList.contains("paused")) return;
+  const rect = art.getBoundingClientRect();
+  art.style.setProperty("--pitch", (0.5 - (event.clientY - rect.top) / rect.height) * 18 + "deg");
+  art.style.setProperty("--yaw", ((event.clientX - rect.left) / rect.width - 0.5) * 22 + "deg");
+});
+art.addEventListener("pointerleave", resetTilt);
+motion.addEventListener("change", resetTilt);
+
+if (window.IntersectionObserver) {
+  // Leave content visible by default, including when a QR code jumps straight to a download.
+  const observer = new window.IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.target === art) {
+        art.classList.toggle("offscreen", !entry.isIntersecting);
+      } else if (entry.isIntersecting) {
+        if (motion.matches) entry.target.classList.add("arrived");
+        observer.unobserve(entry.target);
+      }
+    }
+  });
+  observer.observe(art);
+  document.querySelectorAll(".shot, .annual-copy, #annual-sample, .platforms article, .info h2").forEach(node => observer.observe(node));
+}
+
 const shots = [...document.querySelectorAll(".shot")];
 const viewer = byId("viewer");
 const zoom = byId("zoom");
@@ -47,6 +86,10 @@ function showScreen(index) {
 }
 function step(offset) {
   showScreen((selected + offset + shots.length) % shots.length);
+  if (motion.matches) {
+    fullImage.animate([{opacity: .55, transform: "translateX(" + offset * 24 + "px)"}, {opacity: 1, transform: "none"}],
+      {duration: 240, easing: "ease-out"});
+  }
 }
 shots.forEach((shot, index) => shot.addEventListener("click", event => {
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;

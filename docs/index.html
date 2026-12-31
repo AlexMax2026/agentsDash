@@ -68,12 +68,19 @@
           <a href="#install" id="guide-link" hidden><span data-zh="安装指南">Install guide</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
         </div>
       </div>
-      <div class="art" aria-hidden="true">
+      <div class="art">
+        <span class="halo"></span>
         <img class="orbits" src="orbits.svg" alt="" width="700" height="420">
+        <span class="track outer"></span>
+        <span class="track inner"></span>
+        <span class="track cross"></span>
         <div class="satellite claude"><img width="96" height="96" src="claude-color.png" alt=""></div>
         <div class="satellite codex"><img width="96" height="96" src="codex-color.png" alt=""></div>
         <div class="satellite antigravity"><img width="96" height="96" src="antigravity-color.png" alt=""></div>
         <div class="app-icon"><img width="128" height="128" src="mark.svg" alt=""></div>
+        <button id="motion" type="button" hidden aria-label="Pause animation" data-label-zh="暂停动画">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14m6-14v14"/><path d="M6 4l13 8-13 8z"/></svg>
+        </button>
       </div>
     </section>
 
