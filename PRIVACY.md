@@ -10,7 +10,7 @@ Local state normally lives in `~/Library/Application Support/agentsDash` on macO
 
 Annual summarizes activity from the history on this computer, which can include records from paired computers. **Export PNG** saves the poster locally. It can reveal usage totals, dates and model names. Check the image before sharing it.
 
-The poster includes the public project address and a QR code. Exporting does not upload the image or open a website. Selecting the optional link after export opens [agentsDash on GitHub](https://github.com/AlexMax2026/agentsDash) in your browser. The link contains no activity data. Starring the project is a separate action on GitHub.
+The poster includes the public project address and three QR codes generated offline. They contain only public links to the GitHub project and the official macOS and Windows download cards. Exporting does not upload the image or open a website. Selecting the optional link after export opens [agentsDash on GitHub](https://github.com/AlexMax2026/agentsDash) in your browser. The link contains no activity data. Starring the project is a separate action on GitHub.
 
 ## Local resources
 

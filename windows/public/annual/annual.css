@@ -26,16 +26,29 @@
 #download { --fill:var(--aqua); padding:0 14px; height:32px; font-size:13px; }
 #method { color:var(--primary-ink); }
 #file-status { margin-left:auto; font-variant-numeric:tabular-nums; text-align:right; line-height:16px; }
-#file-status a { display:block; color:var(--aqua); font-weight:600; text-underline-offset:2px; }
+.star-sheet {
+  width:min(370px,92vw); padding:22px; background:var(--pane); color:var(--primary-ink);
+  border:1px solid var(--line); border-radius:16px; box-shadow:0 12px 40px #0003;
+}
+.star-sheet::backdrop { background:#0007; }
+.star-sheet h2 { margin:0; font-size:18px; }
+.star-sheet p { margin:9px 0 20px; font-size:14px; line-height:1.55; color:var(--secondary-ink); }
+.star-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:10px; }
+.star-actions .command {
+  display:inline-flex; align-items:center; height:32px; padding:0 13px; border-radius:9px;
+  font-size:13px; text-decoration:none; cursor:pointer; --fill:var(--aqua);
+}
+.star-actions .command:hover { box-shadow:0 0 0 2px var(--aqua); }
 .annual-scroll {
   flex:1; min-height:0; overflow-y:auto; scrollbar-width:thin; position:relative;
   background:radial-gradient(ellipse at top, var(--fill-hover), transparent 84%),var(--window);
   padding:20px 0 32px;
 }
 .poster-page { position:relative; margin:auto; width:clamp(780px,78%,936px); }
-.poster-page a { position:absolute; left:4.5%; top:5.5%; height:2.8%; width:48%; border-radius:6px; }
+.poster-page :is(a,button) { position:absolute; left:4.5%; top:6.9%; height:1.4%; width:48%; border-radius:6px; }
+.poster-page #poster-star { top:5.5%; background:transparent; border:0; padding:0; }
 .poster-page a.repo-code { left:55.45%; top:1.18%; width:12.33%; height:5.7%; }
-.poster-page a:hover { box-shadow:0 0 0 1px #fff9; }
+.poster-page :is(a,button):hover { box-shadow:0 0 0 1px #fff9; }
 #poster { display:block; width:100%; height:auto; border-radius:12px; box-shadow:0 10px 38px #0003,0 0 0 1px var(--line); }
 #inspect {
   position:absolute; pointer-events:none; z-index:3; background:var(--pane); color:var(--primary-ink);

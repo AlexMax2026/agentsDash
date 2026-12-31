@@ -1,25 +1,62 @@
 "use strict";
 const AnnualEditions = (() => {
   const repo = "https://github.com/AlexMax2026/agentsDash";
-  // Static QR for the distribution repository, generated with python-qrcode (ECC M).
-  // Each integer is one row without the four-module quiet zone.
-  const matrix = [0x1fcf2a7f,0x1042b941,0x17454d5d,0x1741fe5d,0x1744fc5d,
+  // One hexadecimal number per row, without the quiet zone. Regenerate with python-qrcode 8.2 (ECC M):
+  // qr = qrcode.QRCode(border=0, mask_pattern=7 if url == repo else None)
+  // qr.add_data(url)
+  // print(",".join(hex(int("".join(str(int(bit)) for bit in row), 2)) for row in qr.get_matrix()))
+  const githubQR = [0x1fcf2a7f,0x1042b941,0x17454d5d,0x1741fe5d,0x1744fc5d,
     0x1059a741,0x1fd5557f,0x10d00,0x12dbf2a0,0x16259949,
     0xcd7d69e,0x1636b716,0x4c099cb,0x13b84580,0xfa8d7f,
     0x1facd9ca,0x10480d22,0xd2355e9,0x11774cb3,0x42039b3,
     0x16e417f4,0x1e1f17,0x1fcf1552,0x1054511c,0x174c3df0,
     0x17509f7e,0x174e971d,0x10441b92,0x1fd61dfa];
-  function imprint(c) {
-    const n = matrix.length, unit = 3, side = (n+8)*unit;
-    const x = 499, y = 23;
+  // https://alexmax2026.github.io/agentsDash/#mac-card
+  const macEnQR = [0x1fce8fa7f,0x1046f9041,0x175f9fc5d,0x175c5135d,0x1756aca5d,
+    0x1059f5841,0x1fd55557f,0x1960d00,0x17c3e857c,0xf291366d,
+    0x9f434d16,0xca663dde,0x1ac50679a,0x4837124b,0xae9828c2,
+    0x13bdd78ec,0x5d4a2b9,0x1235ee6d,0xf5828076,0x1aa85fc3f,
+    0xb411053a,0x1085aca4d,0x10c1b4026,0x161d65b8d,0x167ce91f8,
+    0x1d42d15,0x1fc9a4b56,0x105402f1e,0x1755e45f8,0x1757b3d97,
+    0x175400a68,0x1045528dc,0x1fd2c91e6];
+  // https://alexmax2026.github.io/agentsDash/#windows-card
+  const windowsEnQR = [0x1fdf64a7f,0x10441ec41,0x17448bf5d,0x17574505d,0x17544c25d,
+    0x105916041,0x1fd55557f,0x117ca00,0x11760bff9,0x1abcf068e,
+    0x12ee2ca0a,0x19b77bec2,0x15f9e5f79,0x1dab14aa8,0x3f71dfde,
+    0x1a238adf0,0xdd92b85a,0xa0ffde8e,0x5cdf436a,0x189c43b23,
+    0x1b56b3cd9,0x12290c6ae,0x7662973a,0x6ac79c91,0x1f54489f9,
+    0x1aa1516,0x1fdc3815a,0x104e1e912,0x175dc7dfb,0x174611574,
+    0x1747ddd74,0x10418efc0,0x1fd3ea905];
+  // https://alexmax2026.github.io/agentsDash/?lang=zh#mac-card
+  const macZhQR = [0x1fce8727f,0x1045fd441,0x17579385d,0x175d5c75d,0x1755afa5d,
+    0x1054f5841,0x1fd55557f,0x1960d00,0x17cbe857c,0x1a171be6d,
+    0xc7e30516,0x1b8563dde,0x11e80a39a,0x11927764b,0x10fc419c2,
+    0x321158ec,0xe40ca2b9,0x1d9a1666d,0x4eacc76,0xf1d53c3f,
+    0x7678853a,0x1a12afe4d,0x16dae5026,0x10acf6a8d,0x17c6e93f9,
+    0x1c42515,0x1fc224356,0x105442b1e,0x1756285f8,0x175c12997,
+    0x1756e0a68,0x104980adc,0x1fda2b1e6];
+  // https://alexmax2026.github.io/agentsDash/?lang=zh#windows-card
+  const windowsZhQR = [0x1fd9d447f,0x10535ac41,0x175b85c5d,0x1748a9b5d,0x175dd685d,
+    0x1043cd641,0x1fd55557f,0xd83500,0x13f078197,0x17ae6221c,
+    0xb753975f,0x1c9d1f3e6,0xfd2d1541,0x21f74ea8,0x54263d50,
+    0x18073649d,0xd6c210f0,0xb08e6855,0xe6eb3aad,0x1b92f04dc,
+    0x9751b1a8,0x118caa23c,0x10793c26f,0x1207ce4b5,0x1d62525f0,
+    0x13a1d16,0x1fd43a754,0x1059b371f,0x1755e17f1,0x175d7a7af,
+    0x1745ebcb3,0x1040a323f,0x1fd779574];
+
+  function imprint(c,x,matrix) {
+    // Size in export pixels first so every module is sharp at 2×, with at least four clear modules per side.
+    const side = 111, n = matrix.length, pixels = Math.floor(side*2/(n+8));
+    const unit = pixels/2, inset = Math.floor((side*2-n*pixels)/2)/2;
     c.fillStyle = "#fff";
-    c.fillRect(x,y,side,side);
+    c.fillRect(x,23,side,side);
     c.fillStyle = "#071521";
     matrix.forEach((bits,row) => {
-      for (let i=0;i<n;i++) if (bits >>> (n-1-i) & 1)
-        c.fillRect(x+(4+i)*unit,y+(4+row)*unit,unit,unit);
+      // The platform codes are 33 modules wide, beyond JavaScript's 32-bit shifts.
+      const line = bits.toString(2).padStart(n,"0");
+      for (let i=0;i<n;i++) if (line[i]==="1")
+        c.fillRect(x+inset+i*unit,23+inset+row*unit,unit,unit);
     });
-
   }
 
   function orbit(c,d) {
@@ -103,29 +140,6 @@ const AnnualEditions = (() => {
     }
   }
 
-  // These slots intentionally contain no scan pattern until download URLs are published.
-  function platform(c,x,mac,accent,box,text,tr) {
-    box(x,23,111,111,"#ffffff0d",9);
-    c.save();
-    c.translate(x+55.5,78.5);
-    c.strokeStyle=accent; c.lineWidth=2;
-    for (let i=0;i<4;i++) {
-      c.stroke(new Path2D("M-54 -34 V-46 Q-54 -54 -46 -54 H-34"));
-      c.rotate(Math.PI/2);
-    }
-    c.fillStyle="#fffbed";
-    if (mac) {
-      c.strokeStyle="#fffbed"; c.lineWidth=3;
-      c.beginPath(); c.roundRect(-25,-29,50,33,3); c.stroke();
-      c.fill(new Path2D("M-32 8 H32 L27 12 H-27 Z"));
-      c.lineWidth=2.5; c.stroke(new Path2D("M-14 -19 L-7 -13 L-14 -7 M-2 -7 H9"));
-    } else {
-      c.fill(new Path2D("M-21 -25 L-3 -28 V-10 H-21Z M0 -29 L22 -32 V-10 H0Z M-21 -7 H-3 V11 L-21 8Z M0 -7 H22 V15 L0 12Z"));
-    }
-    text(tr("敬请期待","Coming soon"),0,38,13,620,accent,"center",99);
-    c.restore();
-  }
-
   function book(c,p,edition) {
     const orbit=edition==="Orbit", press=edition==="Press", random=AnnualArt.seeded(214);
     c.save(); c.translate(685,341);
@@ -180,8 +194,9 @@ const AnnualEditions = (() => {
     text(tr("AI 编程用量分析  /  macOS + Windows","AI coding analytics  /  macOS + Windows"),44,98,20,600,white,"left",408);
     text(tr("★ 喜欢 agentsDash？欢迎在 GitHub 点个 Star","★ Enjoy agentsDash? Star it on GitHub"),44,127,19,670,p.gold,"left",426);
     text(repo.slice(8)+" ↗",44,154,19,590,tint,"left",406);
-    imprint(c);
-    platform(c,622,true,tint,box,text,tr); platform(c,745,false,tint,box,text,tr);
+    imprint(c,499,githubQR);
+    imprint(c,622,tr(macZhQR,macEnQR));
+    imprint(c,745,tr(windowsZhQR,windowsEnQR));
     ["GitHub","macOS","Windows"].forEach((name,i)=>text(name,554+i*123,156,15,660,white,"center"));
     box(44,174,812,1,tint+"70");
     book(c,p,edition);

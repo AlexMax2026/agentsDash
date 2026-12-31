@@ -26,6 +26,26 @@ const AnnualView = (() => {
     </dialog>`;
   }
 
+  function inviteStar(title) {
+    if ($(".star-sheet[open]")) return;
+    const sheet = document.createElement("dialog");
+    sheet.className = "star-sheet";
+    sheet.lang = settings.zh ? "zh-CN" : "en";
+    sheet.setAttribute("aria-labelledby","star-title");
+    sheet.setAttribute("aria-describedby","star-description");
+    sheet.innerHTML = `<h2 id="star-title">${title}</h2>
+      <p id="star-description">${tr("如果 agentsDash 对你有帮助，欢迎在 GitHub 上给项目点个 Star。","If agentsDash has been helpful, consider giving the project a star on GitHub.")}</p>
+      <div class="star-actions">
+        <button class="command" autofocus>${tr("关闭","Close")}</button>
+        <a class="command filled" href="${AnnualEditions.repo}" target="_blank" rel="noopener">★ ${starLabel()} ↗</a>
+      </div>`;
+    sheet.querySelector("button").onclick = sheet.querySelector("a").onclick = () => sheet.close();
+    sheet.onclose = () => sheet.remove();
+    // A native data refresh replaces the report while the invitation may still be open.
+    document.body.append(sheet);
+    sheet.showModal();
+  }
+
   function download() {
     const status = $("#file-status"), button = $("#download"), {zh,edition} = settings;
     delete status.dataset.busy;
@@ -39,12 +59,7 @@ const AnnualView = (() => {
         if (status.dataset.busy === "changed") return;
         if (!saved) { status.textContent = "1800 × 3900"; return; }
         status.textContent = save === browserSave ? tr("已开始下载","Download started") : tr("已导出 PNG","PNG exported");
-        const star = document.createElement("a");
-        star.href = AnnualEditions.repo;
-        star.target = "_blank";
-        star.rel = "noopener";
-        star.textContent = "★ "+starLabel()+" ↗";
-        status.append(star);
+        inviteStar(status.textContent);
       } catch {
         status.textContent = tr("导出失败，请重试","Export failed. Retry.");
       } finally { button.disabled = false; }
@@ -114,7 +129,14 @@ const AnnualView = (() => {
     </div>`;
     page.innerHTML = toolbar + (empty ? `<div class="annual-empty"><h3>${tr(year+" 年暂无会话记录","No sessions recorded in "+year)}</h3>
       <a href="${historyURL}">${tr("查看历史记录","View History")}</a></div>` :
-      `<div class="annual-scroll" tabindex="0" aria-label="${tr("年度开发报告","Year in code")}"><div class="poster-page"><canvas id="poster" role="img" width="1800" height="3900"></canvas><a href="${repo}" aria-label="${starLabel()} · ${repo}" target="_blank" rel="noopener"></a><a class="repo-code" href="${repo}" aria-label="GitHub" target="_blank" rel="noopener"></a></div></div><div id="inspect" hidden></div>${notes()}`);
+      `<div class="annual-scroll" tabindex="0" aria-label="${tr("年度开发报告","Year in code")}">
+        <div class="poster-page">
+          <canvas id="poster" role="img" width="1800" height="3900"></canvas>
+          <button id="poster-star" aria-haspopup="dialog" aria-label="${starLabel()}"></button>
+          <a href="${repo}" aria-label="${repo}" target="_blank" rel="noopener"></a>
+          <a class="repo-code" href="${repo}" aria-label="GitHub" target="_blank" rel="noopener"></a>
+        </div>
+      </div><div id="inspect" hidden></div>${notes()}`);
     $(".annual-tools").onclick = event => {
       const button = event.target.closest("button");
       if (!button) return;
@@ -139,6 +161,7 @@ const AnnualView = (() => {
       warning.textContent = tr("部分历史记录或用量缺失，年报仅统计已记录的数据。","Some activity or usage is missing. Totals cover recorded data only.");
       $(".annual-scroll").before(warning);
     }
+    $("#poster-star").onclick = () => inviteStar(tr("支持 agentsDash","Support agentsDash"));
     $("#names").onchange = event => { settings.names = event.target.checked; update(); };
     update();
   }

@@ -1,5 +1,23 @@
 # Release history
 
+## 0.5.1 · 2026-12-31
+
+agentsDash 0.5.1 updates the Annual Token Review on macOS and Windows and the download links on the official site.
+
+agentsDash 0.5.1 更新了 macOS 和 Windows 版的年度 Token 回顾及官网下载链接。
+
+### Highlights
+
+- Scan any of the three Annual posters or its exported PNG to open the [GitHub project](https://github.com/AlexMax2026/agentsDash) or the macOS or Windows download card. Each destination has its own QR code.
+- The download codes open the [official site](https://alexmax2026.github.io/agentsDash/) in English or Chinese to match the poster and take you straight to the selected platform.
+- After the PNG is saved, a dialog lets you open GitHub to star agentsDash or dismiss the invitation.
+
+### 主要功能
+
+- 三张年度回顾海报及导出的 PNG 均带有三个二维码，分别指向 [GitHub 项目](https://github.com/AlexMax2026/agentsDash)、macOS 下载卡片和 Windows 下载卡片。
+- 扫描下载二维码可直达[官网](https://alexmax2026.github.io/agentsDash/?lang=zh)对应平台的下载卡片。中文海报打开中文页面，英文海报打开英文页面。
+- PNG 保存成功后会弹出提示，可前往 GitHub 给项目加星，也可直接关闭提示。
+
 ## 0.5.0 · 2026-12-30
 
 Follow Codex, Claude Code and Antigravity sessions, compare usage and estimated costs, and see which local processes, build caches and ports are still in use.

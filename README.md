@@ -1,12 +1,12 @@
 <div align="center">
-  <img src="https://raw.githubusercontent.com/AlexMax2026/agentsDash/v0.5.0/docs/mark.svg" width="72" height="72" alt="">
+  <img src="https://raw.githubusercontent.com/AlexMax2026/agentsDash/main/docs/mark.svg" width="72" height="72" alt="">
   <h1>agentsDash</h1>
   <strong>All your agents. One window.</strong>
   <p>See which sessions need you, how many tokens you used, and where your time went.</p>
   <p>
-    <img src="https://raw.githubusercontent.com/AlexMax2026/agentsDash/v0.5.0/docs/codex-color.png" width="18" alt=""> &nbsp;Codex &nbsp; · &nbsp;
-    <img src="https://raw.githubusercontent.com/AlexMax2026/agentsDash/v0.5.0/docs/claude-color.png" width="18" alt=""> &nbsp;Claude Code &nbsp; · &nbsp;
-    <img src="https://raw.githubusercontent.com/AlexMax2026/agentsDash/v0.5.0/docs/antigravity-color.png" width="18" alt=""> &nbsp;Antigravity
+    <img src="https://raw.githubusercontent.com/AlexMax2026/agentsDash/main/docs/codex-color.png" width="18" alt=""> &nbsp;Codex &nbsp; · &nbsp;
+    <img src="https://raw.githubusercontent.com/AlexMax2026/agentsDash/main/docs/claude-color.png" width="18" alt=""> &nbsp;Claude Code &nbsp; · &nbsp;
+    <img src="https://raw.githubusercontent.com/AlexMax2026/agentsDash/main/docs/antigravity-color.png" width="18" alt=""> &nbsp;Antigravity
   </p>
   <p>
     <b><a href="#download">Download</a></b> &nbsp; · &nbsp;
@@ -17,17 +17,17 @@
   </p>
 </div>
 
-[![The macOS Monitor shows live sessions, pending approvals and time spent thinking, writing and running tools.](https://raw.githubusercontent.com/AlexMax2026/agentsDash/v0.5.0/docs/macos-monitor.png)](https://raw.githubusercontent.com/AlexMax2026/agentsDash/v0.5.0/docs/macos-monitor.png)
+[![The macOS Monitor shows live sessions, pending approvals and time spent thinking, writing and running tools.](https://raw.githubusercontent.com/AlexMax2026/agentsDash/main/docs/macos-monitor.png)](https://raw.githubusercontent.com/AlexMax2026/agentsDash/main/docs/macos-monitor.png)
 
 ## Download
 
-**[v0.5.0](https://github.com/AlexMax2026/agentsDash/releases/tag/v0.5.0)** &nbsp; · &nbsp; [Release notes](https://github.com/AlexMax2026/agentsDash/releases/latest) &nbsp; · &nbsp; [SHA-256 checksums](https://github.com/AlexMax2026/agentsDash/releases/download/v0.5.0/SHA256SUMS) &nbsp; · &nbsp; [Source ZIP](https://github.com/AlexMax2026/agentsDash/releases/download/v0.5.0/agentsDash-source.zip)
+**[v0.5.1](https://github.com/AlexMax2026/agentsDash/releases/tag/v0.5.1)** &nbsp; · &nbsp; [Release notes](https://github.com/AlexMax2026/agentsDash/releases/latest) &nbsp; · &nbsp; [SHA-256 checksums](https://github.com/AlexMax2026/agentsDash/releases/download/v0.5.1/SHA256SUMS) &nbsp; · &nbsp; [Source ZIP](https://github.com/AlexMax2026/agentsDash/releases/download/v0.5.1/agentsDash-source.zip)
 
 | Download | System | Install |
 | --- | --- | --- |
-| [**Mac Modern** ↓](https://github.com/AlexMax2026/agentsDash/releases/download/v0.5.0/agentsDash-0.5.0-macOS-arm64-Modern.dmg) | Apple silicon · macOS 26+ | Drag agentsDash to Applications. |
-| [**Mac Classic** ↓](https://github.com/AlexMax2026/agentsDash/releases/download/v0.5.0/agentsDash-0.5.0-macOS-arm64-Classic.dmg) | Apple silicon · macOS 14+ | Drag agentsDash to Applications. |
-| [**Windows** ↓](https://github.com/AlexMax2026/agentsDash/releases/download/v0.5.0/agentsDash_0.5.0_x64-setup.exe) | Windows x64 | Run the installer for your account. |
+| [**Mac Modern** ↓](https://github.com/AlexMax2026/agentsDash/releases/download/v0.5.1/agentsDash-0.5.1-macOS-arm64-Modern.dmg) | Apple silicon · macOS 26+ | Drag agentsDash to Applications. |
+| [**Mac Classic** ↓](https://github.com/AlexMax2026/agentsDash/releases/download/v0.5.1/agentsDash-0.5.1-macOS-arm64-Classic.dmg) | Apple silicon · macOS 14+ | Drag agentsDash to Applications. |
+| [**Windows** ↓](https://github.com/AlexMax2026/agentsDash/releases/download/v0.5.1/agentsDash_0.5.1_x64-setup.exe) | Windows x64 | Run the installer for your account. |
 
 Both Mac editions share the same app and history. Install only one. Quit agentsDash from the menu bar or system tray before upgrading. Windows includes the offline WebView2 installer.
 
@@ -38,17 +38,19 @@ Both Mac editions share the same app and history. Install only one. Quit agentsD
 
 **What did your year in code look like?** Open **Annual** from **December 25 to January 7** to find your busiest day, see which models you used most, and turn your local history into a poster. In January, the review covers the previous year.
 
-[![Annual Token Review poster with token totals, active hours, model usage and a calendar of activity](https://raw.githubusercontent.com/AlexMax2026/agentsDash/v0.5.0/docs/annual-en.png)](https://raw.githubusercontent.com/AlexMax2026/agentsDash/v0.5.0/docs/annual-en.png)
+[![Annual Token Review poster with token totals, active hours, model usage and a calendar of activity](https://raw.githubusercontent.com/AlexMax2026/agentsDash/main/docs/annual-en.png)](https://raw.githubusercontent.com/AlexMax2026/agentsDash/main/docs/annual-en.png)
 
-Choose **Export PNG** to save a copy on your computer. Check the poster before sharing it. It includes the project address and a QR code. After export, you can [star agentsDash on GitHub](https://github.com/AlexMax2026/agentsDash).
+Each of the three posters and its exported PNG includes three QR codes. One opens the [GitHub project](https://github.com/AlexMax2026/agentsDash). The other two take you to the macOS and Windows download cards on the official site in the poster’s language, English or Chinese.
 
-[查看中文年度回顾示例 ↗](https://raw.githubusercontent.com/AlexMax2026/agentsDash/v0.5.0/docs/annual-zh.png)
+Choose **Export PNG** to save a copy on your computer. Once the file is saved, you can open GitHub to star agentsDash or dismiss the dialog. Check the poster before sharing it.
+
+[查看中文年度回顾示例 ↗](https://raw.githubusercontent.com/AlexMax2026/agentsDash/main/docs/annual-zh.png)
 
 ## Explore your sessions
 
 | **History** | **Models** |
 | --- | --- |
-| [![Activity calendar and hourly patterns](https://raw.githubusercontent.com/AlexMax2026/agentsDash/v0.5.0/docs/macos-history.png)](https://raw.githubusercontent.com/AlexMax2026/agentsDash/v0.5.0/docs/macos-history.png) | [![Model usage, cache hits and estimated costs](https://raw.githubusercontent.com/AlexMax2026/agentsDash/main/docs/macos-model.png)](https://raw.githubusercontent.com/AlexMax2026/agentsDash/main/docs/macos-model.png) |
+| [![Activity calendar and hourly patterns](https://raw.githubusercontent.com/AlexMax2026/agentsDash/main/docs/macos-history.png)](https://raw.githubusercontent.com/AlexMax2026/agentsDash/main/docs/macos-history.png) | [![Model usage, cache hits and estimated costs](https://raw.githubusercontent.com/AlexMax2026/agentsDash/main/docs/macos-model.png)](https://raw.githubusercontent.com/AlexMax2026/agentsDash/main/docs/macos-model.png) |
 | Find busy days and see when you tend to code. | Compare token counts, cache hits and estimated costs. |
 
 - **Monitor** shows which agents are running, waiting for approval or ready for input.

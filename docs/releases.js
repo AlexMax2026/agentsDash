@@ -1,5 +1,38 @@
 const releases = [
   {
+    "tag": "v0.5.1",
+    "mac": {
+      "name": "agentsDash-0.5.1-macOS-arm64-Modern.dmg",
+      "size": 39545702,
+      "sha256": "96072423cf328f1c4d9375fa370632b5bf9a9d6296184d93125a1f2f34a3fc15",
+      "signing": "adhoc",
+      "minimum": "26.0",
+      "islandMinimum": "27.3"
+    },
+    "macClassic": {
+      "name": "agentsDash-0.5.1-macOS-arm64-Classic.dmg",
+      "size": 39586909,
+      "sha256": "f76a2c40a01281e519f88982a53dbbd0bc780a1c814eae34cf496a6ff2a1c64f",
+      "signing": "adhoc",
+      "minimum": "14.0",
+      "islandMinimum": "27.3"
+    },
+    "windows": {
+      "name": "agentsDash_0.5.1_x64-setup.exe",
+      "size": 330720421,
+      "sha256": "b992cff3d48af4b12a877a58aab7a271c7b2a902e5e91b72790f61c6b040c106",
+      "signing": "unsigned"
+    },
+    "source": {
+      "name": "agentsDash-source.zip",
+      "size": 9835475,
+      "sha256": "efffd54296680cb519ea85759cb1272f13bf89c8527f2411c06cc5d30b41b451"
+    },
+    "date": "2026-12-31",
+    "notes": "agentsDash 0.5.1 updates the Annual Token Review on macOS and Windows and the download links on the official site.",
+    "notesZh": "agentsDash 0.5.1 更新了 macOS 和 Windows 版的年度 Token 回顾及官网下载链接。"
+  },
+  {
     "tag": "v0.5.0",
     "mac": {
       "name": "agentsDash-0.5.0-macOS-arm64-Modern.dmg",
