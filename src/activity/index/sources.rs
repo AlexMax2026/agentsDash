@@ -1,5 +1,4 @@
-//! Which folders and files an app may be read from. The search, the reader and the reports share
-//! these rules.
+//! Shared allowlist for discovery, reading and reports.
 use crate::{activity::adapters::App, infra::paths::Paths};
 use std::{
     fs, io,

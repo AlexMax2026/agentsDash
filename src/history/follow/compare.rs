@@ -180,9 +180,8 @@ fn retarget(db: &Connection, stage: i64, target: &Have) -> Result<()> {
     db.execute("INSERT OR IGNORE INTO follow_moved VALUES(?)", [stage])?;
     Ok(())
 }
-/// Of the holders that fail the check, picks the highest generation and number to take
-/// the own book from (a copy of the present state can rank higher while having nothing
-/// to give). Returns true when the source changed.
+/// Recover from the highest generation and sequence among failing holders. A higher-ranked matching
+/// copy has nothing to offer. Return true on source change.
 pub(super) fn prefer(db: &Connection, remote: &[Have]) -> Result<bool> {
     let job: Option<(Id, i64, Vec<u8>)> = db
         .prepare_cached("SELECT uid,stage,target FROM follow_job WHERE original=1")?

@@ -1,6 +1,6 @@
 import Foundation
 
-// The moment a view describes. Nothing is known about the time between `seen` and `now`.
+// Coverage is unknown between seen and now.
 struct LiveClock: Equatable {
     let now, seen: Int
     var stale: Bool { now - seen > 15_000 }
@@ -14,14 +14,13 @@ struct LiveClock: Equatable {
     static func paused(_ report: LiveReport) -> Self { Self(now: report.now, seen: report.seen) }
 }
 
-// What a session or subagent is doing, and whether it needs the user. The helper judges it at the
-// moment of each report. See src/activity/reports/live/state.rs.
+// Evaluated at report time in src/activity/reports/live/state.rs.
 struct LaneState: Decodable, Equatable, Sendable {
     enum Group: String, CaseIterable, Decodable, Sendable { case needs, yours, working, quiet }
     enum Phase: String, Decodable, Sendable {
         case model, tool, agents, background, done, stalled, error, limit, question, approval
     }
-    // Half, 95% and 99% of such steps took less than this in the past week.
+    // Step duration percentiles (50, 95, 99) from the past week.
     struct Usual: Decodable, Equatable, Sendable {
         let p50, p95, p99: Int
 
@@ -44,7 +43,6 @@ struct LaneState: Decodable, Equatable, Sendable {
     var since: Int
     // Short enough for the narrowest column, next to a timer that counts hours.
     var label: String
-    // What the step is about, in the words of the agent where it gave any.
     var summary: String
     var tool: String
     // The subagent this is about. Empty for the session itself.
@@ -62,7 +60,7 @@ struct LaneState: Decodable, Equatable, Sendable {
     // Nil for a step that cannot be late.
     let late: Late?
 
-    // The first 62% of a meter is the time that 95% of steps finish in. The rest leads up to stalled.
+    // The notch marks p95. The remaining width leads to stalled.
     static let notch = 0.62
     func meter(_ elapsed: Int) -> Double? {
         guard let usual, let late, usual.p95 > 0 else { return nil }
@@ -83,7 +81,6 @@ extension LaneState.Group {
     }
 }
 
-// Every listed session, grouped by what it needs from the user, in the order of the report.
 struct LaneBoard {
     typealias Order = [LaneState.Group: [String]]
 

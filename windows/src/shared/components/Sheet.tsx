@@ -9,7 +9,7 @@ export function Sheet({ className, label, close, children }: {
   children: ReactNode;
 }) {
   useEscape(true, close);
-  // A sheet can open from inside of a page or of another sheet, whose containers would hold it.
+  // Escape page and parent-sheet clipping.
   return createPortal(
     <div
       className="modal-backdrop"
@@ -27,13 +27,14 @@ export function Sheet({ className, label, close, children }: {
   );
 }
 
-/** A question before something that cannot be undone. A message has no `act`, and its only button closes it. */
-export function Confirm({ title, children, action, danger = false, act, close }: {
+/** Omitting act shows a dismiss-only message. */
+export function Confirm({ title, children, action, danger = false, act, secondary, close }: {
   title: string;
   children: ReactNode;
   action: string;
   danger?: boolean;
   act?: () => void;
+  secondary?: { label: string; act: () => void };
   close: () => void;
 }) {
   return (
@@ -42,7 +43,10 @@ export function Confirm({ title, children, action, danger = false, act, close }:
       <p>{children}</p>
       <div className="head">
         <span className="spacer" />
-        {act && <button className="command" autoFocus={danger} onClick={close}>Cancel</button>}
+        {act && <button className="command" autoFocus={danger} onClick={() => {
+          close();
+          secondary?.act();
+        }}>{secondary?.label ?? "Cancel"}</button>}
         <button
           className={danger ? "command danger" : "command filled"}
           autoFocus={!danger}

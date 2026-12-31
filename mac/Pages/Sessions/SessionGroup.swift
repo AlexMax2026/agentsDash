@@ -71,7 +71,6 @@ extension SessionRow {
     // Codex IDs start with a timestamp, so nearby sessions only differ at the end.
     var shortID: String { String(thread.suffix(4)) }
 
-    // A subagent is named after its task.
     var subagentTitle: String {
         if let title, !title.isEmpty { return title }
         return "Subagent " + shortID

@@ -1,6 +1,5 @@
-//! What Claude Code did not itemize, over all books of the history. A run is counted once, also when
-//! several computers have its log. The same records give the same rows on every computer, so nothing
-//! here depends on when it was derived or which logs still exist.
+//! Count each Claude Code run once across computers. Derive unitemized usage solely from records,
+//! independent of processing time and remaining logs.
 //!
 //! ```text
 //! runs of all counted books ─┐
@@ -29,7 +28,7 @@ use std::{
     time::{Duration, Instant},
 };
 
-/// What Claude Code used of one model in one run beyond the responses in its logs.
+/// Unitemized Claude Code usage by run and model.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Piece {
     /// The number of the run, and when it ended.
@@ -64,9 +63,7 @@ struct State {
     time: i64,
     /// A run ended too shortly before `time`.
     open: bool,
-    /// Logs whose runs are to be measured.
     waiting: BTreeSet<String>,
-    /// Whether every log was measured once.
     complete: bool,
     /// Rises with every change of the rows.
     version: i64,
@@ -193,8 +190,7 @@ fn total(id: i64, key: &[u8], body: &[u8]) -> Result<Total> {
     })
 }
 
-/// Finds the logs whose runs have to be measured: those with a new run, those with events that
-/// changed in the time of a run, and those whose last run ended long enough ago by now.
+/// Remeasure logs with new runs, changed events during a run or a newly settled last run.
 pub(crate) fn look(db: &Connection, now: i64) -> Result<()> {
     let mut known = state(db)?;
     let mut heads = BTreeMap::new();
@@ -348,8 +344,8 @@ pub(crate) fn version(snapshot: &Snapshot) -> Result<Option<i64>> {
     Ok(state.map(|state| state.version))
 }
 
-/// What the runs of the selected books that ended in a range of time used beyond their responses.
-/// None before their first run, and until all of them were measured once.
+/// Unitemized usage for selected runs ending in range. None before the first run or until all are
+/// measured once.
 pub(crate) fn unitemized(snapshot: &Snapshot, range: [i64; 2]) -> Result<Option<Unitemized>> {
     let Some(text) = snapshot.meta_text(STATE)? else {
         return Ok(None);
@@ -357,7 +353,6 @@ pub(crate) fn unitemized(snapshot: &Snapshot, range: [i64; 2]) -> Result<Option<
     let state: State = serde_json::from_str(&text)?;
     let chosen: Vec<i64> = match snapshot.has_books() {
         true => snapshot.chosen().map(|(book, _)| book).collect(),
-        // This computer alone.
         false => vec![1],
     };
     let since = chosen.iter().filter_map(|book| state.since.get(book)).min();

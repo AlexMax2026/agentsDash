@@ -35,9 +35,8 @@ impl History {
 }
 
 impl crate::history::Snapshot {
-    /// All books that count, or the selected ones among them. Which copy of an event counts
-    /// depends on all of them either way, but one book alone links only its own events. No
-    /// page offers some of several books, and a session that they share has no rows for that.
+    /// Select all counted books or a single book. Always deduplicate across all books, then link
+    /// only selected events. Shared sessions have no rows for intermediate subsets.
     pub fn combined_for(self, selected: Option<&[Book]>) -> Result<Snapshot> {
         open(self.db, selected, None)
     }
@@ -119,7 +118,7 @@ fn describe(db: &Connection, scope: &Scope) -> Result<()> {
         ));
     }
     if let Some(variant) = scope.variant {
-        // The names of a session are those of the book with its latest event.
+        // Use names from the book with the latest session event.
         let named = ["parent", "title", "branch", "folder", "size"]
             .map(|name| format!("CASE v.owner WHEN 1 THEN s.{name} ELSE a.{name} END"))
             .join(",");

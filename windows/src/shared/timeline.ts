@@ -30,7 +30,7 @@ export function rangeTitle(value: number, usage = false) {
   return "Last " + (value === 60 ? "hour" : value % 60 ? shortRange(value) : hours);
 }
 
-/** How far a notch of the wheel zooms, in the steps of a pinch: a third more or a quarter less time. */
+/** One notch spans a third more or a quarter less time. */
 const NOTCH = 30;
 
 // Preview on the display clock. Only commit a settled range to storage and the live reader.
@@ -80,7 +80,7 @@ export function useTimeline(page: PageId, saved: number, save: (value: number) =
       if (!e.ctrlKey || !e.deltaY || !inside(e)) return;
       e.preventDefault();
       if (drag || pinch) return;
-      // One notch of a wheel is far longer than the steps of a pinch, and changes at least one minute.
+      // A mouse notch changes at least one minute. Pinch events use smaller steps.
       const notch = e.deltaMode !== 0 || Math.abs(e.deltaY) >= NOTCH;
       const scaled = value * Math.exp((notch ? NOTCH * Math.sign(e.deltaY) : e.deltaY) / 100);
       zoom(notch && Math.abs(scaled - value) < 1 ? value + Math.sign(e.deltaY) : scaled);

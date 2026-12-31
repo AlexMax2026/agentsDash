@@ -39,8 +39,7 @@ struct AnnualPage: View {
     }
 }
 
-// Only the self-contained artwork and its controls run in WebKit. The native
-// window owns the history query, navigation and destination of the PNG.
+// WebKit runs only the artwork and controls. Native code owns history, navigation and PNG destinations.
 private struct AnnualCanvas: NSViewRepresentable {
     let file: URL
     let report: Data
@@ -125,7 +124,11 @@ private struct AnnualCanvas: NSViewRepresentable {
                     Task {
                         do {
                             try await Task.detached { try data.write(to: url, options: .atomic) }.value
-                            replyHandler(true, nil)
+                            if StarInvitation(defaults: .standard).answered {
+                                replyHandler(["saved": true, "invite": false], nil)
+                            } else {
+                                replyHandler(true, nil)
+                            }
                         } catch { replyHandler(nil, error.localizedDescription) }
                     }
                 }

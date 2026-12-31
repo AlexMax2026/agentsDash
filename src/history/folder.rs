@@ -439,9 +439,8 @@ impl Folder {
         }
         Ok(())
     }
-    /// Moves a history that SQLite cannot read out of the way. A rescue that was
-    /// interrupted before a new file existed starts over from the same file.
-    /// Only the process with the lease does it.
+    /// Only the lease holder may set aside an unreadable history. Restart interrupted rescue from
+    /// the same file until its replacement exists.
     pub(crate) fn set_aside(&self, _: &Lease) -> Result<Option<Connection>> {
         let (path, work) = (self.path(), self.salvage());
         let present = regular(&path)?;
@@ -584,7 +583,7 @@ const LOCAL: i64 = 0x61674c33;
 /// Outcome for `here.sqlite3` after it became unreadable.
 #[derive(Debug, PartialEq)]
 pub(crate) struct Lost {
-    /// The name of the file now. None when there was none.
+    /// New filename, absent if no file existed.
     pub kept: Option<String>,
 }
 

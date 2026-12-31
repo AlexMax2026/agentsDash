@@ -1,7 +1,6 @@
 import Darwin
 
-// Wi-Fi and Ethernet traffic from the 64-bit counters of the interfaces. Only `en` interfaces
-// count: a VPN carries traffic that its link carries again, and loopback never leaves the Mac.
+// Count only en interfaces to exclude loopback and avoid double-counting VPN traffic.
 struct NetworkMeter {
     private var last: (received: UInt64, sent: UInt64, time: ContinuousClock.Instant)?
     // Kept between readings. Asking for the size first makes the kernel build the list twice.

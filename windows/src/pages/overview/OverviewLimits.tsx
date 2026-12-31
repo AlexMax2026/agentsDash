@@ -12,7 +12,7 @@ const DAY = 86_400_000;
 const left = (limit: LimitBarItem) => percent(limit.left);
 const joined = (...parts: (string | null)[]) => parts.filter(Boolean).join(" · ");
 
-/** What is left of each subscription. The fill is what is left, and the tick is the time before the reset. */
+/** Fill shows remaining allowance. The tick shows time until reset. */
 export function OverviewLimits({ limits, now, others }: {
   limits: Record<string, ClientLimits>; now: number; others?: OverviewReport["otherAccounts"];
 }) {
@@ -25,7 +25,7 @@ export function OverviewLimits({ limits, now, others }: {
   return (
     <section className="cell usage" aria-label="Usage">
       <div className="head">
-        <span className="title">Usage</span>
+        <span className="title">Usage</span><span className="hint">Account</span>
         <span className="spacer" />
         <span className="hint">% left</span>
       </div>
@@ -83,7 +83,6 @@ function Bar({ app, bar, computers, now }: { app: string; bar: LimitBar; compute
   );
 }
 
-// One limit has all its details, and several have a line each.
 function describe(app: string, bar: LimitBar, computers: Computer[], now: number): TipContent {
   const shown = bar.limits[bar.least];
   // A client that does not answer can have told this days ago.

@@ -1,7 +1,6 @@
 import SwiftUI
 
 extension EvalRun {
-    // A public ranking says where the requested model came. The line below names the closest one.
     fileprivate var outcome: String {
         guard publicLeader != nil else { return status }
         return publicRank.map { "Request ranks #\($0)" } ?? "Closest known model"
@@ -12,7 +11,6 @@ extension EvalRun {
     }
 }
 
-// One color for each result, in the library and in its report.
 func evalTint(_ status: String) -> Color {
     switch status {
     case "Consistent": aqua
@@ -101,7 +99,6 @@ struct EvaluationLibrary: View {
                     let b = known[i]
                     VStack(alignment: .leading, spacing: 4) {
                         HStack {
-                            // The numbers are those of the computer that has the reference.
                             if let origin = b.origin { Text(origin.name).foregroundStyle(secondaryInk) }
                             Text("v\(b.id)").fontWeight(.medium)
                             ModelName(id: b.model).fontWeight(.medium)

@@ -1,7 +1,6 @@
 import SwiftUI
 
-// What each model cost by agent, reasoning effort and token type. Every group adds up to the whole
-// cost, except for efforts that have no column.
+// Each group sums to full cost except efforts without a column.
 struct CostMatrix {
     struct Column { let name, title: String }
 
@@ -22,16 +21,14 @@ struct CostMatrix {
     let values: [String: [Double]]
     let totals: [Double]
     let usd: Double
-    // What is in none of the totals. A run has one total, so its agent and effort are unknown.
+    // Unitemized runs have no agent or effort and are excluded from totals.
     let unitemized: [Double?]
     let scale: ModelBarScale
 
-    // Of the models in the shown rows.
     init(_ models: [ModelUsage], unitemized: Unitemized? = nil) {
         let rows = models.map(\.matrix.columns)
         values = Dictionary(uniqueKeysWithValues: zip(models.map(\.name), rows))
         totals = Self.columns.indices.map { column in rows.reduce(0) { $0 + $1[column] } }
-        // Main sessions and subagents share the whole cost.
         usd = totals[0] + totals[1]
         let types = unitemized.map { [$0.cost.read, $0.cost.write, $0.cost.output, $0.cost.new] } ?? []
         self.unitemized = Self.columns.dropLast(types.count).map { _ in nil } + types
@@ -40,8 +37,7 @@ struct CostMatrix {
     }
 }
 
-// Keep the numeric columns sortable with a panel open. When the whole cost matrix
-// no longer fits, the group selector changes the visible slice of the same values.
+// Keep columns sortable with a panel open. Narrow layouts show one group at a time.
 struct ModelColumns: Equatable {
     static let margin: CGFloat = 19, check: CGFloat = 16, cost: CGFloat = 56
     static let tokens: CGFloat = 50, cached: CGFloat = 52
@@ -119,7 +115,7 @@ struct ModelColumns: Equatable {
     func column(at x: CGFloat) -> Int? { centers.firstIndex { abs($0 - x) <= column / 2 } }
 }
 
-// The matrix column under the pointer. Rows change it without drawing the table again.
+// Isolate hover changes from table redraws.
 @MainActor
 final class MatrixSpot: ObservableObject {
     @Published fileprivate(set) var column: Int?
@@ -248,7 +244,6 @@ struct MatrixRow: View {
     }
 }
 
-// Each column's share of the whole cost.
 struct MatrixFoot: View {
     let matrix: CostMatrix
     let columns: ModelColumns

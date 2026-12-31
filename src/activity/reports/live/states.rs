@@ -1,5 +1,4 @@
-//! What each session does now, for the pages that list sessions beside other numbers.
-//! They do not judge it themselves. A session that no record tells of shows how it ended.
+//! Use shared live state for session lists. Fall back to the recorded ending.
 use super::{
     record::{Record, Step},
     state::{Group, State, ended},

@@ -33,15 +33,15 @@ struct Breakdown: Decodable, Identifiable, Sendable, Equatable {
     var id: String { name }
 }
 
-// What one turn gave to several models. The row of each counts all of it, so whoever joins rows of these
-// models takes out what the group would count twice. Messages and bytes are sent, then received.
+// Each model counts the whole turn. Deduplicate shared messages and bytes (sent, then received) when
+// combining rows.
 struct SharedUsage: Decodable, Sendable, Equatable {
     static let note = "One message can count for several models. Totals count it once."
 
     let models: [String]
     let messages, bytes: [Int]
 
-    // How many times too often the rows of each group count it.
+    // Excess copies per group.
     static func repeats<Group: Hashable>(_ models: [String], by group: (String) -> Group) -> [Group: Int] {
         Dictionary(models.map { (group($0), 1) }, uniquingKeysWith: +).compactMapValues { $0 > 1 ? $0 - 1 : nil }
     }
@@ -66,7 +66,6 @@ struct SessionRow: Decodable, Identifiable, Sendable, Equatable {
     let uncached: Int?
     let stats: Stats
     let lastStatusTime: Int
-    // Every computer that has events of it.
     var origins: [SessionOrigin]
     var title: String?
     // Attention, Ready for input, Working, Quiet or Ended in error.
@@ -90,18 +89,15 @@ struct Source: Decodable, Identifiable, Sendable, Equatable {
         return name + " · " + origin.name
     }
 }
-// How the index stood against the totals that a client keeps itself.
 struct Compared: Decodable, Sendable, Equatable {
     let time: Int
     // When the client first told a total. Null when its totals reach back to its first session.
     let since: Int?
-    // Sessions with a total, and those of them that the index misses.
     let sessions, missing: Int
-    // What the client counted in all of them, the part that the index misses, and the part in no log.
+    // Client totals, missing from the index, and missing from all logs.
     let tokens, missingTokens, unitemized: Int
     // Sessions without any log, which cannot be compared.
     let gone: Int
-    // What the client counted and this history does not have, in the words of the helper.
     var text: String?
 }
 struct ModelUsage: Decodable, Identifiable, Sendable, Equatable {
@@ -125,16 +121,15 @@ struct ModelUsage: Decodable, Identifiable, Sendable, Equatable {
     var ownPrice, listPrice: ModelPrice?
     // All zero without a price.
     let matrix: Matrix
-    // The part of `stats` that subagents used, in a detail report of a session with them. Null without any.
+    // Session detail only, nil without subagents.
     var subagentStats: Stats?
     let efforts: [EffortShare]
     let projects: [Breakdown]
     let identity: Identity
-    // The pairs of requested and returned IDs that the note on `identity` names.
     let ids: [IDs]
     var id: String { name }
 }
-// What Claude Code counted in its runs beyond the responses in its logs. No other number has it.
+// Claude Code run totals beyond logged responses, excluded from all other counts.
 struct Unitemized: Decodable, Sendable, Equatable {
     struct Parts<Value: Decodable & Sendable & Equatable>: Decodable, Sendable, Equatable {
         let read, write, output, new: Value
@@ -145,7 +140,6 @@ struct Unitemized: Decodable, Sendable, Equatable {
         let usd: Double?
         var id: String { name }
     }
-    // When Claude Code first told the total of a run.
     let since: Int
     let runs, searches: Int
     // Dollars of the responses of Claude Code in the same range, and of the web searches in `usd`.
@@ -181,16 +175,15 @@ struct Report: Decodable, Sendable, Equatable {
     var unchanged: Bool?
     let incremental: Bool?
     var apps, models: [Breakdown]
-    // Beside `apps` and `models`. Missing without a turn of several models.
+    // Present only for turns shared by several models.
     var shared: [SharedUsage]?
-    // Events that the numbers miss. Only there when there are any.
+    // Omitted when no events are missing.
     var lost: Int?
     var threads: [SessionRow]
     let groups: [SessionGroupPlaces]
     let evidence: [Signal]
     let modelUsage: [ModelUsage]?
     var sessionInfo: SessionInfo?
-    // What the subagents of a detail report with `family` used. The main agent has the rest.
     var subagents: SubagentUsage?
     var pricing: Pricing?
     // Populated alongside `modelUsage`.
@@ -204,7 +197,7 @@ struct SubagentUsage: Decodable, Sendable, Equatable {
     // On the edges of `Report.points`.
     let points: [Point]
 }
-// What the helper sends for a revision that still holds: the state around the numbers, without them.
+// An unchanged revision returns metadata without the numbers.
 struct UnchangedReport: Decodable, Sendable {
     let evaluation: EvaluationUsage?
     let stored: String
@@ -253,8 +246,7 @@ enum ReportReply: Decodable, Sendable {
     }
 }
 extension Report {
-    // Whether the page that shows this report looks the same with another one. `stored`, `unchanged`
-    // and `pricing` only tell how the numbers were read. AppState publishes `computers` and `scope` on its own.
+    // Ignore read metadata and the computers and scope published separately by AppState.
     func draws(as other: Report?, points drawn: Bool = true) -> Bool {
         guard var other else { return false }
         other.stored = stored
@@ -337,14 +329,11 @@ struct Trace: Encodable, Identifiable, Equatable, Sendable {
     }
 }
 struct Scope: Encodable, Equatable, Sendable {
-    // For dollars at the saved prices.
     var prices: Bool?
     var sessionDetail: Bool?
-    // A detail report of the session with all its subagents.
     var family: Bool?
     var app = "", project = "", model = "", window = "", content = "", direction = ""
-    // Whose statistics: empty for all computers, Computer.this or an identifier. No filter among `choices`,
-    // so it stays when they are cleared.
+    // Empty selects all, otherwise Computer.this or an ID. Clearing filters preserves this selection.
     var computer = ""
     var search = "", state = "", thread = "", signal = ""
     enum History: String, Encodable, Sendable { case range, hours, recent, sessions, models }

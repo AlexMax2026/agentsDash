@@ -1,5 +1,4 @@
-//! Adds parts of the event store to the buckets of a report. The rules for parts are in the header
-//! of `store::read`.
+//! See `store::read` for aggregation rules.
 use super::{
     Scope,
     metrics::{Bucket, PlotBucket},
@@ -146,7 +145,6 @@ fn row<'a>(rows: &'a mut BTreeMap<String, Bucket>, name: &str) -> &'a mut Bucket
     rows.get_mut(name).expect("inserted above")
 }
 
-/// One interval of a chart.
 #[derive(Default)]
 pub(super) struct Point {
     pub(super) plot: PlotBucket,

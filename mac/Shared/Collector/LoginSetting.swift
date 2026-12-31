@@ -1,7 +1,6 @@
 import ServiceManagement
 import SwiftUI
 
-// Capture and Settings control the same nested menu bar login item.
 struct LoginSetting: View {
     @ObservedObject var m: AppState
     @State private var status = SMAppService.Status.notRegistered

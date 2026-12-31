@@ -46,7 +46,7 @@ struct LinkSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var input = ""
     @State private var discard = false
-    // What was chosen here. Until then the current choice stands, also when another computer changes it.
+    // Follow remote changes until the user chooses locally.
     @State private var choice: Bool?
     @State private var invitation: PairingCode?
     @State private var generation = 0

@@ -2,8 +2,7 @@ import Darwin
 import Foundation
 import IOKit
 
-// CPU from the tick counts of each core, GPU from the statistics of its driver, memory from the
-// VM statistics, temperature, fans and power from the SMC. None of them needs privileges.
+// All meters work without elevated privileges.
 final class UsageMeter {
     struct Reading {
         let cpu: Double
@@ -52,7 +51,6 @@ final class UsageMeter {
 
     func reset() { last = nil }
 
-    // The user, system, idle and nice ticks of each core.
     private func ticks() -> [UInt32]? {
         var cores: natural_t = 0
         var info: processor_info_array_t?

@@ -1,5 +1,4 @@
-//! Which history this computer goes on with. Both sides of a pairing look at
-//! the same facts, and each one decides only about its own book.
+//! Both peers use the same pairing facts. Each decides only whether to keep its own history.
 use super::*;
 use crate::{
     history::follow::{self, Have, Owner, TakeBack},
@@ -428,7 +427,7 @@ impl Own {
         }
         Ok(())
     }
-    /// Nothing of the own book leaves before it is clear whose it is.
+    /// Withhold the local book until ownership is settled.
     pub fn held_back(self, db: &Connection) -> Result<bool> {
         Ok(unsettled(db, &self.key)? || Claim::read(db)?.is_some() || follow::copied(db)?)
     }

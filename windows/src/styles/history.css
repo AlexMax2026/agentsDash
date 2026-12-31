@@ -1,4 +1,3 @@
-/* The stepper follows the date into the toolbar when a day is opened. */
 :is(.page-actions, .history-page) .stepper {
   flex: none;
   display: flex;
@@ -512,7 +511,6 @@
     height: 34px;
   }
 
-  /* One day: its hours, then its sessions. */
   .hours {
     height: clamp(230px, 35cqh, 390px);
     display: grid;

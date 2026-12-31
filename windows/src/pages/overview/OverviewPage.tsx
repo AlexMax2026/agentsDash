@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { getPcReadings } from "../../shared/bridge";
 import { FirstRead, UnreadIndex } from "../../shared/components/Blank";
-import { ComputerPicker } from "../../shared/components/ComputerPicker";
+import { METRICS, useSelection } from "./selection";
 import { TipLayer } from "../../shared/components/TipLayer";
 import { rangeEdges } from "../../shared/format";
 import { Icon } from "../../shared/icons";
@@ -22,13 +22,13 @@ export function OverviewPage() {
   const { navigate, updateView } = useApp();
   const { answer, issue, previous } = useReport();
   const readings = usePcReadings();
+  const [{ grouping, metric }] = useSelection();
   useLimitsRefresh();
   // Keep the picker available while withholding figures for the previous computer.
   useEmptyFooter(previous);
   if (!answer || previous) {
     return (
       <div className="overview-page awaiting">
-        <ComputerPicker />
         {issue ? <UnreadIndex reason={issue} /> : <FirstRead>Reading the local index…</FirstRead>}
       </div>
     );
@@ -39,18 +39,19 @@ export function OverviewPage() {
     !usage.ranges.some(({ total }) =>
       total.tokens || total.responses || total.usd || total.messages.some(Boolean) || total.bytes.some(Boolean),
     );
+  const focus = first ? null : answer.report.activity[grouping === "App" ? "apps" : "models"][METRICS[metric].key];
   const hour = (
     <LastHour>
-      {!first && (
+      {focus && (
         <>
-          <OverviewLive pace={pace} seen={seen} behind={answer.report.behind} />
+          <OverviewLive pace={focus.pace} seen={seen} behind={answer.report.behind} />
           <div className="hairline vertical" />
         </>
       )}
       <OverviewPc readings={readings} end={paceTime(pace, POINTS - 1)} />
     </LastHour>
   );
-  if (first) {
+  if (!focus) {
     return (
       <TipLayer>
         <div className="overview-page">
@@ -61,7 +62,6 @@ export function OverviewPage() {
               <Icon name="chart.xyaxis.line" size={24} />
               <b className="title">No activity recorded yet</b>
               <span className="hint">Sessions, model usage and trends appear after the collector indexes your first session.</span>
-              <ComputerPicker />
               <button className="command" onClick={() => {
                 navigate("settings");
                 updateView({ settingsSection: "sources" });
@@ -82,7 +82,7 @@ export function OverviewPage() {
             {hour}
             <div className="hairline" />
             <div className="middle">
-              <OverviewModels ranges={usage.ranges} />
+              <OverviewModels ranges={usage.ranges} distributions={focus.ranges} />
               <div className="hairline vertical" />
               <OverviewLimits limits={limits} now={now} others={answer.report.otherAccounts} />
             </div>
@@ -124,7 +124,7 @@ function useReport() {
   );
 }
 
-/** The last hour of this PC. The resident process keeps it, so it is complete when the window opens. */
+/** The resident buffers the last hour before the window opens. */
 function usePcReadings(): PcReading[] {
   const { autoRefresh } = useApp();
   const [readings, setReadings] = useState<PcReading[]>([]);

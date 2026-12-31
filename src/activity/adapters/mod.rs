@@ -40,7 +40,7 @@ impl App {
             Self::Agy => "agy",
         }
     }
-    /// What the user reads. Stored values and filters keep the label.
+    /// Display only. Filters and storage retain the label.
     pub fn title(self) -> &'static str {
         match self {
             Self::Agy => "Antigravity",
@@ -78,8 +78,7 @@ impl App {
     pub(crate) fn is_chosen(self, log: &Path) -> bool {
         self != Self::Agy || agy::format::is_chosen(log)
     }
-    /// The log with the same rows that is not read because this one is there. Before the app knew
-    /// this one, it read the other.
+    /// An older index may already contain the less complete log.
     pub(crate) fn poorer(self, log: &Path) -> Option<PathBuf> {
         (self == Self::Agy)
             .then(|| agy::format::short(log))
@@ -145,8 +144,7 @@ impl Usage {
             unfinished: false,
         }
     }
-    /// What a running total has gained since `base`. Only Codex has one, and it reports neither how
-    /// long the cache keeps something nor unfinished answers.
+    /// Only Codex reports running totals, without cache duration or unfinished answers.
     fn delta(&self, base: &Self) -> Self {
         let diff = |a: Option<i64>, b: Option<i64>| a?.checked_sub(b?).filter(|n| *n >= 0);
         Self {
@@ -202,7 +200,7 @@ pub struct Cursor {
     pub waiting: Vec<(Event, i64)>,
     /// One above the highest step of the agy conversation so far.
     pub next_step: u64,
-    /// How often an edit or a resend took the agy conversation back to an earlier step.
+    /// Edits or resends that rewound the agy conversation.
     pub rewinds: u64,
     /// `next_step` at the last rewind. Lower numbers were used before.
     pub used_steps: u64,

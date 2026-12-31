@@ -73,7 +73,6 @@ struct ModelTable: View {
                     MatrixFoot(matrix: matrix, columns: columns)
                     Spacer(minLength: 0)
                 }.frame(height: columns.footHeight).background(secondaryInk.opacity(0.04))
-                // Below the shares, because none of them has it.
                 if let unitemized { row(unitemized, matrix, columns, tokenScale) }
             }.background { MatrixShade(spot: spot, columns: columns) }
         }.frame(width: width).frame(maxHeight: .infinity, alignment: .top)
@@ -242,7 +241,6 @@ struct ModelTable: View {
     }
 }
 
-// The check box fills the space from the edge of the table to the name, so it is easy to hit.
 private struct CheckColumn: ViewModifier {
     let gap: CGFloat
     func body(content: Content) -> some View {

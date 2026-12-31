@@ -1,4 +1,4 @@
-//! A calendar year from a single History snapshot. Only aggregate values leave the store.
+//! Yearly totals from one History snapshot. Loss counts may include computer IDs.
 use super::{
     App, Bucket, EMPTY, Named, Query, Snapshot,
     history::{self, charts},
@@ -96,8 +96,7 @@ pub fn annual(paths: &Paths, now: DateTime<Local>) -> Result<Value> {
                     }
                 }
             }
-            // A response has exactly one model. For a model seen in multiple clients
-            // the leading client supplies the bar color, never the value of the bar.
+            // For a model shared across clients, the leading client determines only the bar color.
             for (_, model) in &named.models {
                 *attribution
                     .entry(model.clone())

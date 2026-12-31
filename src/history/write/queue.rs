@@ -1,5 +1,4 @@
-//! The one thread that writes the history. It reads the logs, stores what else comes, answers requests
-//! and does the maintenance in between. A bounded channel keeps the rest of the app independent of it.
+//! A bounded channel feeds the sole history writer. Maintenance runs between requests.
 //!
 //! ```text
 //! collector -- search, changed logs --+
@@ -153,7 +152,7 @@ enum Work {
     Turn(Turn),
     Scan(Search, Option<Box<Survey>>),
     Changed(App, PathBuf),
-    /// What clients said about their limits. The answer comes when a page can read it.
+    /// Acknowledge limit readings once visible to pages.
     Limits(Observations, Option<oneshot::Sender<()>>),
     Stop,
 }
@@ -165,7 +164,7 @@ impl Work {
 }
 
 const FULL: &str = "the disk is full";
-/// How long the writer waits before it tries again what a full or busy disk refused.
+/// Retry delay for full or busy disks.
 const RETRY: Duration = Duration::from_secs(10);
 
 /// Work waiting to be stored once disk space returns. Logs remain on disk and only need a rescan; everything else exists nowhere else.
@@ -554,7 +553,7 @@ impl<'a> Run<'a> {
     fn say(&self, news: News) {
         (self.voice.tell)(news);
     }
-    /// Tells how far a search is that the user follows. `now` leaves the pause between two reports out.
+    /// `now` bypasses the progress report interval.
     fn report(&mut self, now: bool) {
         if self.search.shown && (now || self.told.elapsed() >= PROGRESS) {
             self.progress.left = self.scan.len();

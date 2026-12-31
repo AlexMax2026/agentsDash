@@ -1,4 +1,4 @@
-//! Which response in the transcripts belongs to an exchange that the gateway recorded.
+//! Match gateway exchanges to transcript responses.
 //!
 //! ```text
 //! flows without a key -> stretches of time -> events of the store -> the only response that fits

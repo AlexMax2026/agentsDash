@@ -12,7 +12,7 @@ import { pressTitleBar } from "../frame";
 import { Icon } from "../icons";
 import { usePopup } from "../popup";
 import { agentName } from "../rules";
-import { useApp, type DrillDown } from "../state";
+import { OVERVIEW_LABELS, useApp, type DrillDown, type OverviewSelection } from "../state";
 import { monitorRanges, rangeTitle, shortRange } from "../timeline";
 import type { PageId } from "../types";
 import { Segments } from "./Controls";
@@ -24,7 +24,6 @@ import { CalendarRangePicker, Fits, RangePicker } from "./RangePicker";
 import { WindowButtons } from "./WindowButtons";
 
 const LIVE_RANGES = [60, 120, 240, 1440, 4320, 0];
-// These pages show everything or bring their own controls.
 const OWN_CONTROLS: PageId[] = ["overview", "monitor", "usage", "annual", "resources", "settings"];
 
 // A full toolbar gives way in this order. The styles say how.
@@ -60,8 +59,7 @@ export function Toolbar({ exportScope, actionsRef }: {
   }, [fit]);
 
   const filterable = !OWN_CONTROLS.includes(page);
-  // Overview scopes this choice to Models and the trend charts. Usage combines account limits.
-  const choosesComputer = computers.length > 1 && SHARED.includes(page) && page !== "overview" && page !== "usage" && back !== "monitor";
+  const choosesComputer = computers.length > 1 && SHARED.includes(page) && page !== "usage" && back !== "monitor";
   const prompt =
     page !== "network"
       ? "Project, model, session or call"
@@ -91,11 +89,31 @@ export function Toolbar({ exportScope, actionsRef }: {
         )}
         {back && <Origin back={back} limit={limitOf(drillDown!, view.modelRange)} />}
         {choosesComputer && <ComputerPicker />}
+        {page === "overview" && <OverviewControls />}
         <Range />
         <MoreMenu exportScope={exportScope} />
         <WindowButtons />
       </div>
     </header>
+  );
+}
+
+function OverviewControls() {
+  const { view: { overview }, updateView } = useApp();
+  const select = (change: Partial<OverviewSelection>) =>
+    updateView((prev) => ({ ...prev, overview: { ...prev.overview, ...change } }));
+  return (
+    <div className="overview-controls">
+      <Segments
+        label="Metric"
+        items={(Object.keys(OVERVIEW_LABELS) as OverviewSelection["metric"][]).map(key => [key, OVERVIEW_LABELS[key]] as const)}
+        value={overview.metric}
+        onChange={(metric) => select({ metric })}
+      />
+      <span className="hint">by</span>
+      <Segments label="Color by" items={[["Model", "Model"], ["App", "Agent"]]} value={overview.grouping}
+        onChange={(grouping) => select({ grouping })} />
+    </div>
   );
 }
 

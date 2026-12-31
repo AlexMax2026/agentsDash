@@ -1,7 +1,6 @@
 import SwiftUI
 
-// A mark that moves while something runs. Core Animation repeats it without waking the app, so the
-// page can stay open all day.
+// Let Core Animation repeat without waking the app.
 struct LiveMark: NSViewRepresentable {
     enum Shape { case ring, beacon }
     let shape: Shape
@@ -25,7 +24,6 @@ final class LiveMarkView: NSView {
         super.init(frame: .zero)
         wantsLayer = true
         layer?.masksToBounds = false
-        // The beacon spreads from behind its dot. The arc runs over its ring.
         for part in shape == .beacon ? [mover, base] : [base, mover] { layer?.addSublayer(part) }
         setAccessibilityElement(false)
     }

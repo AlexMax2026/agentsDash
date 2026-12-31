@@ -20,7 +20,6 @@ struct ReportStatus: View {
     }
 }
 
-// Instead of a report, while the page has none to keep.
 struct UnreadIndex: View {
     let reason: String
 

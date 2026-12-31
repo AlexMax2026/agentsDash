@@ -1,5 +1,4 @@
-//! History and Model: days, hours and sessions of ranges up to years. Everything is added up from
-//! the sums of each quarter hour, so a reply is computed anew every time and nothing is stored.
+//! History and Model recompute reports from quarter-hour sums without storing replies.
 //!
 //! ```text
 //! range     a point per local day, per calendar week, and running totals
@@ -9,10 +8,8 @@
 //!
 //! A range can have `charts` in place of the running totals, see `charts`.
 //!
-//! A reply can have a `revision`. A caller that sends it back with the same question gets only what
-//! changed since then: `unchanged` without any numbers, as those that it has still hold, or for a
-//! range `incremental` with the points that a changed day touches. It ends with the revision of the
-//! store of each computer that counts, because every one of them changes on its own.
+//! Resubmit a `revision` with the same query for `unchanged` (no numbers) or an `incremental`
+//! range (points affected by changed days). Each participating store has its own revision.
 pub(super) mod charts;
 
 use super::{
@@ -68,7 +65,7 @@ pub(super) fn report(
     answer(&snapshot, paths, s, reach, active, held)
 }
 
-/// What a caller that sent a revision already has of the reply.
+/// Data retained by a caller that supplied a revision.
 struct Held {
     /// The revision of the reply. None for one that is always computed.
     revision: Option<String>,
@@ -234,9 +231,8 @@ fn plain(s: &Scope) -> bool {
         .all(|filter| filter.is_empty())
 }
 
-/// What a revision is valid for. None for a reply that is always computed: the last 24 hours move on
-/// before they repeat, the status of a session changes while time passes, and without a computer
-/// there is nothing to compute.
+/// Moving windows and live sessions can change without a new revision. Skip revision checks for
+/// these and empty selections.
 fn question(moments: &[Moment], s: &Scope, compared: Option<i64>) -> Result<Option<String>> {
     let repeats = match s.history.as_str() {
         // Live session state changes even without a new stored event.
@@ -290,7 +286,7 @@ fn changes(snapshot: &Snapshot, edges: &[i64], known: &[i64]) -> Result<Vec<bool
     Ok(changes)
 }
 
-/// Adds how many events the numbers miss because their sums are damaged.
+/// Report events missing due to damaged sums.
 fn finish(snapshot: &Snapshot, mut result: Value) -> Result<Value> {
     report_lost(snapshot, &mut result)?;
     Ok(result)
@@ -460,7 +456,6 @@ fn series(
     if let Some(mut range) = range {
         range.week_boundaries = cuts;
         let mut charts = charts::charts(&range, edges, &charts::Metric::ALL);
-        // The sparklines of a cumulative view show what was reached by each day.
         charts["running"] = charts::Metric::ALL
             .into_iter()
             .map(|metric| {

@@ -1,6 +1,5 @@
 import SwiftUI
 
-// A quiet control has no outline and gets a soft fill under the pointer.
 struct ToolFill: ViewModifier {
     var tint = secondaryInk
     var rest = 0.0

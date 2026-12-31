@@ -16,7 +16,6 @@ struct LaneRow: View {
     private var stale: Bool { axis.clock.stale || lane.outdated }
     private var asOf: String? { lane.lastReport(at: axis.clock.now) }
     private var quiet: Bool { state.group == .quiet }
-    // Nothing more happens on its own, so the user can mark it done.
     private var stopped: Bool { state.group == .yours || [.error, .stalled, .limit].contains(state.phase) }
     private var tint: Color { stale || quiet ? secondaryInk : state.tint }
 

@@ -85,7 +85,7 @@ function tokensOf({ cached, input, output, tokens, written }: Stats, uncached: n
 }
 
 interface Frame {
-  /** A fixed height keeps the page still while the data changes. Otherwise short lists take less room. */
+  /** Fix height to prevent layout shifts as data changes. */
   height?: number;
   children: ReactNode;
 }
@@ -123,7 +123,6 @@ function MixRing({ mix: { parts, total, folds, format, flows }, height, children
   // A narrow ring gives way to the longest name in the list.
   const size = Math.max(0, Math.min(160, body, width * 0.42, Math.max(96, width - 155)));
   const diameter = size - 14;
-  // Two pixels between slices. The smallest ones stay visible.
   const gap = slices.filter(({ value }) => value > 0).length > 1 ? 2 / (Math.PI * diameter) : 0;
   const circle = { cx: size / 2, cy: size / 2, r: diameter / 2 };
   let start = gap / 2;

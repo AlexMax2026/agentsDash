@@ -21,13 +21,13 @@
 
 ## Download
 
-**[v0.5.1](https://github.com/AlexMax2026/agentsDash/releases/tag/v0.5.1)** &nbsp; · &nbsp; [Release notes](https://github.com/AlexMax2026/agentsDash/releases/latest) &nbsp; · &nbsp; [SHA-256 checksums](https://github.com/AlexMax2026/agentsDash/releases/download/v0.5.1/SHA256SUMS) &nbsp; · &nbsp; [Source ZIP](https://github.com/AlexMax2026/agentsDash/releases/download/v0.5.1/agentsDash-source.zip)
+**[v0.5.2](https://github.com/AlexMax2026/agentsDash/releases/tag/v0.5.2)** &nbsp; · &nbsp; [Release notes](https://github.com/AlexMax2026/agentsDash/releases/latest) &nbsp; · &nbsp; [SHA-256 checksums](https://github.com/AlexMax2026/agentsDash/releases/download/v0.5.2/SHA256SUMS) &nbsp; · &nbsp; [Source ZIP](https://github.com/AlexMax2026/agentsDash/releases/download/v0.5.2/agentsDash-source.zip)
 
 | Download | System | Install |
 | --- | --- | --- |
-| [**Mac Modern** ↓](https://github.com/AlexMax2026/agentsDash/releases/download/v0.5.1/agentsDash-0.5.1-macOS-arm64-Modern.dmg) | Apple silicon · macOS 26+ | Drag agentsDash to Applications. |
-| [**Mac Classic** ↓](https://github.com/AlexMax2026/agentsDash/releases/download/v0.5.1/agentsDash-0.5.1-macOS-arm64-Classic.dmg) | Apple silicon · macOS 14+ | Drag agentsDash to Applications. |
-| [**Windows** ↓](https://github.com/AlexMax2026/agentsDash/releases/download/v0.5.1/agentsDash_0.5.1_x64-setup.exe) | Windows x64 | Run the installer for your account. |
+| [**Mac Modern** ↓](https://github.com/AlexMax2026/agentsDash/releases/download/v0.5.2/agentsDash-0.5.2-macOS-arm64-Modern.dmg) | Apple silicon · macOS 26+ | Drag agentsDash to Applications. |
+| [**Mac Classic** ↓](https://github.com/AlexMax2026/agentsDash/releases/download/v0.5.2/agentsDash-0.5.2-macOS-arm64-Classic.dmg) | Apple silicon · macOS 14+ | Drag agentsDash to Applications. |
+| [**Windows** ↓](https://github.com/AlexMax2026/agentsDash/releases/download/v0.5.2/agentsDash_0.5.2_x64-setup.exe) | Windows x64 | Run the installer for your account. |
 
 Both Mac editions share the same app and history. Install only one. Quit agentsDash from the menu bar or system tray before upgrading. Windows includes the offline WebView2 installer.
 
@@ -53,11 +53,14 @@ Choose **Export PNG** to save a copy on your computer. Once the file is saved, y
 | [![Activity calendar and hourly patterns](https://raw.githubusercontent.com/AlexMax2026/agentsDash/main/docs/macos-history.png)](https://raw.githubusercontent.com/AlexMax2026/agentsDash/main/docs/macos-history.png) | [![Model usage, cache hits and estimated costs](https://raw.githubusercontent.com/AlexMax2026/agentsDash/main/docs/macos-model.png)](https://raw.githubusercontent.com/AlexMax2026/agentsDash/main/docs/macos-model.png) |
 | Find busy days and see when you tend to code. | Compare token counts, cache hits and estimated costs. |
 
+- **Overview** lets you choose a computer and compare tokens, estimated cost, message counts or data volume by app or model. You can sort sessions by the same metric.
 - **Monitor** shows which agents are running, waiting for approval or ready for input.
 - **Sessions** groups subagents under the task that started them.
 - **Resource Optimize** helps you find leftover processes, build caches and occupied ports.
 
 ### First launch
+
+After 24 hours from your first use of a version that supports this feature, agentsDash may invite you in English to star the project. **Star on GitHub** opens the project in your browser. You decide whether to star it on GitHub. **Never ask again** permanently turns off this invitation on this device.
 
 Read [Privacy and controls](PRIVACY.md) before opening agentsDash. It starts indexing supported local logs on first launch. Price refreshes and subscription checks can contact providers. Estimated costs may differ from your bill.
 

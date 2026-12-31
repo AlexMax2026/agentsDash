@@ -1,5 +1,4 @@
-//! Runs a command-line client that the user signed in to. The client keeps its own
-//! sign-in. Nothing here reads, receives or stores a credential.
+//! Run a signed-in CLI. Credentials stay entirely with the client.
 use super::paths::Paths;
 use anyhow::{Context, Result};
 use std::{
@@ -177,7 +176,7 @@ fn ended(child: &mut Child, limit: Duration) -> Result<Option<ExitStatus>> {
     }
 }
 
-/// What a program that has ended wrote. A helper that outlives it could keep the pipe open.
+/// Helpers may keep the pipe open after the command exits.
 fn written(pipe: mpsc::Receiver<String>, end: impl Fn()) -> String {
     let wait = Duration::from_secs(2);
     pipe.recv_timeout(wait)

@@ -1,21 +1,20 @@
 import Foundation
 
-// The parts of a usage that the log does not count itself, as the helper works them out.
+// Usage estimates derived by the helper.
 struct TokenParts: Decodable, Sendable, Equatable {
     let uncached, other: Int?
     let inconsistent: Bool
 }
 
 struct Inspector: Decodable, Sendable {
-    // What the helper tells about an event besides the log, see src/activity/reports/sessions/nodes.rs.
+    // See src/activity/reports/sessions/nodes.rs.
     struct Node: Decodable, Sendable {
         // Oldest first.
         let children: [EventName]
         let failed, inferred, inconsistent: Bool
         // From a call to its result.
         let elapsed: Int?
-        // Logged bytes at and below the event, by direction and in the order of Stats.mix.
-        // Nil without any content that matches the current filters.
+        // Subtree bytes in Stats.mix order. Nil when nothing matches the filters.
         let sent, received: Int?
         let mix: [Int]
         let uncached, other: Int?
@@ -33,7 +32,7 @@ struct Inspector: Decodable, Sendable {
     // Of the turn's usage as one.
     let breakdown: TokenParts?
     let partial, incomplete, source, running: Bool?
-    // Events that the numbers miss. Only there when there are any.
+    // Omitted when no events are missing.
     let lost: Int?
     let terminal: Event?
     private let entries: [EventName: (event: Event, node: Node)]
@@ -109,7 +108,7 @@ extension Event {
         if kind == "Execution", let exit, exit != 0 { return "Execution · exit \(exit)" }
         return isCall ? actionName(label) : kind
     }
-    // Below the name. A call keeps the tool as it was logged, which finds it again in the log.
+    // Preserve the logged tool name for lookup.
     var detail: String { isCall ? label : statusName(label) }
     var fullName: String {
         guard isCall else { return displayName }

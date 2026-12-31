@@ -67,7 +67,7 @@ export function useRead<T>(
   return { answer: shown?.answer ?? null, previous: shown !== null && shown.question !== question, issue };
 }
 
-/** For a page that shows nothing rather than the numbers of another computer than the chosen one. */
+/** Clear stale figures while switching computers. */
 export function useEmptyFooter(empty: boolean) {
   const { reportFooter } = useApp();
   useEffect(() => {

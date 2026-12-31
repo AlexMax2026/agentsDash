@@ -1,7 +1,6 @@
 import Foundation
 
-// The plot stores interval totals. Log ticks are powers of ten in the displayed rate unit.
-// Leave one interval below the lowest positive tick for zero, which has no logarithm.
+// Convert interval totals to rates for log ticks. Reserve one interval below the lowest tick for zero.
 struct TrendScale {
     let top: Double
     private let decades: Double

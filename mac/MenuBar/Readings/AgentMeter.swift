@@ -1,7 +1,6 @@
 import Darwin
 
-// CPU time and memory of each app with everything it started. A build is mostly short processes that
-// end between two readings, so the time that a parent collects from its ended children counts too.
+// Include reaped child CPU time because short build processes can finish between samples.
 struct AgentMeter {
     struct Use: Equatable {
         // Seconds of one core since the last reading.
@@ -17,9 +16,7 @@ struct AgentMeter {
         var app: String?
     }
 
-    // Only processes of an app, since the others count for nothing.
     private var last = [pid_t: Record]()
-    // The app of every process, found when it first appeared.
     private var owners = [pid_t: Owner]()
     private var started = false
     private struct Owner {

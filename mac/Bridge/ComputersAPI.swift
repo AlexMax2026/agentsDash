@@ -21,7 +21,6 @@ struct ComputersReply: Decodable, Sendable {
     var history: HistoryStatus?
 }
 
-// What Settings says about the history of each computer, in the words of the helper.
 struct HistoryStatus: Decodable, Equatable, Sendable {
     struct Notice: Decodable, Equatable, Sendable {
         struct Action: Decodable, Equatable, Sendable { let id, label: String }

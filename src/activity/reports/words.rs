@@ -1,8 +1,5 @@
-//! One set of words for the three agents, since each logs its own. They are for reading only:
-//! filters and stored values keep the logged words. README.md lists them for the user.
-//!
-//! `Notice` is the only table of sentences about computers and what connects them. A state travels as a
-//! code, and the computer that shows it makes the sentence, because only it knows how to name itself.
+//! Normalize labels only for display (see README.md). Filters and storage retain logged values.
+//! Send state codes and render `Notice` locally so each computer can name itself.
 use crate::history::store::DAY;
 use chrono::{Local, TimeZone};
 use serde::{Deserialize, Serialize};

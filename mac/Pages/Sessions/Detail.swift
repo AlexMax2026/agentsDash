@@ -5,7 +5,6 @@ struct SessionContext {
     let m: AppState
     let row: SessionRow
     let parent: SessionRow?
-    // The session of the row with all its subagents, when it has any.
     var family: SessionGroup?
 
     var whole: SessionGroup? { family?.root.id == row.id ? family : nil }
@@ -29,7 +28,6 @@ struct Detail: View {
     @State private var pinned = false
     @State private var visibleHeight: CGFloat = 0
 
-    // What the calls on screen depend on.
     private struct Read: Equatable {
         let query: Trace
         let row: SessionRow?
@@ -37,13 +35,12 @@ struct Detail: View {
     }
     private var read: Read {
         var query = current
-        // A session of the list has its numbers of the range in its row, so moving edges alone change nothing.
+        // Moving boundaries alone leave the session row's totals unchanged.
         if session != nil && navigation == nil { (query.start, query.end) = (0, 0) }
         return Read(query: query, row: session?.row, revision: session?.m.revision ?? 0)
     }
     private var current: Trace {
         var t = navigation ?? origin
-        // A refresh without news moves the edges of the list and draws nothing.
         if navigation == nil, let edges = session?.m.lastQuery?.edges, let first = edges.first, let last = edges.last {
             (t.start, t.end) = (first, last)
         }
@@ -133,8 +130,8 @@ struct Detail: View {
             }
     }
 
-    // Whether calls can change while the row stays: the raw view also shows lines of the log that are
-    // no events, and agy rewrites a step while it runs.
+    // Raw logs include unindexed lines and agy rewrites running steps, so calls can change independently of
+    // the row.
     private func outrunsRow(_ row: SessionRow) -> Bool {
         current.raw && current.app == "Codex" || current.app == "agy" && (row.state == "Working" || row.state == "Attention")
     }
@@ -151,7 +148,6 @@ struct Detail: View {
         }
     }
 
-    // Switching views keeps the selected event in place.
     private var modeSelection: Binding<String> {
         Binding(
             get: { current.raw ? "Raw events" : "Call tree" },

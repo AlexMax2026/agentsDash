@@ -1,12 +1,11 @@
-//! The bars of Overview: what is left of each limit, and whether it lasts at the pace since it began.
+//! Estimate whether each remaining allowance lasts until reset at the current pace.
 //!
 //! ```text
 //! books of all computers -> the accounts of the Usage page -+-> bars of the one signed in here
 //!                                                           `-> otherAccounts, one for each client
 //! ```
 //!
-//! The account that is signed in here is the one that counts. An answer from another computer about it
-//! can be newer, but one about another account is another number and not a newer one.
+//! Use the latest reading for the locally signed-in account, even if a peer supplied it.
 use super::{CLIENTS, Limit, Outcome, QUIET, page::books::latest};
 use crate::infra::paths::Paths;
 use anyhow::Context;
@@ -130,9 +129,8 @@ fn bars(groups: &[Told], computers: &[String], now: i64) -> [Option<Bar>; 3] {
     })
 }
 
-/// Puts the bars of every client into the answer of `overview`. They are the limits of the Usage page,
-/// so that both pages show one percentage. A client that uses another account on another computer
-/// has a row of its own. One that has not answered yet is missing.
+/// Reuse Usage percentages in Overview. Separate other accounts and omit clients that have never
+/// answered.
 pub(in crate::app) fn left(paths: &Paths, overview: &mut Value) -> Outcome<()> {
     let now = overview["now"].as_i64().context("Missing time")?;
     let found = latest(paths, now)?;

@@ -10,18 +10,16 @@ import { TrackSwatch } from "./TrackLegend";
 import type { LiveUsage } from "./usage";
 import { KNOWN, laneId, lastReport, linesOf, WAITS } from "./words";
 
-/** What the pointer is over, within the board. */
 interface Spot {
   lane?: string;
   /** Empty for the row itself, and `charts` for the panel below. */
   line: string;
   x: number;
-  /** The row under the pointer. */
   top: number;
   height: number;
 }
 
-/** The line at Now, the crosshair and its reading. Only this follows the pointer, so moving it never redraws the rows. */
+/** Only the cursor follows pointer movement to avoid redrawing rows. */
 export function BoardCursor({ board, report, time, usage, axis, layout, top }: {
   board: HTMLElement | null;
   report: LiveReport;
@@ -29,7 +27,6 @@ export function BoardCursor({ board, report, time, usage, axis, layout, top }: {
   usage: LiveUsage;
   axis: TimeAxis;
   layout: BoardLayout;
-  /** Where the rows begin. */
   top: number;
 }) {
   const [spot, setSpot] = useState<Spot | null>(null);
@@ -59,7 +56,6 @@ export function BoardCursor({ board, report, time, usage, axis, layout, top }: {
       board.removeEventListener("scroll", leave, true);
     };
   }, [board]);
-  // It sits next to the row and never covers it.
   useLayoutEffect(() => {
     if (!spot || !tip.current) return;
     const { offsetWidth: width, offsetHeight: height, style } = tip.current;

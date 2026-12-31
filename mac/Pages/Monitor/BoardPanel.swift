@@ -1,7 +1,6 @@
 import SwiftUI
 
 struct BoardPanel: View {
-    // The headings leave this room to the names of the charts, such as Local.
     static let names: CGFloat = 44
     let time: LiveTime
     let usage: LiveUsage
@@ -76,7 +75,6 @@ struct BoardPanel: View {
                     var base = 0.0
                     for part in column.parts {
                         let (low, high) = (y(base), y(base + part.value))
-                        // A thin gap keeps two models apart without touching the smallest parts.
                         let gap = base > 0 && low - high > 3 ? 0.8 : 0
                         context.fill(
                             [CGRect(x: place.left, y: high, width: place.width, height: max(1, low - high - gap))],

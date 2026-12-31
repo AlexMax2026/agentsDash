@@ -1,5 +1,4 @@
-//! What differs between the logs of Codex. A row shows its format by the marks below and by nothing
-//! else: the version in a log is the one that began it, also after a newer Codex has rewritten it.
+//! Detect Codex formats by row markers. Rewrites preserve the original version number.
 //!
 //! ```text
 //! mark                            sessions with it             what follows
@@ -21,9 +20,8 @@
 //! Seen in the 987 logs of one Mac on 2026-12-22.
 use super::super::{Cursor, Usage, V, string, text};
 
-/// Whether a row belongs to the session of its log. A fork starts with a copy of the history before
-/// it. Its first row says where the copy ends, but not in a rewritten log. So the first turn that
-/// began after the session ends the copy too.
+/// Forks copy earlier history. Rewrites can invalidate the copy boundary, so stop at the first turn
+/// newer than the session.
 pub(super) fn owns(c: &mut Cursor, row: &V) -> bool {
     if c.thread.is_empty() || c.forked_from.is_empty() {
         return true;
@@ -105,15 +103,14 @@ fn is_generated(turn: &str) -> bool {
     turn.starts_with("rollout-")
 }
 
-/// Whether a `last_token_usage` is a response, whose parts add up to its total. After a compaction the
-/// size of the new context stands there. None without the parts.
+/// After compaction, `last_token_usage` may hold context size. A response's parts sum to its total.
+/// Missing parts yield None.
 pub(crate) fn measured(last: &Usage) -> Option<bool> {
     let parts = last.input?.checked_add(last.output?)?;
     Some(parts > 0 && last.total == Some(parts))
 }
 
-/// The thread of a log by its file name, `rollout-2026-12-20T16-43-24-ID.jsonl`. When a thread goes
-/// on in another log, more follows after the ID.
+/// A resumed rollout can append a suffix after the thread ID in its filename.
 pub(crate) fn thread(name: &str) -> Option<&str> {
     let id = name.strip_prefix("rollout-")?.get(20..56)?;
     is_uuid(id).then_some(id)

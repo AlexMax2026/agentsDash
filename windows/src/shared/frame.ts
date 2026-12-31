@@ -1,7 +1,7 @@
 import type { MouseEvent } from "react";
 import { controlWindow } from "./bridge";
 
-/** How far the pointer moves with the button held before the window follows, in pixels. */
+/** Drag threshold in pixels. */
 const SLOP = 3;
 
 /**
@@ -12,7 +12,6 @@ const SLOP = 3;
  */
 export function pressTitleBar(event: MouseEvent) {
   if (event.button !== 0 || (event.target as Element).closest("button, input, .menu, .report-popup")) return;
-  // The focus stays in the page.
   event.preventDefault();
   if (event.detail === 2) {
     void controlWindow("toggleMaximize");
@@ -34,7 +33,7 @@ export function pressTitleBar(event: MouseEvent) {
   window.addEventListener("mouseup", end);
 }
 
-/** The menu of the browser reloads and prints the page. It opens only where it edits a field or copies a selection. */
+/** Allow the browser menu only for field edits or copying selections. */
 export function limitContextMenu(event: MouseEvent) {
   const target = event.target as Element;
   const copies = !getSelection()!.isCollapsed && getComputedStyle(target).userSelect === "text";

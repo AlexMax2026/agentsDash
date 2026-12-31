@@ -1,4 +1,4 @@
-/// The fields of a protobuf message with their numbers. Ends where the message is damaged.
+/// Stop at the first damaged protobuf field.
 pub(super) struct Fields<'a>(pub(super) &'a [u8]);
 
 pub(super) enum Value<'a> {

@@ -1,5 +1,4 @@
-//! What the clients said about their limits, as the history keeps it. The logs of a client can go away,
-//! and most answers are never in a log, so nothing here is made again from another place.
+//! Persist limit readings independently. Logs can disappear and omit most client replies.
 use super::{Client, Limit};
 use crate::{
     activity::adapters::App,

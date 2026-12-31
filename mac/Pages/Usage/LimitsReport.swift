@@ -14,7 +14,7 @@ enum UsageUnit: String, CaseIterable {
 
     func amount(_ a: LimitsReport.Amount) -> Double { self == .tokens ? a.tokens : a.usd }
     func text(_ a: LimitsReport.Amount) -> String { self == .tokens ? tokenText(a.tokens) : a.usd > 0 ? dollars(a.usd) : "$0" }
-    // Where the room is short, such as beside an axis. Like `text`, it stops at a tenth of a cent.
+    // Same precision as text, down to a tenth of a cent.
     func brief(_ amount: Double) -> String {
         let text = compact(Int(amount.rounded()), digits: 2)
         if self == .tokens { return text }

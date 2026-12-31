@@ -15,8 +15,8 @@ interface Readings {
   statusIssue?: string;
 }
 
-// One controller per desktop window. A navigation can detach the view while the native
-// request is running. Reattach to the same operation, including any user-initiated changes.
+// Use one controller per window so navigation can reattach to in-flight native requests, including user
+// changes.
 export class ResourceQueries {
   private value: Readings = { busy: false };
   private listeners = new Set<() => void>();

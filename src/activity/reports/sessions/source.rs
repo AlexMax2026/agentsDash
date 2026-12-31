@@ -1,8 +1,5 @@
-//! The original records of events. The store keeps the place of a line and a hash of the event's key,
-//! so a line is parsed again before anything of it is used.
-//!
-//! On explicit raw view only, recover metadata between verified boundaries.
-//! Unindexed rows never enter the activity totals, body reader or gateway.
+//! Reparse indexed lines to verify event key hashes. Only explicit raw views may recover metadata
+//! between verified boundaries. Exclude unindexed rows from totals, body reads and gateway traffic.
 use super::trail::Trace;
 use crate::{
     activity::adapters::{

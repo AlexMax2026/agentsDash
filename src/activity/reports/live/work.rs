@@ -34,7 +34,7 @@ const CODE: &[&str] = &[
     "zsh",
 ];
 const WRITES: &[&str] = &["apply_patch", "patch", "tee"];
-// These change files too, but not with anything that the model wrote.
+// These modify files without writing model-generated content.
 const MOVES: &[&str] = &[
     "cp", "ditto", "find", "install", "ln", "mv", "rm", "rmdir", "rsync", "scp", "tar", "touch",
     "trash", "truncate", "unzip",
@@ -237,7 +237,6 @@ fn command(text: &str) -> Task {
             match part(name, args, s.heredoc, text) {
                 Some(Work::Run) if !own.contains(name) => {
                     ran = true;
-                    // Quick steps come before the long one.
                     let found = title(name, args, &values);
                     if runs.as_ref().is_none_or(|(most, _)| found.0 >= *most) {
                         runs = Some(found);
@@ -266,7 +265,7 @@ fn command(text: &str) -> Task {
     }
 }
 
-/// How likely a program takes most of the time that its command does.
+/// Likelihood that a program dominates the command's runtime.
 #[derive(PartialEq, PartialOrd)]
 enum Weight {
     Unknown,
@@ -306,7 +305,6 @@ fn title(name: &str, args: &[String], values: &HashMap<&str, &str>) -> (Weight, 
     } else if title == "sleep" {
         weight = Weight::Small;
     } else if title == "caffeinate" && args.first().is_some_and(|a| a == "-w") {
-        // It only waits for another process.
         (weight, title) = (Weight::Small, "wait".into());
     } else if !title.contains('.')
         && let Some(first) = word(0)
@@ -356,7 +354,7 @@ fn functions(text: &str) -> HashSet<&str> {
         .collect()
 }
 
-/// What one program does. None for shell grammar and small helpers, which say nothing by themselves.
+/// Ignore shell grammar and minor helpers that reveal no work on their own.
 fn part(name: &str, args: &[String], heredoc: bool, text: &str) -> Option<Work> {
     let mut options = args.iter().filter(|a| a.starts_with('-'));
     Some(match name {

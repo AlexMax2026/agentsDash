@@ -1,4 +1,3 @@
-//! What one session did, step by step, from its stored events in time order.
 use super::{super::metrics::is_tool, work::Work};
 use crate::{
     activity::adapters::{App, Author},
@@ -80,7 +79,6 @@ impl PartialEq for Row {
         (&self.path, self.pos) == (&other.path, other.pos)
     }
 }
-/// What the reader of the logs kept of the row about this one event.
 #[derive(Clone, Copy, Default)]
 pub(super) struct Hint {
     pub kept: Extra,
@@ -124,7 +122,7 @@ pub(super) struct Call {
     pub edits: bool,
     /// The program that a command runs, as the number of its name.
     pub program: Option<usize>,
-    /// What it is for. Only the calls that someone may point at have words.
+    /// Only calls with tooltips need descriptions.
     pub words: String,
 }
 #[derive(Clone, Copy)]

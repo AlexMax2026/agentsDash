@@ -83,16 +83,11 @@ fn first_bytes(hash: blake3::Hash) -> u64 {
     u64::from_be_bytes(bytes)
 }
 
-/// The stored key of an event, worked out from its IDs in the order of `Fact::refs`. None when no
-/// formula is known or an ID that it needs is empty.
-///
-/// The formulas are part of the format. A segment leaves out every key that its formula gives, so
-/// a formula that exists never changes, not even a wrong one: the events written with it would get
-/// other keys. The same holds for the texts of `App::label` and `Kind::label`, which it hashes. A
-/// key that does not follow its formula is stored, which costs `KEY_BYTES`. A kind without a
-/// formula may get one later, because all its keys are stored.
-///
-/// The text is built by `Cursor::parse` and, for a Codex turn with a UUID, by `codex_identity`.
+/// Derive a key from IDs in `Fact::refs` order, returning None for unknown formulas or missing IDs.
+/// Segments omit matching keys, so never change existing formulas or hashed `App::label` and
+/// `Kind::label` strings, even to fix errors. Other keys cost `KEY_BYTES` each, allowing new
+/// formulas for previously unhandled kinds. See `Cursor::parse` and `codex_identity` for Codex turn
+/// UUIDs.
 pub fn derived(app: App, thread: &str, kind: Kind, refs: &[&str; 7]) -> Option<u64> {
     let [turn, _, request, response, _, call, _] = *refs;
     let global = ("", "");
@@ -134,7 +129,7 @@ pub fn derived(app: App, thread: &str, kind: Kind, refs: &[&str; 7]) -> Option<u
     Some(first_bytes(hash.finalize()))
 }
 
-/// How third-party IDs start. The positions are on disk, so append only.
+/// Stored prefix positions are append-only.
 const PREFIXES: [&str; 14] = [
     "",
     "toolu_01",

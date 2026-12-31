@@ -1,5 +1,4 @@
-//! One line per paired computer: what waits for it, what it said of itself, and
-//! the contact that is under way. The two connections of a line share it.
+//! Both connections to a peer share pending work, peer state and contact progress.
 use super::{
     news::Cursor,
     state::{About, Reach, TRIED, VERSION},
@@ -24,9 +23,9 @@ pub(super) struct Line {
     /// The key of the own session that is open there.
     pub session: Option<Vec<u8>>,
     pub about: About,
-    /// This computer called, and the other one answered.
+    /// Outbound call answered.
     pub calling: bool,
-    /// This computer called, and there is no answer yet.
+    /// Outbound call awaiting a reply.
     pub dialing: bool,
     /// Contacts of either side that ended since the last one that went well.
     pub failures: u32,
@@ -37,7 +36,6 @@ pub(super) struct Line {
     reach: Option<Try>,
     now: Option<Instant>,
     missed: bool,
-    /// Ask it to send at once.
     hurry: bool,
     log: Option<Log>,
     /// Attempts without an answer are one row, until somebody answers.
@@ -309,8 +307,7 @@ impl Engine {
         }
     }
 
-    /// Everything that a message says besides records. True when a page has to
-    /// show something new.
+    /// Apply non-record updates. Return true if a page needs refreshing.
     pub(super) fn absorb(
         &self,
         peer: &Peer,
@@ -521,7 +518,6 @@ impl Engine {
                 contact,
                 saved,
             });
-            // Everything that could not be said since the last contact.
             l.cadence.hurry();
         });
         Ok(())
@@ -548,7 +544,7 @@ impl Engine {
             new
         })
     }
-    /// This side called and stopped. The contact goes on when the other one called too.
+    /// Ending an outbound call leaves any inbound contact active.
     pub(super) fn turned(&self, id: Id) -> Result<()> {
         if self.line(id, |l| l.incoming.is_empty()) {
             return self.end(id, "interrupted");

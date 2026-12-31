@@ -6,8 +6,10 @@ import SwiftUI
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private var window: NSWindow?
     private let state = AppState(defaults: .standard)
-    // Set once this process may exit. Until then, exiting would also end monitoring.
+    // Exiting before the resident handoff would stop monitoring.
     private var leaving = false
+    private let invitation = StarInvitation(defaults: .standard)
+    private var invitationDate: Date?
     static func main() {
         let application = NSApplication.shared
         let delegate = AppDelegate()
@@ -73,10 +75,42 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         win.makeKeyAndOrderFront(nil)
         state.windowVisible = win.occlusionState.contains(.visible)
+        invitationDate = invitation.deadline()
+        if let invitationDate {
+            let delay = max(0, invitationDate.timeIntervalSinceNow)
+            DispatchQueue.main.asyncAfter(wallDeadline: .now() + delay) { [weak self] in
+                self?.presentInvitationIfDue()
+            }
+        }
         win.makeFirstResponder(nil)
         NSApp.activate()
     }
-    // The menu bar app monitors. It uses the same folders as this window.
+    func applicationDidBecomeActive(_ notification: Notification) { presentInvitationIfDue() }
+
+    private func presentInvitationIfDue() {
+        guard let due = invitationDate, due <= Date(), !leaving, NSApp.isActive,
+            let window, window.isKeyWindow, window.isVisible, window.occlusionState.contains(.visible),
+            window.attachedSheet == nil, NSApp.modalWindow == nil,
+            !state.panel, state.detail == nil, state.problem == nil else { return }
+        // Escape defers until the next launch. Only a button records an answer.
+        invitationDate = nil
+        let sheet = NSPanel(
+            contentRect: .zero, styleMask: [.titled, .fullSizeContentView], backing: .buffered, defer: false)
+        sheet.titlebarAppearsTransparent = true
+        sheet.hidesOnDeactivate = false
+        let view = NSHostingView(rootView: StarPrompt { [weak sheet, invitation] answer in
+            guard let sheet, let parent = sheet.sheetParent else { return }
+            parent.endSheet(sheet)
+            guard let answer else { return }
+            invitation.markAnswered()
+            if answer == .openRepository { NSWorkspace.shared.open(AnnualPage.repository) }
+        })
+        sheet.contentView = view
+        sheet.setContentSize(view.fittingSize)
+        window.beginSheet(sheet, completionHandler: nil)
+    }
+
+    // Both processes must use the same folders.
     private static func openMenuBar() async throws {
         let configuration = NSWorkspace.OpenConfiguration()
         configuration.activates = false
@@ -133,13 +167,43 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 }
 
 extension AppDelegate: NSWindowDelegate {
-    // Closing the window ends this process and gives back its memory. Monitoring continues.
+    // Monitoring continues in the menu bar process after the window closes.
     func windowShouldClose(_ sender: NSWindow) -> Bool {
         if !leaving, mayStopExport("Close the window", button: "Close") { leave("closing") }
         return false
     }
-    // The Monitor page keeps reading behind other apps, but not when nobody can see it.
+    func windowDidBecomeKey(_ notification: Notification) { presentInvitationIfDue() }
+    func windowDidEndSheet(_ notification: Notification) {
+        DispatchQueue.main.async { [weak self] in self?.presentInvitationIfDue() }
+    }
+    // Keep reading while partially visible behind other windows.
     func windowDidChangeOcclusionState(_ notification: Notification) {
         state.windowVisible = window?.occlusionState.contains(.visible) == true
+        presentInvitationIfDue()
+    }
+}
+
+private struct StarPrompt: View {
+    enum Choice { case neverAsk, openRepository }
+    let finish: (Choice?) -> Void
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Text("Enjoying agentsDash?").fontWeight(.semibold)
+            Text("A star on GitHub helps other people discover agentsDash.")
+                .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true).padding(.top, 7)
+            HStack(spacing: 8) {
+                Button { finish(.neverAsk) } label: {
+                    Text("Never ask again").frame(maxWidth: .infinity, minHeight: 30)
+                        .background(highlight, in: Capsule())
+                }
+                Button { finish(.openRepository) } label: {
+                    Text("Star on GitHub").frame(maxWidth: .infinity, minHeight: 30)
+                        .foregroundStyle(ink(0x151722, 0xFFFFFF)).background(aqua, in: Capsule())
+                }
+            }.buttonStyle(.plain).fontWeight(.medium).padding(.top, 18)
+        }
+        .font(.system(size: 13)).foregroundStyle(primaryInk).padding(20).frame(width: 320)
+        .onExitCommand { finish(nil) }
     }
 }

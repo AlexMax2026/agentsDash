@@ -72,7 +72,7 @@ export function MonitorBoard({ report: source, time, usage, issue, layout, opene
   const sort = view.monitorOrder;
   const ids = useMemo(() => ranking(report.lanes, sort, usage.priced), [report.lanes, sort, usage.priced, rulesTick]);
   const held = useRef<{ order: Order; ids: string[] | null; sort: typeof sort; moved: number } | null>(null);
-  // A pointer at rest must not hide that a session needs the user, so the hold ends after five seconds.
+  // Release hover order after five seconds so a stationary pointer cannot hide alerts.
   const holding = () => held.current?.sort === sort && Date.now() - held.current.moved < 5000 ? held.current : null;
   const current = useMemo(() => boardOf(report.lanes), [report.lanes]);
   const frozen = holding();
@@ -84,7 +84,6 @@ export function MonitorBoard({ report: source, time, usage, issue, layout, opene
   const quiet = inactive.filter(lane => !lane.stale);
   const [quietChoice, setQuietChoice] = useState<boolean | null>(null);
   const missed = board.needs.length - shown.needs.length;
-  // A first start has nothing to look back on. The list says so.
   const warns = clock.seen > 0 && (clock.stale || (paused && issue !== null));
 
   useEscape(search !== "", () => setSearch(""));

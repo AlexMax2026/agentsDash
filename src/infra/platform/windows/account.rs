@@ -93,9 +93,8 @@ fn wide(text: impl AsRef<std::ffi::OsStr>) -> Vec<u16> {
     text.as_ref().encode_wide().chain([0]).collect()
 }
 
-/// Creates a file that the user of this process owns and that nobody else may open. The user is named,
-/// because Windows makes Administrators the owner of what an elevated process creates. The app, which
-/// is not elevated, could not open such a file.
+/// Grant access only to the process user and name that user as owner. Elevated creation otherwise
+/// assigns ownership to Administrators, blocking the unelevated app.
 pub(crate) fn create_private(path: &Path) -> io::Result<File> {
     let user = name()?;
     let rule = wide(format!("O:{user}D:P(A;;FA;;;{user})"));

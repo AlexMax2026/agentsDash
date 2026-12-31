@@ -26,7 +26,6 @@ export function Caption({ icon, title, count, size = 15 }: {
   icon: IconName;
   title: string;
   count?: number | null;
-  /** A symbol wider than high needs more. */
   size?: number;
 }) {
   return (

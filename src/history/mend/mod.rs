@@ -1,5 +1,4 @@
-//! How a damaged history becomes whole again without a restart. The resident's writer does it
-//! between its other tasks, one session or one slice at a time.
+//! Between tasks, the resident writer repairs one session or slice at a time without restarting.
 //!
 //! ```text
 //! page, exchange, backup, weekly check --> what was damaged --> mend
@@ -41,7 +40,7 @@ const NOW: i64 = 1;
 const WAIT: i64 = 2;
 /// The logs of the session are read again.
 const READ: i64 = 3;
-/// Nothing more to do. The row only counts the attempts.
+/// Retain the row only for its attempt count.
 const DONE: i64 = 4;
 /// How long the others have for an answer. Two exchanges fit into it.
 const PATIENCE: i64 = 120_000;

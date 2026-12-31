@@ -196,8 +196,8 @@ impl Passed {
         }
         Ok(())
     }
-    /// Adds what the writer would take over now. It does so once a minute, and only while the app
-    /// runs. `db` is a history that was read before the file of the gateway.
+    /// Include pending gateway counts between minute updates while the app runs. Read history
+    /// before the gateway file.
     fn waiting(&mut self, folder: &Folder, db: Option<&Connection>) -> Result<()> {
         let Some(source) = source(folder)? else {
             return Ok(());

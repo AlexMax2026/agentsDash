@@ -1,5 +1,5 @@
-//! Whether this computer collects, and until when it did. `app.lock` tells whether the resident
-//! process runs, and the history tells the rest, so nothing is written while no agent is active.
+//! Read resident status from `app.lock` and collection progress from history. Avoid writes while
+//! idle.
 use super::{Folder, follow};
 use crate::{history::store::meta, infra::paths::Paths};
 use anyhow::Result;
@@ -67,9 +67,7 @@ pub fn collecting(paths: &Paths) -> Result<bool> {
     Ok(!service.version.is_empty() && service.stopped.is_none())
 }
 
-/// Until when this computer read its logs, and whether this program is the version that collects.
-/// `collecting` is the answer of the function above. After a crash the last statement about the logs
-/// has the time.
+/// Use the last log statement after a crash. `collecting` comes from the resident check above.
 pub(crate) fn heartbeat(db: &Connection, collecting: bool, now: i64) -> Result<(i64, bool)> {
     let service = read(db)?;
     let current = service.version == env!("CARGO_PKG_VERSION");

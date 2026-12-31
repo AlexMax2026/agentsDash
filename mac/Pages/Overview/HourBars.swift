@@ -29,8 +29,7 @@ struct LoadScale {
     }
 }
 
-// Opposite directions always have the same space. Transfers also share a scale.
-// Power and temperature each have a scale in their own units.
+// Reserve equal space for both directions. Only transfers share a scale.
 struct HourBars {
     enum Kind: String { case power = "Power", disk = "Disk", network = "Network" }
 

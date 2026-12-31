@@ -28,8 +28,7 @@ extension AppState {
                 self?.calibration = nil
             }
         }
-        // A long first read publishes its own checkpoints. Let it finish and collect any
-        // subsequent revisions on the next timer tick.
+        // Let the first read finish despite its own checkpoints. Pick up later revisions on the next tick.
         let changed = old != nil
             && (old?.collection.active != new?.collection.active || old?.compared?.time != new?.compared?.time)
         if (current?.running != true && ended) || changed, !paused, !(isArchive && loading) { refresh() }

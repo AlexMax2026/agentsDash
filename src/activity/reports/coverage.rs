@@ -1,4 +1,4 @@
-//! Until when the numbers of a page are complete, and what is wrong with them.
+//! Report completeness and collection problems.
 //!
 //! ```text
 //! statements of each book --+
@@ -39,7 +39,7 @@ const NOWHERE: i64 = 0;
 const ALONE: &str = "Local only";
 const NOTES: usize = 3;
 
-/// What only the resident process knows. The stored statements are up to a minute older.
+/// Stored statements can lag resident state by a minute.
 #[derive(Default, Deserialize)]
 #[serde(default)]
 pub(crate) struct Resident {
@@ -159,7 +159,6 @@ fn denied(way: &Option<Way>) -> bool {
     way.as_ref().is_some_and(|way| way.denied && !way.works)
 }
 impl Resident {
-    /// What it says about this computer.
     fn notices(&self) -> Vec<Notice> {
         let mut found: Vec<_> = self.problems.iter().map(Problem::notice).collect();
         let links = || self.peers.iter().map(|peer| &peer.link);
@@ -173,7 +172,7 @@ impl Resident {
     }
 }
 
-/// What a question says about its reach. Every command uses these names.
+/// Shared command fields for selecting computers and clients.
 #[derive(Default, Deserialize)]
 #[serde(default)]
 pub(crate) struct Question {
@@ -198,7 +197,6 @@ impl Question {
     }
 }
 
-/// How far the history of a computer is complete.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) enum Until {
     /// Nothing can be missing: no logs of these clients, or a computer that was removed.
@@ -281,8 +279,7 @@ impl Known {
         let times = self.clients.iter().filter(asked).map(time);
         times.min().map_or(Until::Open, Until::Time)
     }
-    /// Since when it has been silent for so long that no limit waits for it. `until` is the time that
-    /// its use is known to.
+    /// Return the last known activity time only after the peer has been silent long enough.
     pub fn silent(&self, until: i64, now: i64) -> Option<i64> {
         let last = self.heard.unwrap_or(until).max(until);
         (!self.here && now.saturating_sub(last) >= SILENT).then_some(last)
@@ -558,8 +555,7 @@ impl Coverage {
         })
     }
 
-    /// What Settings > Computers says about each of them, in the same order everywhere, and one line
-    /// for all.
+    /// Stable per-computer order and a combined summary.
     fn settings(&self, db: &Connection) -> Result<Value> {
         let scope = self.scope(db, &Question::default(), &Lost::new())?;
         let said = scope["notes"].as_array().into_iter().flatten();
@@ -654,7 +650,6 @@ pub(crate) fn describe(
     }
 }
 
-/// The sentences of Settings > Computers.
 pub(crate) fn settings(paths: &Paths, resident: Option<&Resident>) -> Result<Value> {
     match open(paths, resident)? {
         Some((source, known)) => known.settings(&source.db),
@@ -696,7 +691,7 @@ fn clients(
     peer: Option<&Peer>,
     now: i64,
 ) -> Result<Vec<Client>> {
-    // What to add to a time of that computer for one of this computer.
+    // Convert remote timestamps to the local clock.
     let difference = peer.and_then(|peer| peer.difference).unwrap_or(0);
     let mut query = db.prepare_cached("SELECT body FROM coverage WHERE book=? AND source=?")?;
     let mut found = Vec::new();
@@ -735,7 +730,6 @@ fn compared(db: &Connection, uid: Id) -> Result<Option<i64>> {
         .and_then(|state| state["at"].as_i64()))
 }
 
-/// Everything that can be said about a computer whatever a page asks.
 fn notices(
     db: &Connection,
     known: &Known,
@@ -782,7 +776,7 @@ fn notices(
             found.push(Notice::Ahead);
         }
         if known.book == NOWHERE {
-            // Nothing is on its way.
+            // No transfer in progress.
         } else if !known.counted {
             let (received, total) = arrived(db, known.book)?;
             found.push(Notice::Arriving { received, total });
@@ -825,7 +819,7 @@ fn notices(
     Ok(found)
 }
 
-/// How much of the logs of this computer is read, before the first statement about them.
+/// Local import progress before the first coverage statement.
 fn importing(db: &Connection, known: &Known) -> Result<Option<i64>> {
     let (mut read, mut all) = (0, 0);
     for app in APPS {
@@ -882,7 +876,7 @@ fn damaged(
     while let Some(row) = rows.next()? {
         if row.get::<_, i64>(1)? != Kind::Events as i64 {
             let month: i64 = row.get(2)?;
-            // What belongs to no time is only told where everything is.
+            // Report undated damage only for the full range.
             others += i64::from(whole || month > 0 && months.contains(&month));
             continue;
         }

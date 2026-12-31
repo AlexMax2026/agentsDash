@@ -200,7 +200,6 @@
     }
   }
 
-  /* Only the grouped list scrolls. */
   .lanes-frame {
     flex: 1;
     min-height: 0;
@@ -492,7 +491,6 @@
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    /* The names of the charts, such as This PC, stand at the right. */
     padding: 6px 44px 8px 0;
     font-size: 11.5px;
     white-space: nowrap;

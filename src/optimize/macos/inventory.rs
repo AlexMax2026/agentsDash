@@ -1,5 +1,5 @@
-//! Memory and mount readings are cheap kernel calls. Only Xcode inventory
-//! metadata can be reused; actions always verify a live booted device.
+//! Read memory and mounts live. Cache only Xcode inventory metadata and recheck booted devices
+//! before acting.
 use super::{Device, Raw, devices, runtimes, simctl, text, xcode_selected};
 use crate::optimize::{
     seconds,
@@ -108,9 +108,8 @@ fn volumes() -> Option<HashSet<String>> {
 const XCODES: [&str; 2] = ["/Applications/Xcode.app", "/Applications/Xcode-beta.app"];
 pub(super) const COMMAND_LINE_TOOLS: &str = "/Library/Developer/CommandLineTools";
 
-// Never probe a path from DEVELOPER_DIR or follow a user-configured selection.
-// xcode-select changes the system link. Include the standard installations so
-// replacement or initial installation also invalidates a failed query.
+// Never probe DEVELOPER_DIR or follow user selections. Track the xcode-select link and standard
+// installations so installs and replacements invalidate failed queries.
 fn developer_key() -> String {
     use std::os::unix::fs::MetadataExt;
     let mut key = blake3::Hasher::new();

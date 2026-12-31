@@ -1,4 +1,4 @@
-// A session is its main agent with all its subagents. Every total of a session counts both.
+// Session totals include the main agent and all subagents.
 import { compact, countLabel, number, percent } from "../../shared/format";
 import { agentName } from "../../shared/rules";
 import { sessionId } from "../../shared/sessions";
@@ -13,10 +13,10 @@ export interface Family {
   stats: Stats;
 }
 
-/** What the summary shows of a family. A session without subagents and a subagent are always whole. */
+/** Individual agents and sessions without subagents always use the whole. */
 export type Part = "all" | "main" | "subagents";
 
-/** The split band and the Subagents table name this many subagents. The rest share one segment or wait for "Show all". */
+/** Group overflow into one segment and hide its rows until expanded. */
 export const NAMED_SUBAGENTS = 12;
 /** A subagent segment narrower than this share of the session joins the rest. */
 export const LEAST_SEGMENT = 0.012;
@@ -65,7 +65,7 @@ const EMPTY: Stats = {
 const SUMS = ["events", "threads", "minutes", "sent", "received", "responses", "missing", "tools"] as const;
 const KNOWN = ["bytes", "input", "output", "cached", "written", "tokens"] as const;
 
-/** The sum of two parts. Only the client adds rows, when an older report has no family total. */
+/** Sum client-side only for older reports without a family total. */
 function add(a: Stats, b: Stats): Stats {
   const sum = { ...a };
   for (const key of SUMS) sum[key] = a[key] + b[key];
@@ -85,7 +85,7 @@ function add(a: Stats, b: Stats): Stats {
   return sum;
 }
 
-/** The whole minus a part: the main agent is the family minus its subagents. Times stay those of the whole. */
+/** Subtract subagents to isolate the main agent. Preserve whole-session times. */
 export function without(whole: Stats, part: Stats | null | undefined): Stats {
   if (!part) return whole;
   const rest = { ...whole };
@@ -118,7 +118,7 @@ export function partOf(report: Report, part: Part): { points: Point[]; total: St
   };
 }
 
-/** Input tokens that were neither read from a cache nor written to it, or null where a client does not tell. */
+/** Exclude cache reads and writes. Null when unreported. */
 export function uncachedOf({ input, cached, written }: Stats): number | null {
   if (input == null || cached == null || written == null) return null;
   const rest = input - cached - written;

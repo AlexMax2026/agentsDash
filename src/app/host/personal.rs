@@ -1,5 +1,4 @@
-//! What the user chose on this computer, and the marks of every computer. Only the resident process
-//! changes them, so a command asks it.
+//! Only the resident changes local preferences and cross-computer marks.
 use super::{Host, Island};
 use crate::{
     activity::reports::Now,
@@ -90,15 +89,15 @@ pub(in crate::app) fn change(paths: &Paths, op: &str, data: Value) -> Result<Opt
     Ok(None)
 }
 
-/// What every computer does now, from the resident process. None when it does not run or is busy.
+/// Selected live sessions from the resident process. None when it does not run or is busy.
 /// A page then shows how each session ended.
-pub(in crate::app) fn sessions_now(paths: &Paths) -> Option<Now> {
+pub(in crate::app) fn sessions_now(paths: &Paths, computer: &str) -> Option<Now> {
     let host = (running().iter().filter_map(Weak::upgrade)).find(|h| h.paths.state == paths.state);
     if let Some(host) = host {
-        return host.now().ok().flatten();
+        return host.now(computer).ok().flatten();
     }
     #[cfg(target_os = "macos")]
-    return super::socket::ask_soon(paths, "now", Value::Null)
+    return super::socket::ask_soon(paths, "now", json!({"computer": computer}))
         .and_then(|now| serde_json::from_value(now).ok().flatten());
     #[cfg(windows)]
     None

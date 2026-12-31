@@ -1,5 +1,4 @@
-//! What a tool call prints: file contents, search results or Git output. Only this fixed
-//! kind reaches the store, never the command itself.
+//! Store only the output category (file, search or Git), never the command.
 use super::V;
 use serde::{Deserialize, Serialize};
 
@@ -312,7 +311,6 @@ pub(crate) fn statements(text: &str) -> Vec<Statement> {
                     now.redirected |= stdout;
                     while chars.next_if(|n| *n == ' ').is_some() {}
                 }
-                // The target is not a word of the command.
                 let mut target = String::new();
                 while let Some(n) = chars.next_if(|n| !n.is_whitespace() && !";|&()`".contains(*n))
                 {

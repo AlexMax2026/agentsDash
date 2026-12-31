@@ -1,5 +1,5 @@
-//! The log folders that the operating system reports changes in. A client installed or used for the first
-//! time makes its folder while the collector runs, so they have to be looked for again.
+//! Rediscover watch folders because newly installed or first-used clients can create them during
+//! collection.
 use crate::{
     activity::adapters::{APPS, App},
     infra::paths::Paths,

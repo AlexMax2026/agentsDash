@@ -8,7 +8,7 @@ export function ownClock(report: LiveReport): LiveReport {
   return { ...report, lanes: report.lanes.map((lane) => (lane.shift ? moved(lane, lane.shift) : lane)) };
 }
 
-/** Since when by the clock of its computer. A mark is compared with that. */
+/** Compare marks against the original remote timestamp. */
 export const markOf = ({ shift = 0, state }: LiveLane) => state.since - shift;
 
 function moved(lane: LiveLane, shift: number): LiveLane {

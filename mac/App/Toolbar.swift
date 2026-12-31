@@ -1,6 +1,5 @@
 import SwiftUI
 
-// One row above every page. When space runs out, the labels with the lowest layout priority shorten first.
 struct Toolbar: View {
     @ObservedObject var m: AppState
     @ObservedObject var evaluations: EvalStore
@@ -12,7 +11,6 @@ struct Toolbar: View {
     @State private var searching = false
     @State private var filtering = false
 
-    // Only pages with a shared report use the search and filter controls.
     private var filterable: Bool {
         !m.readsOwnReport && (m.page != .fingerprints || evaluations.tab == "Observed")
     }
@@ -36,7 +34,8 @@ struct Toolbar: View {
                 filter.layoutPriority(4)
             }
             if let back = m.back { origin(back).layoutPriority(5) }
-            if m.page != .overview && m.choosesComputer { ComputerPicker(m: m).layoutPriority(1.5) }
+            if m.choosesComputer { ComputerPicker(m: m).layoutPriority(1.5) }
+            if m.page == .overview { OverviewControls(m: m) }
             range.layoutPriority(1)
             more
         }.font(.system(size: 12.5, weight: .medium)).lineLimit(1)
@@ -137,7 +136,6 @@ struct Toolbar: View {
         }
     }
 
-    // Charts, models and evidence open Sessions for a moment. This leads back.
     private func origin(_ back: Page) -> some View {
         let limit = limit
         return Button { m.returnFromRequest() } label: {
@@ -157,7 +155,6 @@ struct Toolbar: View {
             .accessibilityLabel("Back to " + back.title).accessibilityValue(limit ?? "")
     }
 
-    // What the page is limited to, besides the filters.
     private var limit: String? {
         if m.back == .model { return m.historyTitle }
         if let span = m.span {
@@ -262,26 +259,40 @@ struct LiveRangePicker: View {
     }
 }
 
-// Overview shares the computer choice between Models and the two trend charts only.
 struct ComputerPicker: View {
     @ObservedObject var m: AppState
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
             computer(titled: true)
-            computer(titled: false)
+            if m.page == .overview {
+                computer(titled: true, compact: true)
+            } else {
+                computer(titled: false)
+            }
         }.font(.system(size: 12.5, weight: .medium))
     }
 
-    private func computer(titled: Bool) -> some View {
+    static func compactName(_ chosen: Computer?, among computers: [Computer]) -> String {
+        guard let chosen else { return "All" }
+        let suffix = chosen.name.suffix(7)
+        if computers.contains(where: { $0.id != chosen.id && $0.name.suffix(7) == suffix }),
+           let index = computers.firstIndex(where: { $0.id == chosen.id }) {
+            return "PC \(index + 1)"
+        }
+        return chosen.name.count > 8 ? "…" + String(suffix) : chosen.name
+    }
+
+    private func computer(titled: Bool, compact: Bool = false) -> some View {
         let chosen = m.chosenComputer
         let title = chosen?.name ?? "All computers"
-        let help = m.page == .overview ? "Computer for Models and both trend charts · " + title
+        let help = m.page == .overview ? "Computer for Live, breakdown, trends and sessions · " + title
             : titled ? "Computer" : chosen?.name ?? "Computer"
         return ToolPicker(
             name: "Computer", title: title, help: help, items: m.computerChoices,
             value: Binding(get: { m.query.computer }, set: { if let id = $0 { m.chooseComputer(id) } }),
-            icon: "desktopcomputer", tint: chosen == nil ? nil : aqua, titled: titled)
+            icon: "desktopcomputer", tint: chosen == nil ? nil : aqua, titled: titled,
+            compactTitle: compact ? Self.compactName(chosen, among: m.computers) : nil)
     }
 }
 
@@ -291,8 +302,8 @@ private struct ToolPicker<Value: Hashable>: View {
     @Binding var value: Value?
     var icon: String?
     var tint: Color?
-    // A crowded toolbar leaves the icon alone.
     var titled = true
+    var compactTitle: String?
 
     var body: some View {
         Menu {
@@ -302,7 +313,7 @@ private struct ToolPicker<Value: Hashable>: View {
         } label: {
             HStack(spacing: 6) {
                 if let icon { Image(systemName: icon) }
-                if titled { Hug(limit: icon == nil ? .infinity : 120) { Text(title) } }
+                if titled { Hug(limit: icon == nil ? .infinity : 120) { Text(compactTitle ?? title).truncationMode(.middle) } }
                 Image(systemName: "chevron.down").font(.system(size: 11)).foregroundStyle(tint ?? secondaryInk)
             }.toolLabel(tint)
                 .background(secondaryInk.opacity(0.075), in: RoundedRectangle(cornerRadius: 8))
@@ -310,7 +321,6 @@ private struct ToolPicker<Value: Hashable>: View {
     }
 }
 
-// Hug the content up to a limit, then let it truncate.
 private struct Hug: Layout {
     let limit: CGFloat
 

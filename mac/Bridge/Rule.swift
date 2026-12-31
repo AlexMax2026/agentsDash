@@ -1,8 +1,7 @@
 import Foundation
 import os
 
-// A rule that exists once, in src/app/rules.rs. Its answer for a text never changes, and pages ask for
-// the same ones each time they draw.
+// Cache immutable answers from src/app/rules.rs across redraws.
 final class Rule<Answer: Decodable & Sendable>: Sendable {
     private let ask: @Sendable (String) -> UnsafeMutablePointer<CChar>?
     private let known = OSAllocatedUnfairLock(initialState: [String: Answer]())

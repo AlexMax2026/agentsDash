@@ -1,4 +1,4 @@
-//! The Usage page over the complete books of all computers.
+//! Usage across complete books.
 //!
 //! ```text
 //! history -> Books, one for each computer -> Inputs -> agents, groups --+
@@ -86,7 +86,7 @@ struct Books {
     computers: Vec<Arc<str>>,
     uids: Vec<[u8; 16]>,
     coverage: Coverage,
-    /// What corrects the times of a book for the order of all readings.
+    /// Adjust book timestamps before merging readings.
     clocks: Vec<Clock>,
 }
 impl Books {
@@ -289,7 +289,6 @@ pub(in crate::app::limits) fn page(paths: &Paths, scope: &PageScope, now: i64) -
     let computers = if several { &data.computers[..] } else { &[] };
     let mut result = report(&inputs.agents, &lines, computers, now);
     Reach::new(paths, "")?.describe(&mut result);
-    // Both computers show the same order.
     let order: Vec<_> = (result["computers"].as_array().into_iter().flatten())
         .map(|row| row["id"].clone())
         .collect();

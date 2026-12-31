@@ -1,5 +1,5 @@
-//! The only writer of the event store. A batch is one transaction that ends with every table in
-//! agreement: segments, sums, the index of keys, dictionaries and the positions in the logs.
+//! A single writer commits segments, sums, key indexes, dictionaries and log positions atomically
+//! per batch.
 //!
 //! ```text
 //! begin -> put(event) ... -> commit
@@ -80,7 +80,6 @@ struct Cached {
     used: Instant,
 }
 
-/// What the open transaction has changed besides sessions.
 #[derive(Default)]
 struct Batch {
     /// `Writer::clock` when it began. Sessions used since then stay in memory.
@@ -95,10 +94,8 @@ struct Batch {
     born: HashMap<i64, Option<i64>>,
 }
 
-/// What a batch needs to know about another log.
 #[derive(Clone, Copy, Default)]
 struct State {
-    /// It is on disk.
     present: bool,
     /// An older parser read it, and it is going to be read again. Until then its events are only a
     /// stopgap: a log that has them too takes them, as if this one were empty.
@@ -355,9 +352,8 @@ impl Writer {
         Ok(())
     }
 
-    /// Takes one parsed event from a line at `pos`. The store keeps every key once. False when the
-    /// format has no room for the event, for example for its date.
-    /// `author` is who wrote a prompt, which only the caller can tell from the line.
+    /// Insert a parsed event at `pos` once per key. Return false for unrepresentable events. Only
+    /// the caller can determine prompt `author` from the line.
     pub fn put(
         &mut self,
         source: &mut Source,

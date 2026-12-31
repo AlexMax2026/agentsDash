@@ -1,9 +1,8 @@
 import Foundation
 
-// What this Mac did during one sample. The menu bar app measures it, the resident process keeps the
-// last hour of them, and the window reads them from there. Shares of the CPU are of all cores, 0 to 1.
+// The resident buffers an hour of menu bar samples for the window. CPU is a fraction of all cores (0–1).
 struct MacReading: Codable, Equatable, Sendable {
-    // What one app of the monitor used, with everything it started.
+    // Includes child processes.
     struct Agent: Codable, Equatable, Sendable {
         var cpu = 0.0
         // Bytes.
@@ -44,7 +43,6 @@ struct ChipPower: Codable, Equatable, Sendable {
 // One hour of readings as one average per minute, on the time axis of the Live chart.
 struct MacHour: Equatable, Sendable {
     static let points = 60
-    // As many samples as the last hour can hold.
     static let kept = 720
 
     struct Minute: Equatable, Sendable {
@@ -58,10 +56,10 @@ struct MacHour: Equatable, Sendable {
         var chip: ChipPower?
     }
     let end: Int
-    // Nil where nothing was measured, such as before the start or during sleep.
+    // Nil for gaps such as sleep.
     let minutes: [Minute?]
     let latest: MacReading?
-    // The average of the last minute. Nil when the latest reading is too old to say anything about now.
+    // Nil for stale readings.
     let now: Minute?
 
     init(_ readings: [MacReading], end: Int) {

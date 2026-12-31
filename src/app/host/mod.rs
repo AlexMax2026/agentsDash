@@ -1,5 +1,4 @@
-//! The resident process. Collection, the gateway and the evaluation schedule are threads
-//! with one owner and one lifetime, so nothing can keep running after it ends.
+//! The resident owns the collector, gateway and evaluation threads for its lifetime.
 //!
 //! ```text
 //! menu bar app (ffi) ─┐                 ┌─ collector ── gateway
@@ -64,7 +63,6 @@ struct Collection {
     issue: Option<String>,
 }
 
-/// What the user chose to show beside the camera.
 #[derive(Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 struct Island {
@@ -331,9 +329,8 @@ impl Host {
         Ok(())
     }
 
-    // One process may write the history. The newest copy takes over from an earlier one,
-    // and waits for a manual import or an older version to finish.
-    // Returns nothing if the user quits while waiting.
+    // Claim the sole writer lease. Wait for manual imports or older versions before takeover.
+    // Return None on quit.
     fn claim(&self) -> Result<Option<Lease>> {
         let folder = Folder::new(&self.paths.state)?;
         let begun = Instant::now();
@@ -614,7 +611,9 @@ impl Host {
             return Ok(serde_json::from_str(&page)?);
         }
         if op == "now" {
-            return Ok(json!(self.now()?));
+            return Ok(json!(
+                self.now(data["computer"].as_str().unwrap_or_default())?
+            ));
         }
         if personal::answers(op, &data) {
             self.heard(&data);
@@ -775,7 +774,6 @@ impl Host {
                     self.ask_limits(client, request["id"].take());
                     return;
                 }
-                // The readings are JSON already.
                 let result = match op {
                     "mac" => Ok(self.readings_after(data["after"].as_i64().unwrap_or(0))),
                     _ => self

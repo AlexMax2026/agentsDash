@@ -451,7 +451,6 @@ svg {
   flex: none;
 }
 
-/* Above a report that is not the one the user asked for */
 .report-status {
   flex: none;
   display: flex;
@@ -677,7 +676,6 @@ svg {
   background: currentColor;
 }
 
-/* A state without a ground, for one that needs less attention. */
 .quiet {
   flex: none;
   display: inline-flex;

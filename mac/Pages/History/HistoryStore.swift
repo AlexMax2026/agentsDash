@@ -39,12 +39,10 @@ extension AppState {
         }
         return displayedRange != nil && history == nil
     }
-    // Whether the page has a report on screen, even that of an earlier selection.
     var showsReport: Bool {
         guard isArchive else { return page == .model ? data != nil : currentReport != nil }
         return (view.explored ? displayedHours : displayedRange) != nil
     }
-    // The results on screen answer the current selection, even while a refresh is running.
     var showingCurrentHistory: Bool {
         guard isArchive else { return currentReport != nil }
         return view.explored ? hours != nil && sessions != nil : history != nil
@@ -83,8 +81,8 @@ extension AppState {
         }
         let q = makeQuery(now, calendar: !view.explored)
         if !view.explored {
-            // Only the most recent validated range may be displayed. Older ones are
-            // merge inputs after the helper verifies the exact query and revision.
+            // Display only the latest validated range. Merging older data requires helper validation of
+            // query and revision.
             let previous = historyStore.ranges.first { $0.query == q }
             let result = try await snapshot(q, previous: previous)
             // Publish both together, so the breakdown never belongs to another refresh than the calendar.

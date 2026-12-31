@@ -211,7 +211,6 @@ export function dateSpan(first: number, last: number): string {
   return `${sameYear ? shortDay(a) : historyDate(a)} – ${historyDate(b)}`;
 }
 
-/** Sun 20. */
 export function weekday(ms: number): string {
   const day = new Date(ms);
   return `${day.toLocaleDateString("en-US", { weekday: "short" })} ${day.getDate()}`;
@@ -352,10 +351,10 @@ export function formattedStat(s: Stats, key: string): string {
 }
 
 // Usage interval helpers (exact parity with src/activity/reports/interval.rs)
-/** The length of a bar that the core sends, in milliseconds. The last one is shorter. */
+/** Milliseconds per bar. The final bar may be shorter. */
 const SLOT = 15 * 60_000;
 
-/** What was used between two times: the sum of every bar that they touch, so it is that of what is drawn. */
+/** Include every touched bar to match the visible selection. */
 export function usedBetween(
   slots: [number, number, number, number][],
   from: number,

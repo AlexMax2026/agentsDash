@@ -1,7 +1,6 @@
 import Foundation
 
-// The charts of a range of days as the helper sends them, by the rules in
-// src/activity/reports/history/charts.rs. They hold every grouping and metric, so a choice reads nothing.
+// All metrics and groupings arrive together. See src/activity/reports/history/charts.rs.
 struct RangeCharts: Decodable, Sendable, Equatable {
     // The start of each bar in ms, then the end of the last one.
     let weeks: [Int]
@@ -11,7 +10,7 @@ struct RangeCharts: Decodable, Sendable, Equatable {
     let apps, models: [String: MetricChart]
 
     var bars: [Range<Int>] { zip(weeks, weeks.dropFirst()).map { $0..<$1 } }
-    // What it takes to keep, as rows of a point. A row holds some twenty numbers.
+    // Approximate storage in point rows of about 20 numbers.
     var rows: Int {
         let numbers = (Array(apps.values) + Array(models.values)).reduce(0) { sum, chart in
             sum + chart.days.levels.count * 3
@@ -25,7 +24,6 @@ struct RangeCharts: Decodable, Sendable, Equatable {
         (byApp ? apps : models)[metric.chartKey]!
     }
 
-    // Whether these are the charts of these days, with all lists in step.
     func answers(_ edges: [Int], _ metrics: [BreakdownOrder.Column]) -> Bool {
         let days = edges.count - 1
         guard days > 0, weeks == calendarWeekEdges(edges),
@@ -46,7 +44,7 @@ struct MetricChart: Decodable, Sendable, Equatable {
     let weekly, cumulative: UsageChart
 }
 
-// The calendar. Names are the apps or model IDs that lead a day, and lists refer to them by place.
+// Series index into the names of daily leaders (apps or model IDs).
 struct DayChart: Decodable, Sendable, Equatable {
     // Days that one color leads, and those of each name behind it.
     struct Series: Decodable, Sendable, Equatable {

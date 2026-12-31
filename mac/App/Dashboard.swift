@@ -5,6 +5,23 @@ extension EnvironmentValues {
     @Entry var dashboardActive = true
 }
 
+struct StarInvitation {
+    let defaults: UserDefaults
+    private static let firstUse = "starInvitation.firstUse"
+    private static let answeredKey = "starInvitation.answered"
+
+    var answered: Bool { defaults.bool(forKey: Self.answeredKey) }
+
+    func deadline(at now: Date = Date()) -> Date? {
+        guard !answered else { return nil }
+        let start = defaults.object(forKey: Self.firstUse) as? Date
+        if start == nil { defaults.set(now, forKey: Self.firstUse) }
+        return (start ?? now).addingTimeInterval(24 * 60 * 60)
+    }
+
+    func markAnswered() { defaults.set(true, forKey: Self.answeredKey) }
+}
+
 struct Dashboard: View {
     @ObservedObject var m: AppState
     let evaluations: EvalStore
@@ -248,7 +265,6 @@ struct Dashboard: View {
 
 }
 
-// Only this one draws again after a refresh without news.
 private struct LastRead: View {
     @ObservedObject var time: RefreshTime
     let refresh: () -> Void

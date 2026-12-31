@@ -1,8 +1,7 @@
 import Foundation
 import Security
 
-// The root daemon behind "Power per agent". It answers one question, changes nothing on this Mac,
-// and ends ten seconds after its last client. launchd starts it again for the next one.
+// Read-only root daemon. Exits after ten idle seconds and restarts on demand via launchd.
 final class PowerListener: NSObject, NSXPCListenerDelegate, PowerService, @unchecked Sendable {
     private let queue = DispatchQueue(label: PowerIdentity.service + ".clients")
     private var clients = 0

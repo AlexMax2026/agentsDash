@@ -10,8 +10,8 @@ protocol Island: AnyObject {
     func receive(_ report: LiveReport)
 }
 
-// Keeps one Live Activity beside the camera in the menu bar app so it persists when the window closes.
-// macOS starts an activity only for a frontmost app with a key window, though any app can update it later.
+// The menu bar owns the activity after the dashboard closes. Only creation requires a foreground app with a
+// key window.
 @available(macOS 27.3, *)
 @MainActor
 final class IslandController: Island {
@@ -39,16 +39,14 @@ final class IslandController: Island {
     // `Activity` cannot cross threads, so it is looked up by its identifier.
     private var activity: String?
     private var sent: (scene: IslandScene, date: Date)?
-    // An update costs the system work even when nothing visible changes. Readings come every five
-    // seconds, so the island follows every third one.
+    // Throttle system updates to every third five-second sample, even for unchanged readings.
     private static let pace: TimeInterval = 12, quiet: TimeInterval = 25, stale: TimeInterval = 45
 
     init() {
-        // A crash leaves an activity behind. Taken by identifier now, so this cannot end a new one.
+        // Capture crashed activities by ID before starting a replacement.
         let leftovers = Activity<IslandAttributes>.activities.map(\.id)
         Task.detached { for id in leftovers { await Self.end(id) } }
-        // Authorization can change in System Settings while the app stays open. Wait for
-        // the dashboard to be foreground again before starting an approved activity.
+        // After external approval, wait for the dashboard to regain focus.
         Task { [weak self] in
             let info = ActivityAuthorizationInfo()
             for await enabled in info.activityEnablementUpdates {
@@ -81,7 +79,6 @@ final class IslandController: Island {
     }
 
     private var showing: Bool { activity != nil || starting }
-    // It is switched on, but macOS needs the user to start it.
     var waits: Bool { state.on && !showing && !ending }
 
     func receive(_ next: HostState) {
@@ -112,7 +109,6 @@ final class IslandController: Island {
         follow()
     }
 
-    // The host sends one every few seconds while agents work.
     func receive(_ report: LiveReport) {
         let next = AgentsScene.read(report)
         calls = calls || !next.needing.isSubset(of: needing)
@@ -216,7 +212,6 @@ final class IslandController: Island {
             await Self.end(activity)
         }
         sent = nil
-        // The app quits once this arrives.
         report(.off)
     }
 
@@ -270,7 +265,7 @@ final class IslandController: Island {
     }
 }
 
-// Invisible. It makes the menu bar app an app in front while the activity starts.
+// Invisible key window for ActivityKit's foreground requirement.
 private final class KeyWindow: NSWindow {
     init() {
         super.init(contentRect: NSRect(x: 0, y: 0, width: 1, height: 1), styleMask: .borderless, backing: .buffered, defer: false)

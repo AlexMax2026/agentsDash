@@ -22,7 +22,6 @@ use serde_json::{Value, json};
 use std::collections::{HashMap, HashSet};
 
 struct Turn {
-    /// The number of its ID.
     turn: u32,
     first: i64,
     last: i64,

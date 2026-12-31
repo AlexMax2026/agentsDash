@@ -1,7 +1,5 @@
-//! Salvages rows from a history file that SQLite cannot read. The own book gets
-//! rows and never marks, so that every holder, including the backup, fails the
-//! check and the book is taken back from it. With old marks half a file would
-//! look complete, and other computers would delete what it has lost.
+//! Salvage local rows without marks to force recovery from holders or backup. Stale marks would
+//! advertise a partial book as complete and make peers delete missing data.
 use super::*;
 use crate::{
     history::store::dims::Dims,

@@ -10,7 +10,6 @@ const text = (rate: number) => String(Number(rate.toPrecision(6)));
 export function ModelPrice({ model }: { model: ModelUsage }) {
   const { name, ownPrice, listPrice, stats } = model;
   const { computers } = useApp();
-  // One computer needs no name.
   const source = computers.length > 1 && ownPrice?.origin && ownPrice.asOf != null
     ? `Set on ${ownPrice.origin.name}, ${shortDay(new Date(ownPrice.asOf))}` : "Custom price";
   const { open, setOpen, root } = usePopup(name);
@@ -47,7 +46,7 @@ const FIELDS = [
 ] as const;
 type Draft = Record<(typeof FIELDS)[number][0], string>;
 
-/** Zero is a valid price, for example for a model that runs on this PC. */
+/** Zero is valid for free or local models. */
 export function ratesOf(draft: Draft): TokenRates | null {
   const amount = (value: string, blank: number | null = null) => {
     const digits = value.trim();
@@ -72,7 +71,7 @@ function PriceEditor({ model, below, close }: { model: ModelUsage; below: HTMLEl
     write: known?.write == null ? "" : text(known.write),
   });
   const form = useRef<HTMLFormElement>(null);
-  // The panel scrolls and would cut the form, so it has a place of its own in the window.
+  // Mount outside the scrolling panel to avoid clipping.
   const [top, setTop] = useState(0);
   useLayoutEffect(() => {
     setTop(Math.min(below.getBoundingClientRect().bottom + 6, window.innerHeight - form.current!.offsetHeight - 10));

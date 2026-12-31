@@ -32,7 +32,6 @@ struct Theirs {
     record: Option<Record>,
 }
 
-/// What a page shows of a session that runs elsewhere.
 pub(super) struct Told<'a> {
     pub computer: &'a Computer,
     pub record: Option<&'a Record>,
@@ -76,8 +75,7 @@ impl Everyone {
         })
     }
 
-    /// Finds the sessions that go on elsewhere. Their logs are not read, even if this computer has an
-    /// older part of them.
+    /// Skip local logs for remotely active sessions, even when partial history is available.
     pub(super) fn claim(
         &mut self,
         snapshot: &Snapshot,
@@ -208,22 +206,39 @@ pub(crate) struct Behind {
     /// The moment up to which its events are here, by the clock of this computer.
     until: i64,
 }
-/// The paired computers whose events after some moment are still missing, for the charts of the last
-/// minutes. `paths` and `snapshot` are those of a page that shows all computers.
+/// All-computer views keep reporting the local stream while pointing out delayed peers.
 pub(crate) fn behind(paths: &Paths, snapshot: &Snapshot, seen: i64) -> Result<Vec<Behind>> {
-    let ends: HashMap<_, _> = snapshot.ends()?.into_iter().collect();
+    Ok(live_coverage(paths, snapshot, &Reach::new(paths, "")?, seen)?.1)
+}
+
+/// A single peer has no local stream to fill the gap after its last synced minute.
+pub(crate) fn live_coverage(
+    paths: &Paths,
+    snapshot: &Snapshot,
+    reach: &Reach,
+    seen: i64,
+) -> Result<(i64, Vec<Behind>)> {
     let local = Folder::new(&paths.state)?.local_snapshot()?;
-    let peers = local.map(|local| local.peers()).transpose()?;
+    let peers = local
+        .map(|local| local.peers())
+        .transpose()?
+        .unwrap_or_default();
     let mut found = Vec::new();
-    let reach = Reach::new(paths, "")?;
-    for peer in peers.unwrap_or_default() {
-        let id = format!("{:032x}", u128::from_be_bytes(peer.book));
-        let computer = reach.computers().iter().find(|computer| computer.id == id);
-        // Nothing of it has arrived yet, so no chart has a part of it.
-        let (Some(computer), Some(end)) = (computer, ends.get(&peer.book)) else {
+    let mut through = if reach.here() { seen } else { 0 };
+    for (book, end) in snapshot.ends()? {
+        let id = format!("{:032x}", u128::from_be_bytes(book));
+        let Some(computer) = reach.computers().iter().find(|c| !c.here && c.id == id) else {
             continue;
         };
-        let until = end + correction(peer.difference.unwrap_or(0));
+        let peer = peers.iter().find(|peer| peer.book == book);
+        if reach.here() && peer.is_none() {
+            continue;
+        }
+        let shift = peer.and_then(|peer| peer.difference).unwrap_or(0);
+        let until = end + correction(shift);
+        if !reach.here() {
+            through = until;
+        }
         if seen - until > LAG {
             found.push(Behind {
                 id,
@@ -232,5 +247,5 @@ pub(crate) fn behind(paths: &Paths, snapshot: &Snapshot, seen: i64) -> Result<Ve
             });
         }
     }
-    Ok(found)
+    Ok((through, found))
 }

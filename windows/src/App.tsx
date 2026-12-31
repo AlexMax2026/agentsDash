@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { AnnualPage } from "./pages/annual/AnnualPage";
-import { useAnnualDay } from "./shared/annual";
+import { dismissStarPrompt, repository, starPromptDueAt, useAnnualDay } from "./shared/annual";
+import { openExternal } from "./shared/bridge";
 import { HistoryPage } from "./pages/history/HistoryPage";
 import { ModelPage } from "./pages/model/ModelPage";
 import { MonitorPage } from "./pages/monitor/MonitorPage";
@@ -33,6 +34,60 @@ const QUIT: Record<QuitQuestion, { title: string; children: string }> = {
       "Apps connected through the local gateway will lose their connection. Close the window instead to keep it running.",
   },
 };
+
+function StarPrompt() {
+  const { windowVisible, windowFocused, setProblem, problem, quitQuestion, page } = useApp();
+  const [state, setState] = useState<"waiting" | "open" | "closed">("waiting");
+  useEffect(() => {
+    if (!windowVisible && state === "open") setState("closed");
+    if (state !== "waiting" || !windowVisible || !windowFocused) return;
+    const due = starPromptDueAt();
+    if (due === null) return;
+    let timer: number;
+    let observer: MutationObserver | undefined;
+    const check = () => {
+      const remaining = due - Date.now();
+      if (remaining > 0) {
+        timer = window.setTimeout(check, Math.min(remaining, 2_147_483_647));
+        return;
+      }
+      // Sheets are portals on the body. Annual also has native dialogs inside its frame.
+      const annual = document.querySelector<HTMLIFrameElement>('iframe[title="Annual"]')?.contentDocument;
+      const dialog = annual?.querySelector("dialog[open]");
+      if (document.querySelector(".modal-backdrop") || dialog) {
+        observer ??= new MutationObserver(check);
+        observer.observe(document.body, { childList: true });
+        if (dialog) observer.observe(dialog, { attributes: true, attributeFilter: ["open"] });
+        return;
+      }
+      setState("open");
+    };
+    check();
+    return () => {
+      clearTimeout(timer);
+      observer?.disconnect();
+    };
+  }, [state, windowVisible, windowFocused, page]);
+
+  if (state !== "open" || !windowVisible || problem || quitQuestion) return null;
+  const remember = () => {
+    try {
+      dismissStarPrompt();
+    } catch (error) {
+      setProblem(String(error));
+    }
+  };
+  return (
+    <Confirm title="Enjoying agentsDash?" action="Star on GitHub" close={() => setState("closed")}
+      secondary={{ label: "Never ask again", act: remember }}
+      act={() => {
+        remember();
+        void openExternal(repository).catch(error => setProblem(String(error)));
+      }}>
+      A star on GitHub helps other people discover agentsDash.
+    </Confirm>
+  );
+}
 
 function Shell() {
   const {
@@ -84,6 +139,7 @@ function Shell() {
 
       <TraceSheet />
       <CapturePanel />
+      <StarPrompt />
 
       {problem && (
         <Confirm title="Local monitor" action="Close" close={() => setProblem(null)}>

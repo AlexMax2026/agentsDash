@@ -31,7 +31,7 @@ export function ResourcesPage({ queries = desktopQueries }: { queries?: Resource
     busy={data.busy} request={data.request} issue={issue} />;
 }
 
-// Host activity updates the shared app context frequently. Only redraw these lists for relevant changes.
+// Limit redraws to relevant host changes.
 const ResourceContent = memo(function ResourceContent({ tab, updateView, snapshot, inventory, busy, request, issue }: {
   tab: ResourceTab;
   updateView: (patch: { resourceTab: ResourceTab }) => void;

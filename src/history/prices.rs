@@ -1,5 +1,4 @@
-//! What models cost, as shared records: one list for each provider, and every price of the user as a
-//! choice.
+//! Share one list per provider and one choice per user price.
 use super::facts::{self, Change, Fields, Kind, SOUND};
 use anyhow::{Context, Result};
 use rusqlite::Connection;
@@ -23,7 +22,6 @@ pub fn keep(db: &Connection, lists: Lists) -> Result<()> {
     Ok(())
 }
 
-/// The lists that each computer has read.
 pub(crate) fn lists(db: &Connection) -> Result<Vec<Lists>> {
     read(db, "b.role IN(1,2,4)")
 }

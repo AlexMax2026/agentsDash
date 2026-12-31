@@ -36,15 +36,13 @@ import { UsageBars } from "./UsageBars";
 
 export interface Activity {
   title: string;
-  /** What is counted, in a sentence. */
   measure: string;
   metric: Metric;
   charts: RangeCharts;
-  /** The bounds of the days. */
   edges: number[];
   values: number[];
   read: (day: number) => [amount: string, count: string];
-  /** What the range adds up to, from the longest to the shortest text. */
+  /** Range totals ordered longest to shortest. */
   totals: string[];
   totalsHelp?: string;
 }
@@ -222,7 +220,7 @@ const DayCells = memo(function DayCells({ step, rowHeight, lead, chart, leaders,
     const { amount, tones } = leaders[day] ?? NOBODY;
     const count = tones.length;
     const slot = box.height / count;
-    // Each shape reaches from its place to the end, below the next one. So no seam shows between two of them.
+    // Overlap each shape under the next to avoid seams.
     const shape = (i: number) =>
       amount === null
         ? boxPath({ ...box, height: slot * (count - i) }, i ? [radius, radius, 0, 0] : [radius, radius, radius, radius])

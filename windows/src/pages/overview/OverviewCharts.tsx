@@ -1,51 +1,31 @@
 import { useMemo, type ReactNode } from "react";
-import { Segments } from "../../shared/components/Controls";
 import { tipOf, useTip } from "../../shared/components/TipLayer";
-import { axisCeiling, clockTime, compact, dollars, shortBytes, shortDollars } from "../../shared/format";
+import { axisCeiling, clockTime, shortDollars } from "../../shared/format";
 import { toneColor } from "../../shared/logos";
 import { agentName } from "../../shared/rules";
 import { useFitting, useSize } from "../../shared/size";
-import { useApp } from "../../shared/state";
+import { OVERVIEW_LABELS as METRIC_LABELS, useApp } from "../../shared/state";
 import type { OverviewBarChart, OverviewReport } from "../../shared/types";
-import { useSelection } from "./selection";
-
-const METRIC_LABELS = { Tokens: "Tokens", Cost: "Cost", "Request I/O": "Messages", "Data I/O": "Bytes" };
-const GROUPINGS = [["Model", "Model"], ["App", "Agent"]] as const;
-const METRICS = {
-  Tokens: { key: "tokens", text: (value: number) => compact(Math.trunc(value)) },
-  Cost: { key: "cost", text: dollars },
-  "Request I/O": { key: "requests", text: (value: number) => compact(Math.trunc(value)) },
-  "Data I/O": { key: "data", text: (value: number) => shortBytes(Math.trunc(value)) },
-} as const;
-type Metric = keyof typeof METRICS;
+import { METRICS, type Metric, useSelection } from "./selection";
 
 const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
-/** What went to the models and what came from them, or the one amount of tokens or cost. */
 const pair = (metric: Metric, values: number[]) => {
   const [up, down] = values.map(METRICS[metric].text);
   return down === undefined ? up : `↑ ${up}  ↓ ${down}`;
 };
 
-/** The last week by day and the last day by hour, with one set of controls and one legend. */
 export function OverviewCharts({ charts, days, hours }: {
   charts: OverviewReport["usage"]["charts"];
   days: number[];
   hours: number[];
 }) {
-  const [{ grouping, metric }, select] = useSelection();
+  const [{ grouping, metric }] = useSelection();
   const chart = (of: OverviewReport["usage"]["charts"]["days"]) =>
     of[grouping === "Model" ? "models" : "apps"][METRICS[metric].key];
   return (
     <section className="charts" aria-label={METRIC_LABELS[metric] + " by " + (grouping === "App" ? "agent" : "model")}>
       <div className="choices">
-        <Segments
-          label="Metric"
-          items={(Object.keys(METRICS) as Metric[]).map((key) => [key, METRIC_LABELS[key]] as const)}
-          value={metric}
-          onChange={(metric) => select({ metric })}
-        />
-        <span className="hint">by</span>
-        <Segments label="Color by" items={GROUPINGS} value={grouping} onChange={(grouping) => select({ grouping })} />
+        <span className="title">{METRIC_LABELS[metric]} by {grouping === "App" ? "agent" : "model"}</span>
         <Legend chart={chart(charts.days)} metric={metric} />
       </div>
       <div className="pair">
@@ -61,7 +41,6 @@ function chartTip(title: string, rows: [string, string][]) {
   return { ...tipOf(title, rows), compact: true };
 }
 
-// Names give way one at a time when the row is narrow.
 function Legend({ chart, metric }: { chart: OverviewBarChart; metric: Metric }) {
   const tip = useTip();
   const ranked = chart.series
@@ -97,7 +76,7 @@ const LEFT = 50;
 const ABOVE = 8;
 const BELOW = 22;
 
-/** Both sides share one scale. A side with little data keeps a sliver of room instead of a whole step. */
+/** Share a scale without reserving a full step for small values. */
 export function barPlan(width: number, height: number, { totals }: OverviewBarChart) {
   const mirrored = totals.length === 2;
   const [up, down] = [Math.max(...totals[0]), mirrored ? Math.max(...totals[1]) : 0];
@@ -185,7 +164,6 @@ function BarDrawing({ width, height, chart, metric, starts, hourly }: {
     if (!hourly) return new Date(starts[i]).toLocaleDateString("en-US", { weekday: "short" });
     return i % 4 === 3 && i < last - 2 ? clockTime(starts[i], false).slice(0, 2) : "";
   };
-  // The arrows sit beside zero, or at the edge when the steps are too close for that.
   const tight = step * scale < 40;
   const arrow = (sign: string, y: number): ReactNode => (
     <text className="arrow" x={tight ? 0 : LEFT - 7} y={y + 4} textAnchor={tight ? "start" : "end"}>
@@ -228,7 +206,7 @@ function BarDrawing({ width, height, chart, metric, starts, hourly }: {
   );
 }
 
-/** The share of a bar that a series gets. A bar is as high as its total, which counts a shared message once. */
+/** Scale to the hourly total, counting shared messages once. */
 function stacks({ series, totals }: OverviewBarChart, scale: number, zero: number, slot: number, bar: number) {
   return totals.flatMap((side, down) =>
     side.map((total, i) => {
@@ -241,7 +219,6 @@ function stacks({ series, totals }: OverviewBarChart, scale: number, zero: numbe
       let base = zero;
       return parts.map(({ name, tone, full }, n) => {
         const outer = n === parts.length - 1;
-        // A thin gap keeps two series apart without hiding the smallest ones.
         const size = Math.max(0.8, full - (!outer && full > 4 ? 1.5 : 0));
         const round = outer ? Math.min(4, size, bar / 2) : 0;
         const turn = down ? 0 : 1;

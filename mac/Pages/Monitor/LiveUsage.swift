@@ -1,6 +1,5 @@
 import Foundation
 
-// Usage in the time shown, in tokens or in estimated dollars, as the helper added it up.
 struct LiveUsage {
     struct Model {
         let name: String
@@ -15,7 +14,6 @@ struct LiveUsage {
     }
 
     let priced: Bool
-    // The time shown, in words.
     let length: String
     let total: Double
     let unpriced: Int
@@ -27,7 +25,6 @@ struct LiveUsage {
     let models: [Model]
     let top: Double
 
-    // Nil for a report without the unit, which one for the page never is.
     init?(_ report: LiveReport, priced: Bool) {
         guard let usage = report.usage, let sums = priced ? usage.cost : usage.tokens else { return nil }
         self.priced = priced
@@ -57,7 +54,6 @@ struct LiveUsage {
         return ratio <= 0.6 ? "Median " + text(usual.total) : "Near median"
     }
 
-    // The models that used the most, in the fixed order.
     func leading(_ count: Int) -> [Model] {
         let most = models.sorted { $0.total > $1.total }.prefix(count).map(\.name)
         return models.filter { most.contains($0.name) }

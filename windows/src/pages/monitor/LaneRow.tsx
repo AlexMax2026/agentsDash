@@ -96,7 +96,6 @@ function Status({ lane, axis: { clock }, elapsed, open, onDone }: {
   const working = group === "working";
   const calm = working && !slow && !retry;
   const wait = waitOf(state);
-  // Nothing more happens on its own, so the user can mark it done.
   const stopped = group === "yours" || ["error", "stalled", "limit"].includes(phase);
   const share = progress(state, elapsed);
   return (

@@ -61,20 +61,21 @@ type FooterInfo = {
 
 export const NOTHING_READ: FooterInfo = { updated: null, summary: "", lost: null };
 
+export const OVERVIEW_LABELS = { Tokens: "Tokens", Cost: "Cost", "Request I/O": "Messages", "Data I/O": "Bytes" } as const;
 export interface OverviewSelection {
   range: "24h" | "7d" | "30d";
   grouping: "Model" | "App";
-  metric: "Tokens" | "Cost" | "Request I/O" | "Data I/O";
-  sort: "Status" | "Recent" | "Cost" | "Tokens" | "Time";
+  metric: keyof typeof OVERVIEW_LABELS;
+  sort: "Status" | "Recent" | "Time" | "Metric";
   ascending: boolean;
   /** Null lists every session. */
   state: "Attention" | "Ready for input" | "Working" | null;
 }
 
-/** How many days before today the gateway requests of each period begin. */
+/** Gateway lookback in days before today. */
 export const NETWORK_PERIODS = { Today: 0, "7 days": 6, Retained: null };
 
-/** How many seconds may lie between two reads of a page that follows the logs. */
+/** Page refresh intervals in seconds. */
 export const INTERVALS = [1, 2, 3, 5, 10];
 
 export interface HistoryOrder {
@@ -102,7 +103,7 @@ export interface ViewSelection {
   detailTab: "Call tree" | "Raw events";
   modelRange: HistoryRangeKey;
   modelOrder: ModelOrder;
-  /** The oldest choice comes first. One shows its details, and several are compared. */
+  /** Oldest first. Multiple selections enable comparison. */
   modelPicked: string[];
   modelUnitemized: boolean;
   resourceTab: "Processes" | "Storage" | "Ports" | "Automation";
@@ -115,7 +116,7 @@ export interface ViewSelection {
   historyRange: HistoryRangeKey;
   historySegment: "Total" | "Sent" | "Received";
   historyExplored: boolean;
-  /** What the breakdown below the calendar covers. A week or a day is the one that was picked. */
+  /** Breakdown scope for the selected day, week or full range. */
   historyScope: "Full range" | "Last 7 days" | "Last 24h" | "Week" | "Day";
   /** Null sorts the breakdown by the metric of the calendar. */
   historyOrder: HistoryOrder | null;
@@ -146,7 +147,7 @@ const DEFAULT_VIEW: ViewSelection = {
     range: "7d",
     grouping: "Model",
     metric: "Tokens",
-    sort: "Status",
+    sort: "Recent",
     ascending: false,
     state: null,
   },
@@ -180,7 +181,7 @@ const DEFAULT_VIEW: ViewSelection = {
   calibrated: false,
 };
 
-const withComputer = ({ pageFilters }: ViewSelection, from: PageId, to: PageId): ViewSelection["pageFilters"] => ({
+export const withComputer = ({ pageFilters }: ViewSelection, from: PageId, to: PageId): ViewSelection["pageFilters"] => ({
   ...pageFilters,
   [to]: { ...DEFAULT_FILTERS, ...pageFilters[to], computer: pageFilters[from]?.computer ?? "" },
 });
@@ -201,7 +202,10 @@ function loadView(): ViewSelection {
         ? parsed.monitorOrder : DEFAULT_VIEW.monitorOrder,
       usageMinutes: Number.isInteger(parsed.usageMinutes) ? boundRange("usage", parsed.usageMinutes!) : fullUsage,
       networkPeriod: parsed.networkPeriod! in NETWORK_PERIODS ? parsed.networkPeriod! : DEFAULT_VIEW.networkPeriod,
-      overview: { ...DEFAULT_VIEW.overview, ...(parsed.overview ?? {}) },
+      overview: {
+        ...DEFAULT_VIEW.overview, ...parsed.overview,
+        sort: ["Tokens", "Cost"].includes(parsed.overview?.sort ?? "") ? "Metric" : parsed.overview?.sort ?? DEFAULT_VIEW.overview.sort,
+      },
       sessionState: STATE_FILTERS.includes(parsed.sessionState!) ? parsed.sessionState! : DEFAULT_VIEW.sessionState,
       sessionOrder: { ...DEFAULT_VIEW.sessionOrder, ...(parsed.sessionOrder ?? {}) },
       sessionChart: { logarithmic: parsed.sessionChart?.logarithmic === true },
@@ -242,7 +246,7 @@ export interface AppContextValue {
   selectFilter: (key: keyof PageFilterState, value: string | number) => void;
   clearFilters: () => void;
   navigate: (target: PageId) => void;
-  openModels: (name?: string) => void;
+  openModels: (name?: string, agent?: string) => void;
   openSessionsForModel: (model: string, edges: [number, number]) => void;
   openSessionsForSpan: (from: PageId, span: Point, chartRange?: [number, number] | null) => void;
   openSessionsForLane: (app: string, project: string, sessionId: string, minutes: number) => void;
@@ -255,10 +259,9 @@ export interface AppContextValue {
   hostFatal: string | null;
   sources: Source[];
   collectorActive: boolean;
-  /** The check of all history files that runs, and for a few seconds after its end how it went. */
+  /** Keep the final calibration result briefly after completion. */
   calibration: Calibration | null;
   calibrating: boolean;
-  /** Goes to Settings, which shows the progress and the sources, and starts a check there. */
   openCalibration: () => void;
   hostAction: (op: string, data?: unknown) => Promise<boolean>;
   /** As the last reply told them. Empty while this one is alone. */
@@ -266,9 +269,9 @@ export interface AppContextValue {
   keepComputers: (found?: Computer[]) => void;
   /** Reads all of them for Settings. A failure keeps the list. */
   loadComputers: () => Promise<void>;
-  /** Asks for a page that can show one computer. A choice that is gone is cleared, and all of them answer. */
+  /** Clear vanished computer choices and retry across all computers. */
   readStatistics: <T extends Coverage>(command: "report" | "overview", scope: ScopePayload) => Promise<T>;
-  /** Up to when the numbers on screen are complete. Null for an answer that does not say it. */
+  /** Coverage cutoff, null when unreported. */
   scope: Scope | null;
   /** A one-time link from Overview. Account keys are not saved with the view. */
   usageFocus: string | null;
@@ -300,7 +303,7 @@ export interface AppContextValue {
   setProblem: (msg: string | null) => void;
   quitQuestion: QuitQuestion | null;
   setQuitQuestion: (question: QuitQuestion | null) => void;
-  /** Asks about each thing that it would stop, then quits. `agreed` is the last question with a yes. */
+  /** Confirm each interruption in order. `agreed` records the latest consent. */
   quit: (agreed?: QuitQuestion) => Promise<void>;
   /** Without bytes it still looks for the requests. */
   exporting: { bytes: number } | null;
@@ -646,15 +649,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
   );
 
   const openModels = useCallback(
-    (name?: string) => {
+    (name?: string, agent?: string) => {
       setDrillDown(null);
       updateView((prev) => ({
         ...prev,
         page: "model",
         modelRange: prev.overview.range,
         modelUnitemized: false,
-        modelPicked: name ? [name] : prev.modelPicked,
-        pageFilters: withComputer(prev, "overview", "model"),
+        modelPicked: name ? [name] : agent ? [] : prev.modelPicked,
+        pageFilters: agent || name ? {
+          ...prev.pageFilters,
+          model: { ...DEFAULT_FILTERS, computer: prev.pageFilters.overview?.computer ?? "", app: agent ?? "" },
+        } : withComputer(prev, "overview", "model"),
       }));
       refresh();
     },
@@ -821,7 +827,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
       try {
         await hostSend(op, data ?? {});
         if (op === "calibrate") updateView({ calibrated: true });
-        // These change what the pages read.
         if (["done", "undone", "answer"].includes(op)) refresh();
         return true;
       } catch (error) {
@@ -879,7 +884,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
     },
     [],
   );
-  // Another page tells when it was read itself.
   useEffect(() => reportFooter(NOTHING_READ), [page, reportFooter]);
 
   const openCapture = useCallback(
@@ -1042,8 +1046,8 @@ export function useApp(): AppContextValue {
   return ctx;
 }
 
-// Settings can stay mounted behind Capture. Re-read the actual registration when either the
-// panel or Windows Settings gives focus back, including when a write was still in flight.
+// Settings stays mounted behind Capture. Recheck registration on focus return, even after an in-flight
+// write.
 let changingStartup: Promise<void> | undefined;
 
 export function useAutostart(fail: (message: string) => void) {

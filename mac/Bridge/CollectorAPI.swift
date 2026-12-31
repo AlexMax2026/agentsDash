@@ -1,7 +1,6 @@
 import Foundation
 
-// A reading of the index, taken by a query process. The resident process reports whether the
-// collector is running.
+// The query process reads the index. Only the resident reports collector state.
 struct CollectorStatus: Decodable, Sendable, Equatable {
     let active: Bool
     var sources: [Source]?

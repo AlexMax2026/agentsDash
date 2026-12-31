@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
-import { ComputerPicker } from "../../shared/components/ComputerPicker";
+import { agentName } from "../../shared/rules";
 import { Segments } from "../../shared/components/Controls";
 import { tipOf, useTip } from "../../shared/components/TipLayer";
 import {
@@ -13,37 +13,38 @@ import {
 } from "../../shared/format";
 import { Icon } from "../../shared/icons";
 import { toneColor } from "../../shared/logos";
-import { useApp } from "../../shared/state";
-import type { OverviewReport, TierTokens } from "../../shared/types";
+import { OVERVIEW_LABELS, useApp, type OverviewSelection } from "../../shared/state";
+import type { OverviewReport, OverviewBand, OverviewDistribution } from "../../shared/types";
 import { PageLink } from "./PageLink";
-import { useSelection } from "./selection";
+import { METRICS, useSelection } from "./selection";
 
 type Range = OverviewReport["usage"]["ranges"][number];
 const SCALE =
-  "Widths use the square root of each token count, with a minimum width for small values. Percentages show actual shares.";
+  "Widths use a square root scale. A shared message can count toward multiple models but only once in the total.";
 
-export function OverviewModels({ ranges }: { ranges: Range[] }) {
+export function OverviewModels({ ranges, distributions }: { ranges: Range[]; distributions: OverviewDistribution[] }) {
   const { openModels } = useApp();
   const tip = useTip();
-  const [{ range: chosen }, select] = useSelection();
-  const range = ranges[RECENT_RANGES.indexOf(chosen)];
+  const [{ range: chosen, metric, grouping }, select] = useSelection();
+  const index = RECENT_RANGES.indexOf(chosen);
+  const range = ranges[index], distribution = distributions[index];
+  const title = grouping === "App" ? "Agents" : "Models";
   return (
-    <section className="cell models" aria-label="Models">
+    <section className="cell models" aria-label={title}>
       <div className="model-card">
         <div className="heading">
-          <PageLink title="Models" page="Model" open={() => openModels()} />
-          <span className="scale" aria-label="Square root scale" {...tip(() => tipOf("Tokens by model", [], SCALE))}>
+          <PageLink title={title} page="Model" open={() => openModels()} />
+          <span className="scale" aria-label="Square root scale" {...tip(() => tipOf(OVERVIEW_LABELS[metric] + " by " + title.toLowerCase(), [], SCALE))}>
             <span>Square root scale</span>
             <Icon name="info.circle" size={13} />
           </span>
-          <ComputerPicker />
           <span title={historyRangeTitle(chosen)}>
             <Segments label="Range" items={RECENT_RANGES} value={chosen} onChange={(range) => select({ range })} />
           </span>
         </div>
-        <Measures range={range} interval={chosen === "24h" ? "hour" : "day"} />
-        {range.tiers.length ? (
-          <Distribution key={chosen} tiers={range.tiers} open={openModels} />
+        <Measures range={range} distribution={distribution} metric={metric} interval={chosen === "24h" ? "hour" : "day"} />
+        {distribution.tiers.length ? (
+          <Distribution key={chosen} tiers={distribution.tiers} metric={metric} open={key => grouping === "App" ? openModels(undefined, key) : openModels(key)} />
         ) : (
           <div className="empty hint">No usage in this range</div>
         )}
@@ -52,7 +53,9 @@ export function OverviewModels({ ranges }: { ranges: Range[] }) {
   );
 }
 
-function Measures({ range: { total, trends }, interval }: { range: Range; interval: string }) {
+function Measures({ range: { total, trends }, distribution, metric, interval }: {
+  range: Range; distribution: OverviewDistribution; metric: OverviewSelection["metric"]; interval: string;
+}) {
   const tip = useTip();
   const { input, output, cached, tokens, bytes: [sent, received] } = total;
   const hit = input ? cached / input : null;
@@ -73,17 +76,21 @@ function Measures({ range: { total, trends }, interval }: { range: Range; interv
       </div>
     );
   };
+  const label = OVERVIEW_LABELS[metric], format = METRICS[metric].text;
+  const tokenFigure = measure(
+    "Tokens", compact(tokens),
+    ["Tokens", [["Input including cache", number(input)], ["Output", number(output)]], trend(trends.tokens, number)],
+    <Spark values={trends.tokens} ink={metric === "Data I/O" ? "var(--sky)" : "var(--mauve)"} />,
+  );
   return (
     <div className="measures">
-      {measure(
-        "Tokens",
-        compact(tokens),
-        ["Tokens", [["Input including cache", number(input)], ["Output", number(output)]], trend(trends.tokens, number)],
-        <Spark values={trends.tokens} ink="var(--mauve)" />,
+      {metric === "Tokens" ? tokenFigure : measure(
+        label, format(distribution.amount),
+        [label, [["Total", format(distribution.amount)]], trend(distribution.trend, format)],
+        <Spark values={distribution.trend} ink="var(--mauve)" />,
       )}
-      {measure(
-        "Data",
-        shortBytes(sent + received),
+      {metric === "Data I/O" ? tokenFigure : measure(
+        "Data", shortBytes(sent + received),
         ["Logged data", [["Sent to models", shortBytes(sent)], ["Received", shortBytes(received)]], trend(trends.data, shortBytes)],
         <Spark values={trends.data} ink="var(--sky)" />,
       )}
@@ -116,28 +123,28 @@ function Spark({ values, ink }: { values: number[]; ink: string }) {
 }
 
 /** Each bar and its label share a column, including when the smallest bars need scrolling. */
-function Distribution({ tiers, open }: { tiers: TierTokens[]; open: (model: string) => void }) {
+function Distribution({ tiers, metric, open }: { tiers: OverviewBand[]; metric: OverviewSelection["metric"]; open: (model: string) => void }) {
   const tip = useTip();
   return (
     <div className="breakdown">
       <div className="stack">
         {tiers.map((tier) => {
-          const title = tier.name || "Unknown";
-          const tokens = number(tier.tokens);
+          const title = agentName(tier.name) || "Unknown";
+          const amount = METRICS[metric].text(tier.amount);
           const share = tierPercentage(tier.share);
           return (
             <button
               key={tier.name}
               className="tier"
-              style={{ "--ink": toneColor(tier.tone), "--weight": Math.sqrt(tier.tokens) } as CSSProperties}
-              aria-label={`Open ${title} in Model. ${tokens} tokens, ${share}`}
+              style={{ "--ink": toneColor(tier.tone), "--weight": Math.sqrt(tier.amount) } as CSSProperties}
+              aria-label={`Open ${title} in Model. ${amount} ${OVERVIEW_LABELS[metric]}, ${share}`}
               onClick={() => open(tier.model)}
-              {...tip(() => tipOf(title, [["Tokens", tokens], ["Share of tokens", share]]))}
+              {...tip(() => tipOf(title, [[OVERVIEW_LABELS[metric], amount], ["Share", share]]))}
             >
               <span className="band" />
               <span className="key">
                 <b>{title}</b>
-                <span className="amount">{compact(tier.tokens)}</span>
+                <span className="amount">{amount}</span>
                 <span className="share">{share}</span>
               </span>
             </button>

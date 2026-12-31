@@ -1,5 +1,4 @@
-//! The events in the history. They are packed by session and day into segments, and everything a report
-//! adds up is kept beside them.
+//! Store segments and rollups by session and day.
 //!
 //! ```text
 //! write   Event -> dims -> Fact -> link -> segment + rollup + identity

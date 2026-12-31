@@ -1,5 +1,4 @@
-// What every listed session does, as `agentsdash live` reports it. Times are in
-// milliseconds, and something that still runs has no end.
+// Times are in milliseconds. Running steps have a null end.
 struct LiveReport: Decodable, Sendable {
     let active, needsRestart: Bool
     let heartbeat: Int
@@ -8,14 +7,13 @@ struct LiveReport: Decodable, Sendable {
     var minutes: Int { (now - start) / 60_000 }
     // Sessions that need the user. Nil while nothing is known about now.
     let needs: Int?
-    // In the order of the page.
     var lanes: [Lane]
-    // All sessions together. Nil when the report was asked for without bars.
+    // All sessions combined. Nil without bars.
     var time: LiveTime?
-    // What all of them used on the time axis. Nil when the report was asked for without bars.
+    // Nil without bars.
     var usage: Usage?
     let columns: [Column]
-    // Events that the numbers miss. Only there when there are any.
+    // Omitted when no events are missing.
     let lost: Int?
     let pricing: Pricing?
     var liveWords: Bool?
@@ -39,7 +37,7 @@ struct LiveReport: Decodable, Sendable {
         var asOf: Int?
         // The helper heard nothing of its computer for a minute, or was told that agentsDash ends there.
         var stale, closed: Bool?
-        // What to add to a moment on its computer, whose clock is wrong or ahead of this one.
+        // Clock offset added to remote timestamps.
         var shift: Int?
         // This version does not know the step that its computer names.
         var needsUpdate: Bool?
@@ -48,11 +46,10 @@ struct LiveReport: Decodable, Sendable {
         fileprivate(set) var told: Int?
         var remote: Bool { origin?.here == false }
         var outdated: Bool { remote && stale == true }
-        // The last turn.
         var turn: Span?
         // Subagents that still run.
         let running: Int
-        // Nil when the report was asked for without bars.
+        // Nil without bars.
         var timeline: Timeline?
         var id: String { app + "/" + thread }
         var prompts: [Prompt] { timeline?.prompts ?? [] }
@@ -60,26 +57,24 @@ struct LiveReport: Decodable, Sendable {
     }
 
     struct Timeline: Decodable, Sendable {
-        // agy has one time for a whole answer, so its parts share that time by their length.
+        // agy reports a single duration, apportioned by part length.
         let estimated: Bool
-        // Usage since the session started, subagents included. Unpriced responses have no list price.
+        // Session totals include subagents.
         let tokens, unpriced: Int
         let usd: Double
         var prompts: [Prompt]
-        // The turns on the time axis. The first one can have ended before, and there is none while
-        // nothing but subagents ran.
+        // The first turn may predate the axis. Subagent-only work has no turns.
         var turns: [Turn]
         var cells: [Cell]
         // When a call of the session itself failed.
         var failures: [Int]
         // Since when it is your turn or the session is in error.
         var rest: Int?
-        // The names of the subagents that run or did something on the time axis.
+        // Subagents active on this axis.
         let subagents: [String]
-        // From when to when each of them worked.
         var crew: [Span]
         var tips: [Tip]
-        // Nil unless the report was asked for with this row open.
+        // Nil unless the row was requested open.
         var detail: Detail?
     }
 
@@ -94,7 +89,6 @@ struct LiveReport: Decodable, Sendable {
     struct Line: Decodable, Sendable {
         // Milliseconds on the time axis.
         let time: Int
-        // Set where something goes on now.
         var state: LaneState?
         var tips: [Tip]
     }
@@ -109,12 +103,11 @@ struct LiveReport: Decodable, Sendable {
         var failures: [Int]
     }
 
-    // What the pointer reads between two moments. The last one counts until there is a new report.
+    // The last interval remains current until the next report.
     struct Tip: Decodable, Sendable {
         var from: Int
         var to: Int?
-        // The time it is about. No start when that is older than the turns in the report, and no end
-        // while it goes on.
+        // Omit starts before retained turns and ends for running steps.
         var start, end: Int?
         // Set for a single step.
         let wait: Wait?
@@ -134,14 +127,11 @@ struct LiveReport: Decodable, Sendable {
         let split: [Int]
     }
 
-    // What a session waits for while it works, one thing at any moment. The last kind that the helper
-    // reports is this Mac. The others are the server.
+    // One wait at a time. The last kind is local and all others are server-side.
     enum Wait: Int, Decodable, Sendable {
-        // Nothing shows yet.
         case think
         // Commands and replies.
         case write
-        // Changes to files.
         case edit
         case run
         // An answer in progress. The transcript tells its parts once it is complete.
@@ -169,7 +159,6 @@ extension LiveReport {
     struct Cell: Decodable, Sendable {
         var start: Int
         var end: Int?
-        // How much of the height each kind gets.
         let share: WaitTime
 
         init(from decoder: Decoder) throws {
@@ -222,13 +211,12 @@ extension LiveReport {
 
         struct Amounts: Decodable, Sendable {
             let total: Double
-            // Medians of the past week for a time as long: one column, and all of them together.
+            // Past-week medians for a column and the full range.
             let usual: Level?
             // The most that one session has used since it started.
             let largest: Double
             // Responses that used tokens but have no price.
             let unpriced: Int
-            // The top of the chart.
             let top: Double
             // Every model on the axis, in a fixed order.
             let models: [Model]
@@ -249,7 +237,7 @@ extension LiveReport {
             let parts: [Part]
         }
 
-        // What one model used in a column, with the model by its place in the list.
+        // Model references index into the ordered list.
         struct Part: Decodable, Sendable {
             let model: Int
             let value: Double
@@ -269,7 +257,6 @@ extension WaitTime {
         get { self[wait.rawValue] }
         set { self[wait.rawValue] = newValue }
     }
-    // The model has the request. All of this happens on the server.
     var server: Double { self[.think] + self[.write] + self[.edit] + self[.answer] }
 
     init(thousandths row: inout UnkeyedDecodingContainer) throws {
@@ -300,8 +287,7 @@ extension LiveReport {
     }
 }
 
-// The clocks of two computers differ. The helper tells moments of another one by the clock there, and
-// everything in the apps counts by the clock here.
+// Convert remote timestamps to local time before display.
 extension LiveReport {
     mutating func useOwnClock() {
         for i in lanes.indices { lanes[i].useOwnClock() }

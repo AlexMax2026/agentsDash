@@ -8,7 +8,6 @@ struct EvalConfig: Codable, Equatable, Sendable {
     var inputPrice, outputPrice, usd: Double?
     var usesPublicBank: Bool { tier == "Dubias" }
     var allowsVision: Bool { tier == "Standard" || tier == "Deep" }
-    // Clients that run a test under the sign-in they already have.
     static let clients = ["Claude Code", "Codex CLI"]
     var signedIn: Bool { Self.clients.contains(entry) }
     var route: String {
@@ -59,7 +58,6 @@ struct EvalClients: Decodable, Sendable {
 struct EvalRequest: Encodable, Equatable, Sendable {
     var config: EvalConfig?
     var id, holdout, parent: Int?
-    // A run of another computer. Its number there says nothing here.
     var sharedId: String?
     var ticket, key: String?
     var confirm, unknownPrice, trusted: Bool?
@@ -114,7 +112,6 @@ struct EvalIndex: Decodable, Equatable, Sendable {
         let threshold, calibration: Double
         let needsRecalibration: Int?
         let thresholds: [String: Double]?
-        // Only of a reference that another computer has.
         var origin: SessionOrigin?
     }
     var runs: [EvalRun]

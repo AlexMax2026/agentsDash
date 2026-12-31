@@ -1,7 +1,6 @@
 import SwiftUI
 
-// Only the axis and its toolbar title follow the gesture. Commit once so the helper and
-// saved preferences never have to keep up with every movement of the pointer.
+// Preview only the axis and title during gestures. Commit one query and preference update at the end.
 @MainActor @Observable
 final class TimelineZoom {
     private let page: Page
@@ -58,8 +57,7 @@ final class TimelineZoom {
     }
 }
 
-// Scrolling always moves the page. A mouse cannot pinch, so ⌘ turns its wheel into a zoom.
-// SwiftUI hands wheel events to the list first, so observe them for just this window's timeline.
+// SwiftUI gives wheel events to the list first. Intercept ⌘-wheel only over this window's timeline.
 struct TimelineWheel: NSViewRepresentable {
     let zoom: (Double, Bool) -> Void
 

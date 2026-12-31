@@ -1,6 +1,5 @@
-//! Exposes the history through the Snapshot contract of the reports.
-//! Queries keep the main database read-only. Only hot sessions need a private
-//! in-memory overlay. The two block columns are projected independently.
+//! Read-only snapshots use private in-memory overlays only for hot sessions and project block
+//! columns independently.
 mod combined;
 pub(crate) mod observations;
 use super::{
@@ -291,9 +290,8 @@ fn ready(db: &Connection) -> Result<bool> {
     Ok(true)
 }
 
-// A wide read holds several independent SQLite transactions. Workers may
-// reuse only the leader's in-memory rows for the same committed state.
-// Folding advances the boundary without changing the report revision.
+// Wide readers may share the leader's in-memory rows only at the same committed state. Folding
+// moves the boundary without changing the report revision.
 fn reuse(db: &Connection, leader: &Connection) -> Result<bool> {
     let stamp = |conn: &Connection| {
         conn.query_row(

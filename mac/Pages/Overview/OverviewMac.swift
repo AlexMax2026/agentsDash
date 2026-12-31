@@ -1,7 +1,6 @@
 import SwiftUI
 
-// The sampler delivers about twelve readings per minute. Moving the cursor only updates the
-// readouts and marks. It does not regroup the samples or recalculate hourly peaks.
+// Cache minute groups and peaks across cursor moves. The sampler sends about 12 readings per minute.
 struct OverviewMac: View {
     @ObservedObject var store: MacStore
     @ObservedObject var helper: PowerHelper
@@ -22,7 +21,7 @@ struct OverviewMac: View {
     }
 }
 
-// What the user can do in Settings to see watts per agent. Nil once they work, or on a copy that cannot ask.
+// Nil once per-agent watts work or this copy cannot request approval.
 enum PowerSetup: String {
     case allow = "Allow", approve = "Approve", repair = "Repair"
 
@@ -68,7 +67,7 @@ private struct MacPanels: View {
     var body: some View {
         HStack(spacing: 0) {
             panel {
-                gauge("CPU", value: minute.map { percent($0.cpu) }, share: minute?.cpu, scale: .processor)
+                gauge("CPU", value: minute.map { percent($0.cpu) }, share: minute?.cpu, scale: .processor, subtitle: "Local")
                     .tip(tip) { cpuTip }
                 gauge("GPU", value: sample?.gpu.map(percent), share: sample?.gpu, scale: .processor,
                       subtitle: sample?.gpuMemory.map(gigabytes))

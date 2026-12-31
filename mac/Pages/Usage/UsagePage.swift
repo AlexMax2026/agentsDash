@@ -174,7 +174,6 @@ struct UsagePage: View {
     }
 }
 
-// Explains line styles and bars; the charts name each line themselves.
 struct LimitKey: View {
     let unit: UsageUnit
     let period: String

@@ -33,7 +33,7 @@ export function Sources() {
 
 function ComputerSources({ name, rows }: { name?: string; rows: { source: Source; index: number }[] }) {
   const sources = rows.map(row => row.source);
-  // Every client of one comparison has the same time. An older one means that it told no totals.
+  // Older timestamps identify clients with no totals in the latest comparison.
   const latest = Math.max(0, ...sources.map(({ compared }) => compared?.time ?? 0));
   const gaps = sources.filter(({ compared }) => compared && compared.missing > 0).map(({ app }) => agentName(app));
   const firstIssue = sources.findIndex(({ compared, failures, vaultGaps }) => compared?.missing || failures || vaultGaps);

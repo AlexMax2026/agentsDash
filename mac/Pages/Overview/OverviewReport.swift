@@ -4,9 +4,7 @@ struct OverviewScope: Encodable, Sendable {
     let prices = true
     // Where each of HistoryRange.recent starts. All of them end now.
     let ranges: [Int]
-    // Boundaries of the bars.
     let days, hours, month: [Int]
-    // As in Scope.
     let computer: String
 
     init(at now: Date, computer: String = "") {
@@ -18,20 +16,42 @@ struct OverviewScope: Encodable, Sendable {
     }
 }
 
-// What `agentsdash overview` reports. Pairs hold what was sent to the model, then what came from it.
+// Pairs are ordered input, then output.
 struct OverviewReport: Decodable, Sendable {
     let active, needsRestart: Bool
     // Nothing is known about the time between `seen` and `now`.
     let heartbeat, now, seen: Int
     let pace: OverviewPace
-    // By app. Codex tells in its transcripts, and is missing when none of them has a limit. The others
-    // are missing until they were asked once.
+    let activity: Activity
+
+    struct Activity: Decodable, Sendable {
+        let models, apps: Choices
+        subscript(selection: OverviewSelection) -> Focus {
+            let choices = selection.grouping == .model ? models : apps
+            return switch selection.metric {
+            case .tokens: choices.tokens
+            case .cost: choices.cost
+            case .requests: choices.requests
+            case .data: choices.data
+            }
+        }
+    }
+    struct Choices: Decodable, Sendable { let tokens, cost, requests, data: Focus }
+    struct Focus: Decodable, Sendable {
+        let pace: OverviewPace
+        let ranges: [Distribution]
+    }
+    struct Distribution: Decodable, Sendable {
+        let amount: Double
+        let trend: [Double]
+        let tiers: [OverviewBand]
+    }
+    // Codex needs a transcript with limits. Other apps need one successful query.
     let limits: [String: ClientLimits]
     let usage: Usage
-    // Events that the numbers miss. Only there when there are any.
+    // Omitted when no events are missing.
     let lost: Int?
     let pricing: Pricing?
-    // As in Report.
     let computers: [Computer]?
     var scope: ReportScope?
     // Computers whose latest minutes `pace` does not have yet.
@@ -88,7 +108,6 @@ struct OverviewReport: Decodable, Sendable {
 
     struct Range: Decodable, Sendable {
         let total: Total
-        let tiers: [TierTokens]
         let trends: Trends
 
         struct Trends: Decodable, Sendable {
@@ -104,14 +123,21 @@ struct OverviewReport: Decodable, Sendable {
 
     struct Session: Decodable, Identifiable, Sendable {
         let app, thread, project, status: String
-        let last, minutes, tokens, subagents, running: Int
+        let last, minutes, tokens, messages, bytes, subagents, running: Int
+        func amount(_ metric: OverviewSelection.Metric) -> Double {
+            switch metric {
+            case .tokens: Double(tokens)
+            case .cost: usd
+            case .requests: Double(messages)
+            case .data: Double(bytes)
+            }
+        }
         let usd: Double
         // Zero needs the user most.
         let urgency: Int
         var origins: [SessionOrigin]
         var title: String?
         var asOf: Int?
-        // As in SessionRow.
         var state: String
         var id: String { app + "/" + thread }
     }
@@ -123,14 +149,23 @@ struct OverviewSelection: Codable, Equatable {
         case tokens = "Tokens", cost = "Cost", requests = "Request I/O", data = "Data I/O"
     }
     enum Sort: String, Codable, CaseIterable {
-        case status = "Status", recent = "Recent", cost = "Cost", tokens = "Tokens", time = "Time"
+        case status = "Status", recent = "Recent", time = "Time", metric = "Metric"
+
+        init(from decoder: Decoder) throws {
+            let container = try decoder.singleValueContainer()
+            let key = try container.decode(String.self)
+            if key == "Cost" || key == "Tokens" { self = .metric; return }
+            guard let sort = Self(rawValue: key) else {
+                throw DecodingError.dataCorruptedError(in: container, debugDescription: "Unknown session order")
+            }
+            self = sort
+        }
     }
 
-    // One of HistoryRange.recent.
     var range = HistoryRange.week
     var grouping = Grouping.model
     var metric = Metric.tokens
-    private(set) var sort = Sort.status
+    private(set) var sort = Sort.recent
     private(set) var ascending = false
     // One of `states`. Nil lists every session.
     var state: String?
@@ -148,8 +183,7 @@ struct OverviewSelection: Codable, Equatable {
             return switch sort {
             case .status: first(-Double(a.urgency), -Double(b.urgency))
             case .recent: a.last > b.last
-            case .cost: first(a.usd, b.usd)
-            case .tokens: first(Double(a.tokens), Double(b.tokens))
+            case .metric: first(a.amount(metric), b.amount(metric))
             case .time: first(Double(a.minutes), Double(b.minutes))
             }
         }
@@ -157,14 +191,13 @@ struct OverviewSelection: Codable, Equatable {
     }
 }
 
-// Largest token total first. The link opens the most used version of the tier.
-struct TierTokens: Decodable, Identifiable, Sendable {
+struct OverviewBand: Decodable, Identifiable, Sendable {
     let name, model: String
     let tone: SeriesTone
-    let tokens: Int
+    let amount: Double
     let share: Double
     var id: String { name }
-    var title: String { name.known }
+    var title: String { agentName(name).known }
     var percentage: String {
         if share == 1 { return "100%" }
         if share >= 0.9995 { return ">99.9%" }
@@ -173,7 +206,7 @@ struct TierTokens: Decodable, Identifiable, Sendable {
     }
 }
 
-// The bars of one chart. Input and output share a slot, above and below zero.
+// Input and output share a slot on opposite sides of zero.
 struct OverviewBars {
     struct Chart: Decodable, Sendable {
         struct Row: Decodable, Sendable {

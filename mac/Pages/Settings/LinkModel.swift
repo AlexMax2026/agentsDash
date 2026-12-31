@@ -8,7 +8,7 @@ struct LinkStatements: Decodable, Equatable {
     let name: String?
     let backup: HostState.Connection.Backup
 
-    // One choice for all computers, so another pairing starts with the current one. The first pairing proposes it.
+    // The first pairing proposes the shared preference for all computers.
     var sharesSteps: Bool { liveWords ?? peers.isEmpty }
 }
 

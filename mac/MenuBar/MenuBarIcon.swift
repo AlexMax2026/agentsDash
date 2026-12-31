@@ -1,6 +1,5 @@
 import AppKit
 
-// The logo is always visible. A symbol follows it when monitoring is not simply running.
 @MainActor
 enum MenuBarIcon {
     private static let logo: NSImage = {

@@ -1,4 +1,4 @@
-//! Integers, columns and compressed blocks. Knows nothing about events or SQLite.
+//! Event-independent binary format.
 //!
 //! ```text
 //! block = format byte | checksum, 4 bytes | raw length | one zstd frame
@@ -19,7 +19,7 @@ const MAX_RAW: usize = 64 << 20;
 const CHECKSUM: usize = 4;
 const HEAD: usize = 1 + CHECKSUM;
 
-/// What a stored value is. The numbers go into its checksum, so append only.
+/// Checksums include these numbers. Append only.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[repr(u8)]
 pub enum Role {
@@ -174,7 +174,7 @@ impl<'a> Reader<'a> {
         }
     }
 
-    /// Nothing is left to read. True from the start for a column that was not recorded.
+    /// An omitted column starts empty.
     pub fn is_empty(&self) -> bool {
         self.bytes.is_empty()
     }
@@ -409,9 +409,8 @@ impl Unpacker {
         })
     }
 
-    /// Checks and decompresses `block`, or copies the raw columns that a reader of the history projects,
-    /// into `raw`, a buffer that the caller reuses. A block that
-    /// was packed with another seal is damaged.
+    /// Reuse `raw` for verified decompression or projected columns. Reject blocks packed with a
+    /// different seal.
     pub fn unpack<'a>(
         &mut self,
         seal: Seal,

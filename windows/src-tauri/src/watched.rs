@@ -1,11 +1,9 @@
-//! What the user can see in the window. The host passes it on to paired computers, which answer sooner meanwhile.
+//! Paired computers respond faster while the window is visible.
 use serde_json::{Value, json};
 
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Watched {
-    /// The window is on screen. Closing and minimizing hide it.
     page: bool,
-    /// The session that the Sessions page shows, by its ID in the session list.
     session: Option<String>,
 }
 
@@ -17,7 +15,6 @@ impl Watched {
         (after != before).then_some(after)
     }
 
-    /// A hidden window shows no session either.
     fn message(&self) -> Value {
         match &self.session {
             Some(session) if self.page => json!({ "page": true, "session": session }),

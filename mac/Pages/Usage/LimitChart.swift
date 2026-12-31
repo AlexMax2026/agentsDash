@@ -1,13 +1,5 @@
 import SwiftUI
 
-// What is left of each limit and what was used over the same interval.
-//
-//     dates      Now, Resets, Full reset
-//     curves     100% to 0%, with a mark for each line at Now
-//     time       dates or times just below the 0% line
-//     drops      of the 7d limit, by interval
-//     bars       until now
-//     amounts    by interval
 struct LimitChart: View {
     let agent: LimitsReport.Agent
     let report: LimitsReport
@@ -133,7 +125,7 @@ struct LimitChart: View {
         return parts.joined(separator: ". ")
     }
 
-    // Keeps texts in a row apart, in the order given and as close to their places as they fit.
+    // Prevent label collisions without changing order.
     static func spread(
         _ places: [CGFloat], sizes: [CGFloat], gap: CGFloat = 0, in range: ClosedRange<CGFloat>
     ) -> [CGFloat] {
@@ -159,7 +151,6 @@ struct LimitChart: View {
         let used: Double
     }
 
-    // From the most to the least left. A limit without a line has no mark.
     var marks: [Mark] {
         let lines = (agent.main + agent.short + agent.some).filter(\.current)
         let main = agent.left.first(where: \.main)?.models ?? ""
@@ -218,7 +209,6 @@ struct LimitChart: View {
             put(words("\(Int(100 - used))%"), plan.left - 6, plan.y(used), .trailing)
         }
 
-        // Nothing is known about tokens after Now.
         context.fill(Path(roundedRect: plan.strip, cornerRadius: 4), with: .color(primaryInk.opacity(0.07)))
         let barTop = plan.drops.maxY
         let used = CGRect(x: plan.left, y: barTop, width: now - plan.left, height: plan.bottom - barTop)
@@ -276,7 +266,6 @@ struct LimitChart: View {
         for limit in agent.some { draw(limit, someLimit, 2, plan, in: lines) }
         for limit in agent.main { draw(limit, primaryInk, 3, plan, in: lines) }
 
-        // The names of the dates share a row above the chart. Now stays over its line.
         var dates = agent.credits.compactMap { credit in credit.expires.map { (time: $0, name: credit.title, color: gold) } }
             .filter { $0.time > report.now && $0.time <= axis.end }
         if let resets = agent.left.first(where: \.main)?.resets, resets > report.now {

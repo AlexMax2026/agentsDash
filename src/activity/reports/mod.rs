@@ -1,5 +1,4 @@
-//! The pages of the app over the event store in `history::store`. Calendar boundaries come from the
-//! display calendar, so that local days of 23 or 25 hours remain distinct.
+//! Use display-calendar boundaries to preserve 23- and 25-hour days.
 //!
 //! ```text
 //! Scope -> Snapshot --parts-------------> Report -> JSON     totals, bars, sessions, evidence
@@ -236,7 +235,7 @@ impl Subagents {
     }
 }
 
-/// Everything that a report adds up. Threads fill one each and join them.
+/// Each worker accumulates a partial report before merging.
 struct Report<'a> {
     scope: &'a Scope,
     /// Where the interval begins that ends with the range and overlaps the others.
@@ -586,7 +585,7 @@ fn build(
     Ok(result)
 }
 
-/// How many families the sessions form, and how many subagents these have, as a list counts them.
+/// Count session families and subagents using the list's grouping rules.
 fn families(snapshot: &Snapshot, read: &BTreeMap<u32, Session>) -> Result<(usize, usize)> {
     let mut known = Vec::with_capacity(read.len());
     for &id in read.keys() {
@@ -663,7 +662,7 @@ impl Report<'_> {
     }
 }
 
-/// How clients named the models that answered. Evidence without a response says nothing.
+/// Only responses supply model identity evidence.
 fn signals(snapshot: &Snapshot, evidence: HashMap<[u32; 7], Bucket>) -> Result<Vec<Value>> {
     let mut rows = BTreeMap::new();
     for (key, stats) in evidence {

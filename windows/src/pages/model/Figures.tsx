@@ -17,7 +17,7 @@ interface Total {
   joined: boolean;
 }
 
-/** `shared` tells what the rows of several models have in common. The sum counts that once. */
+/** Count messages shared across model rows once. */
 function totalOf(rows: Stats[], models: string[] = [], shared: SharedUsage[] = []): Total {
   const sum = (value: (stats: Stats) => number | null | undefined) =>
     rows.reduce((total, stats) => total + (value(stats) ?? 0), 0);

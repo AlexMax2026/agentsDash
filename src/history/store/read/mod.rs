@@ -1,5 +1,4 @@
-//! Queries over the event store. A page opens one `Snapshot`, says which events it wants with a
-//! `Selection`, and gets sums or events. It never runs SQL and never writes.
+//! Pages query a read-only snapshot through selections without issuing SQL.
 //!
 //! ```text
 //! Snapshot::open -> select(Filter) -> Selection
@@ -12,33 +11,28 @@
 //!   numbers               events by key, for other databases, which keep keys and never numbers
 //! ```
 //!
-//! **Computers.** `open` and `open_wide` read this computer alone. `open_for` reads the history of the
-//! computers that a `Reach` selects, and an event has the same number whichever these are.
+//! **Computers.** `open` and `open_wide` are local. `open_for` uses `Reach`. Event numbers are
+//! stable across selections.
 //!
-//! **Snapshot.** One read transaction, so everything read through it belongs to one `revision`.
-//! A file that does not exist reads as an empty store. Lookups of names, profiles and sessions are
-//! remembered. All methods take `&self`, and a visitor may call any of them.
+//! **Snapshot.** One read transaction pins one `revision`. Missing files read as empty stores.
+//! Name, profile and session lookups are cached. Visitors may call any method through `&self`.
 //!
-//! **Selection.** An event is selected when any profile that it counts toward fits the filter.
-//! Project, app and window come from the event itself, model and evidence from the responses.
+//! **Selection.** Any matching profile selects the event. Project, app and window come from
+//! the event, model and evidence from responses.
 //!
-//! **Parts.** `parts` is the only place that decides between sums and segments. The caller gives
-//! ascending `cuts`, whose first and last value are the range, and gets each selected event in
-//! exactly one `Part`. No part reaches across a cut or a quarter hour, so its first event tells in
-//! which bar it belongs. The rules of adding up:
-//! - A total takes each part once. A split by model, effort or evidence takes it once for each
-//!   different value among `Part::profiles`.
-//! - The first token and the speed describe a whole turn. Leave them out of a split in which the
-//!   part has more than one value. When the filter hides one of its profiles, they are gone.
-//! - Sessions, models and minutes are sets. A session or minute can come in several parts.
-//! - A response has one profile. When the sums cannot tell its price, ask `usages` for the part.
+//! **Parts.** Only `parts` chooses between sums and segments. Ascending `cuts` bound the range.
+//! Each selected event belongs to one part. Parts never cross cuts or quarter hours, so the first
+//! event determines the bar.
+//! - Count each part once overall and once per distinct model, effort or evidence value in a split.
+//! - Omit whole-turn first-token and speed metrics when split values differ or a profile is hidden.
+//! - Deduplicate sessions, models and minutes across parts.
+//! - Each response has one profile. Use `usages` when sums cannot determine its price.
 //!
-//! **Long ranges.** `open_wide` opens a snapshot with helpers on the same revision, and `spread`
-//! shares the days among them. Use both for reports that need every event of a long range, or with
-//! `spread_parts` all of its sums.
+//! **Long ranges.** `open_wide` pins helpers to one revision. Distribute days with `spread` for
+//! events or `spread_parts` for sums.
 //!
-//! **Damage.** A segment or a row of sums that cannot be read is skipped, and `lost` counts its
-//! events. Pages report that number. The writer repairs what another place still has, see `mend`.
+//! **Damage.** Skip unreadable segments and sums. Pages report their event count from `lost`.
+//! The writer recovers available copies through `mend`.
 mod books;
 mod events;
 mod hints;
@@ -90,7 +84,7 @@ use std::{
 const THREADS: usize = 4;
 /// Groups of days for each thread. Small ones, because recent days hold more than old ones.
 const GROUPS: usize = 16;
-/// How often `open_wide` tries to get them all on one revision.
+/// Attempts to align all wide readers on one revision.
 const ATTEMPTS: usize = 3;
 /// After this many single lookups it is faster to read every profile at once.
 const LOOKUPS: usize = 64;
@@ -546,7 +540,7 @@ fn key(day: u32, session: u32) -> Result<i64> {
     .pack()
 }
 
-/// The rows of one session on one day, as a range of numbers with its last one included.
+/// Inclusive row range for one session and UTC day.
 fn keys(day: u32, session: u32) -> Result<[i64; 2]> {
     let first = key(day, session)?;
     Ok([first, first + EventId::LAST])

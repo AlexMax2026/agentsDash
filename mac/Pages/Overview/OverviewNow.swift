@@ -1,6 +1,6 @@
 import SwiftUI
 
-// What is left of each subscription. The fill is what is left, and the tick is the time before the reset.
+// Fill shows remaining allowance. The tick shows time until reset.
 struct OverviewLimits: View {
     let limits: [String: ClientLimits]
     // Empty while only this Mac is known.
@@ -12,13 +12,11 @@ struct OverviewLimits: View {
     var otherAccounts: [OverviewReport.OtherAccount] = []
     var showAccount: ((String) -> Void)?
 
-    // Three bars side by side. Smaller text and gaps keep every name and percentage whole in a small window.
     struct Columns {
         let small: Bool
         let inset, gap, period, named: CGFloat
         var nameSize: CGFloat { small ? 11 : 11.5 }
         var shareSize: CGFloat { small ? 11 : 12.5 }
-        // Between a name and its percentage.
         var space: CGFloat { small ? 1 : 3 }
 
         init(available: CGFloat, margin: CGFloat, gap most: CGFloat) {
@@ -44,6 +42,7 @@ struct OverviewLimits: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
                 Text("Usage").font(.system(size: 14, weight: .semibold))
+                Text("Account").hintLabel()
                 Spacer()
                 Text("% left").hintLabel()
             }.frame(height: 27).padding(.horizontal, margin)
@@ -187,6 +186,21 @@ struct OverviewLimits: View {
 
 struct OverviewLive: View {
     let report: OverviewReport
+    let selection: OverviewSelection
+    private var unit: String {
+        switch selection.metric {
+        case .tokens: " tok/min"
+        case .requests: " msg/min"
+        case .cost, .data: "/min"
+        }
+    }
+    private func rateText(_ value: Double) -> String {
+        if selection.metric == .requests && value.truncatingRemainder(dividingBy: 1) != 0 {
+            return value.formatted(.number.precision(.fractionLength(1)))
+        }
+        return selection.metric.text(value)
+    }
+    private func perMinute(_ value: Double) -> String { rateText(value) + unit }
     let tip: HoverTip
     @ObservedObject var cursor: HourCursor
     let margin: CGFloat
@@ -196,7 +210,7 @@ struct OverviewLive: View {
     private var point: Int { cursor.point ?? (OverviewPace.points - 1) }
 
     var body: some View {
-        let pace = report.pace
+        let pace = report.activity[selection].pace
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 10) {
                 PageLink(title: "Live", page: .monitor, open: open)
@@ -227,8 +241,8 @@ struct OverviewLive: View {
                     }.contentShape(Rectangle())
                 }.buttonStyle(.plain)
                     .hourTip(tip, cursor, pointAt: plan.point, origin: origin) { content(pace, $0) }
-                    .accessibilityLabel("Tokens per minute over the last hour. Open Monitor.")
-                    .accessibilityValue(pace.now.map(tokenRate) ?? "Unknown")
+                    .accessibilityLabel("\(selection.metric.title) per minute over the last hour. Open Monitor.")
+                    .accessibilityValue(pace.now.map(perMinute) ?? "Unknown")
             }
         }.padding(.leading, 19).padding(.trailing, max(8, 2 * margin - 19)).padding(.top, 11).padding(.bottom, 8)
     }
@@ -236,7 +250,7 @@ struct OverviewLive: View {
     // Reserve two rows even on a busy machine. The overflow lists every remaining model.
     private func legend(_ pace: OverviewPace) -> some View {
         let narrow = margin < 19
-        let columns = Array(repeating: GridItem(.flexible(minimum: 0), spacing: narrow ? 10 : 16), count: 2)
+        let columns = Array(repeating: GridItem(.flexible(minimum: 0), spacing: narrow ? 10 : 16), count: pace.lines.count <= 2 ? 1 : 2)
         let shown = pace.lines.count > 4 ? 3 : pace.lines.count
         return LazyVGrid(columns: columns, alignment: .leading, spacing: 2) {
             ForEach(pace.lines.prefix(shown)) { item in
@@ -244,7 +258,7 @@ struct OverviewLive: View {
                     Circle().fill(item.series.tone.color).frame(width: narrow ? 6 : 8, height: narrow ? 6 : 8)
                     Text(item.series.name).lineLimit(1)
                     Spacer(minLength: 0)
-                    Text(point < pace.known ? compact(Int(item.values[point].rounded()), digits: 3) : "—")
+                    Text(point < pace.known ? rateText(item.values[point]) : "—")
                         .fontWeight(.semibold).monospacedDigit().foregroundStyle(secondaryInk).fixedSize()
                 }.frame(height: 14).help(item.id.known)
             }
@@ -252,8 +266,8 @@ struct OverviewLive: View {
                 Text("+\(pace.lines.count - shown) more").foregroundStyle(secondaryInk)
                     .frame(maxWidth: .infinity, alignment: .leading).frame(height: 14)
                     .tip(tip) {
-                        .init("More models", pace.lines.dropFirst(shown).map {
-                            ($0.series.name, point < pace.known ? tokenRate($0.values[point]) : "Unknown")
+                        .init("More groups", pace.lines.dropFirst(shown).map {
+                            ($0.series.name, point < pace.known ? perMinute($0.values[point]) : "Unknown")
                         })
                     }
             }
@@ -261,19 +275,19 @@ struct OverviewLive: View {
     }
 
     private func rate(_ pace: OverviewPace) -> some View {
-        let value = point < pace.known ? compact(Int(pace.totals[point].rounded()), digits: 3) : "—"
-        let unit = Text(" tok/min").font(.system(size: 11.5, weight: .medium)).foregroundStyle(secondaryInk)
+        let value = point < pace.known ? rateText(pace.totals[point]) : "—"
+        let unit = Text(self.unit).font(.system(size: 11.5, weight: .medium)).foregroundStyle(secondaryInk)
         return Text("\(Text(value))\(unit)").font(.system(size: 14, weight: .semibold)).monospacedDigit().fixedSize()
-            .help(pace.now != nil ? "All models, average of the last 2 minutes"
+            .help(pace.now != nil ? "Average of the last 2 minutes"
                 : report.seen == 0 ? "No usage recorded yet"
-                : "Unknown since \(clockTime(report.seen, seconds: false)), when the collector last answered")
+                : "Data available through \(clockTime(report.seen, seconds: false))")
     }
 
     private func content(_ pace: OverviewPace, _ point: Int) -> HoverTip.Content {
         let time = clockTime(pace.time(point), seconds: false)
         guard point < pace.known else { return .init(time, [("Usage", "Unknown")]) }
         let rows = pace.lines.map { ($0.series.name, $0.values[point]) }.sorted { $0.1 > $1.1 }
-        return .init(time, [("All models", tokenRate(pace.totals[point]))] + rows.map { ($0, tokenRate($1)) })
+        return .init(time, [("Total", perMinute(pace.totals[point]))] + rows.map { ($0, perMinute($1)) })
     }
 
     private func draw(_ pace: OverviewPace, _ plan: HourPlot, in context: GraphicsContext) {
@@ -295,7 +309,7 @@ struct OverviewLive: View {
                              with: .color(color))
             }
         }
-        if let peak = pace.peak { plan.drawPeak(peak.label, at: peak.point, in: context) }
+        if let peak = pace.peak { plan.drawPeak(rateText(peak.value), at: peak.point, in: context) }
         plan.drawCursor(cursor.point, in: context)
         if let selected = cursor.point, selected < pace.known {
             for item in pace.lines where item.values[selected] > 0 {

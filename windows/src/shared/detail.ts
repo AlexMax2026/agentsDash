@@ -1,5 +1,4 @@
-// What the inspector says about the events of one turn. The page and the sheet of Sessions share it —
-// parity with mac/Pages/Sessions/SessionCalls.swift and InspectorTree.swift.
+// Match mac/Pages/Sessions/SessionCalls.swift and InspectorTree.swift for page and sheet.
 import { clockTime, number } from "./format";
 import type { IconName } from "./icons";
 import { statusName, toolInfo } from "./rules";
@@ -18,11 +17,10 @@ export function inspectorOf(data: DetailResponse) {
     event,
     node,
     children,
-    /** Its number in the records of this computer, which the log and the gateway know it by. */
+    /** Local event number used by the log and gateway. */
     localId: ({ origin, localEvent }: ActivityEvent): EventId | undefined =>
       origin?.here ? localEvent ?? undefined : undefined,
     branch: (above: ActivityEvent) => children(above).flatMap((child) => [child, ...children(child)]),
-    /** The event at the top of a chain, which has the row in the list of calls. */
     root(below: ActivityEvent): ActivityEvent {
       const parent = event(below.parent_id);
       return parent ? (event(parent.parent_id) ?? parent) : below;
@@ -51,7 +49,7 @@ export function eventName(event: ActivityEvent): string {
   return isCall(event) ? toolInfo(label).name : kind;
 }
 
-/** Below the name. A call keeps the tool as it was logged, which finds it again in the log. */
+/** Preserve the logged tool name for lookup. */
 export const eventDetail = (event: ActivityEvent) => (isCall(event) ? event.label : statusName(event.label));
 
 export function fullName(event: ActivityEvent): string {

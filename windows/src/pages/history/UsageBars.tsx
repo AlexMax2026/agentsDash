@@ -26,7 +26,6 @@ export function UsageBars({ activity, byApp, chart, cumulative, long, selection,
 
   const top = Math.max(...totals);
   const peak = totals.indexOf(top);
-  // The tallest bar clears the axis, and so does the date above the highest milestone.
   const unit = Math.min((baseline - 8) / Math.max(1, top), ...milestones.slice(-1).map(({ value }) => (baseline - 18) / value));
   const step = width / weeks.length;
   const outline = (bar: number) => {
@@ -131,7 +130,6 @@ export function UsageBars({ activity, byApp, chart, cumulative, long, selection,
 const Bars = memo(function Bars({ baseline, chart, outlines, step, unit, focus }: {
   baseline: number;
   chart: UsageChart;
-  /** The shapes of all bars, which cut the parts. */
   outlines: string;
   step: number;
   unit: number;
@@ -176,7 +174,6 @@ const Bars = memo(function Bars({ baseline, chart, outlines, step, unit, focus }
   );
 });
 
-/** The line stops at the first bar that reaches the step. Its texts give way when the line is short. */
 function Milestone({ mark, first, x, y, date }: { mark: UsageMilestone; first: boolean; x: number; y: number; date: string }) {
   const days = countLabel(mark.days, "day");
   const pace = first ? days : mark.days ? "+" + days : "same day";

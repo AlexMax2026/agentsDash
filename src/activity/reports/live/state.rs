@@ -1,5 +1,4 @@
-//! What each session needs from the user, whether its step takes too long, and the words for it.
-//! Judged once, at the moment of the report, so that the pages, the menu bar and the island agree.
+//! Evaluate attention and delays once per report so pages, menu bar and island agree.
 use super::{
     super::words::{Action, action_name, count_label},
     Doing, Step,
@@ -29,13 +28,13 @@ pub struct Known {
     pub now: Option<Now>,
 }
 
-/// What `live` compares with, as `live-usual` measured it, by `app|name` of a tool or model.
+/// `live-usual` baselines by `app|name` for tools and models.
 #[derive(Default, Deserialize)]
 #[serde(default)]
 pub struct Usual {
     /// 50, 95 and 99 % of the steps took less than this.
     steps: HashMap<String, [i64; 3]>,
-    /// Nothing shows for this long in half of the answers.
+    /// Median delay before visible output.
     thinking: HashMap<String, i64>,
     compactions: HashMap<String, i64>,
     /// The share of each kind of waiting. None without a history.
@@ -139,7 +138,7 @@ pub(super) struct State {
     retry: Option<[i64; 2]>,
     /// The log says so itself. Otherwise a missing start row suggests it.
     logged: bool,
-    /// It would be somewhere else without the mark of the user, which can be about a subagent.
+    /// User marks, including subagent marks, can change the session's group.
     marked: bool,
     pub slow: bool,
     usual: Option<[i64; 3]>,
@@ -181,7 +180,7 @@ pub(crate) fn ended(outcome: u8) -> &'static str {
 }
 
 impl Step {
-    /// It waits for approval, though nothing says so but a start that is missing.
+    /// A missing start can imply pending approval.
     pub(super) fn is_held(&self, seen: i64) -> bool {
         self.held && seen - self.since >= HELD
     }
@@ -375,7 +374,7 @@ impl State {
     pub(super) fn is_expired(&self) -> bool {
         self.label == EXPIRED
     }
-    /// Its place in a list that starts with what needs the user most.
+    /// Most urgent first.
     pub(super) fn rank(&self) -> usize {
         match self.group {
             Group::Needs => 3 - usize::from(self.urgency()),
@@ -491,9 +490,8 @@ impl State {
         }
     }
 
-    /// The place of a session that began at `first` on the page. An approval blocks its session until
-    /// it is answered. After that, the longest wait comes first. Working ones keep the order in which
-    /// they began, with requests stopped by usage limits last.
+    /// Unanswered approvals block sessions. Rank longest waits first, then working sessions by
+    /// start time, with usage-limited requests last.
     pub(super) fn place(&self, first: i64) -> (Group, bool, i64) {
         match self.group {
             Group::Needs => (self.group, !self.waits_for_answer(), self.since),

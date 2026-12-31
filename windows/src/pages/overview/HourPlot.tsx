@@ -1,19 +1,17 @@
 import { createContext, useContext, useId, useMemo, type MouseEvent, type ReactNode } from "react";
 import type { TipContent } from "../../shared/components/HoverTip";
 import { useTip } from "../../shared/components/TipLayer";
-import { clockTime, compact } from "../../shared/format";
+import { clockTime } from "../../shared/format";
 import { toneColor } from "../../shared/logos";
 import { useSize } from "../../shared/size";
 import type { OverviewPace } from "../../shared/types";
 import { curve, POINTS } from "./hour";
 
-/** The minute under the pointer. All charts of the last hour mark it together. */
+/** Synchronize hover across the past hour's charts. */
 export const HourCursor = createContext<{ point: number | null; mark: (point: number | null) => void }>({
   point: null,
   mark: () => {},
 });
-
-export const tokenRate = (value: number) => compact(Math.round(value));
 
 function useMinuteTip(pointAt: (x: number) => number, content: (point: number) => TipContent) {
   const { mark } = useContext(HourCursor);
@@ -58,8 +56,9 @@ const ABOVE = 17;
 const BELOW = 19;
 const RIGHT = 5;
 
-/** A line for each model. The amount of the highest peak is above the plot, the times are below it. */
-export function LiveLines({ pace, time, content, open }: {
+export function LiveLines({ pace, time, content, open, format, label }: {
+  format: (value: number) => string;
+  label: string;
   pace: OverviewPace;
   time: (point: number) => number;
   content: (point: number) => TipContent;
@@ -76,7 +75,7 @@ export function LiveLines({ pace, time, content, open }: {
   const drawn = useMemo(() => {
     if (!width || !known) return null;
     const now = POINTS - 1;
-    const label = peak && tokenRate(peak.value);
+    const label = peak && format(peak.value);
     // The largest line comes first and is drawn last.
     return (
       <>
@@ -115,12 +114,12 @@ export function LiveLines({ pace, time, content, open }: {
         )}
       </>
     );
-  }, [pace, width, height, fade]);
+  }, [pace, width, height, fade, format]);
   return (
     <button
       ref={box}
       className="plot"
-      aria-label="Tokens per minute over the last hour. Open Monitor."
+      aria-label={label + " per minute over the last hour. Open Monitor."}
       onClick={open}
       {...useMinuteTip((offset) => Math.round(offset / step), content)}
     >
@@ -146,10 +145,8 @@ export function LiveLines({ pace, time, content, open }: {
   );
 }
 
-/** What one direction of a chart shows. */
 export interface HourBand {
   values: (number | null)[];
-  /** The value at the outer edge. */
   top: number;
   ink: (value: number) => string;
   peak?: number | null;
@@ -157,7 +154,7 @@ export interface HourBand {
 
 const EDGE = 3;
 
-/** The first band grows upwards and the second one downwards. Both have the same room, and the times are between them. */
+/** Give both directions equal space around the time axis. */
 export function HourBars({ label, bands, time, content }: {
   label: string;
   bands: HourBand[];

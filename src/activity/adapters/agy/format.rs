@@ -1,5 +1,4 @@
-//! The formats of Antigravity's logs and what they mean for reading. A log shows its format by its
-//! name or its content. The version of the client and the operating system decide nothing.
+//! Detect Antigravity formats by file name and contents, independent of client version and OS.
 //!
 //! | format | a log shows it by | seen | reading |
 //! |---|---|---|---|

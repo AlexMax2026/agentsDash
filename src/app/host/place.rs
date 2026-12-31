@@ -1,5 +1,5 @@
-//! Handles a folder moved or copied to another machine. The original may still run there, so this
-//! one must neither pay for the same evaluations nor count its traffic under the same identity.
+//! A copied folder may still be active elsewhere. Avoid duplicate paid evaluations and shared
+//! traffic attribution.
 use crate::{
     app::connection::machine,
     eval,

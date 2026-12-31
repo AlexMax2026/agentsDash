@@ -1,4 +1,4 @@
-//! What all sessions used in the time shown, in tokens and in estimated dollars.
+//! Tokens and estimated USD across sessions in the visible range.
 use super::total::Total;
 use crate::activity::model::{Model, Series, Tone};
 use serde::{Deserialize, Serialize};
@@ -7,8 +7,7 @@ use std::{
     ops::AddAssign,
 };
 
-/// What is usual on a time axis of one length, as `live-usual` measured it: one column and all of
-/// them together.
+/// Per-column and whole-axis baselines from `live-usual`.
 #[derive(Default, Deserialize)]
 #[serde(default)]
 pub(super) struct Levels {
@@ -33,7 +32,6 @@ struct Amounts<T> {
     largest: T,
     /// Responses that used tokens but have no price.
     unpriced: usize,
-    /// The top of the chart.
     top: f64,
     /// Every model on the axis, in the order of their hues. The parts name them by their place here.
     models: Vec<Used<T>>,

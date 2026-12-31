@@ -116,9 +116,8 @@ fn capture_indexes(db: &Connection) -> Result<()> {
     Ok(())
 }
 
-/// `flows.key` is the key of the linked event in the event store, NULL without a link. Files of
-/// version 0.5 have `event` instead, a row number of an index that is gone, so its links go too.
-/// Like `install_flow_versions`, this takes a write lock only the first time.
+/// Version 0.5 stored obsolete row numbers. Drop those links once under a write lock. `flows.key`
+/// now holds the event key or NULL.
 fn drop_row_numbers(db: &Connection) -> Result<()> {
     let has = |db: &Connection, column| db.column_exists(None, c"flows", column);
     if !has(db, c"event")? {
@@ -235,8 +234,8 @@ fn begin_epoch(db: &Connection) -> Result<()> {
     Ok(())
 }
 
-/// This file came from another machine, where the original may still count the same days. What it has
-/// counted so far keeps its identity, so it is in both computers but counts once.
+/// Preserve identities of imported daily counts so the original and copied file count them only
+/// once.
 pub(crate) fn depart(paths: &Paths) -> Result<()> {
     if !crate::history::Folder::new(&paths.state)?
         .gateway()

@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState } from "react";
+import { repository, starPromptDismissed } from "../../shared/annual";
 import { dispatch, openExternal, saveAnnual } from "../../shared/bridge";
 import { FirstRead, UnreadIndex } from "../../shared/components/Blank";
 import { PageActions } from "../../shared/components/PageActions";
 import { useRead } from "../../shared/read";
 import { NOTHING_READ, useApp } from "../../shared/state";
-
-const repository = "https://github.com/AlexMax2026/agentsDash";
 
 export function AnnualPage({ day }: { day: number }) {
   const { view, refresh, navigate, reportFooter, setProblem } = useApp();
@@ -30,7 +29,10 @@ export function AnnualPage({ day }: { day: number }) {
         case "save":
           if (!(message.png instanceof ArrayBuffer) || typeof message.name !== "string") break;
           void saveAnnual(message.png, message.name).then(
-            saved => child.postMessage({ action: "saved", saved }, location.origin),
+            saved => child.postMessage({
+              action: "saved",
+              saved: saved && starPromptDismissed() ? { saved: true, invite: false } : saved,
+            }, location.origin),
             () => child.postMessage({ action: "saved", error: true }, location.origin),
           );
       }

@@ -29,7 +29,6 @@ export function SessionsPage({ onExportScope }: { onExportScope: (scope: string 
   const [page, setPage] = useState({ list, offset: 0 });
   const offset = page.list === list ? page.offset : 0;
   const turn = (to: number) => setPage({ list, offset: to });
-  // The family whose Subagents table lists every subagent.
   const [complete, setComplete] = useState<string | null>(null);
 
   const scopeOf = (): ScopePayload => {
@@ -67,12 +66,12 @@ export function SessionsPage({ onExportScope }: { onExportScope: (scope: string 
     },
   );
 
-  // Another search or filter keeps the list until the next one is there. Another computer does not.
+  // Retain rows across searches and filters, but clear them on computer changes.
   const other = shown !== null && shown.scope.computer !== filters.computer;
   const answer = other ? null : shown;
   useEmptyFooter(other);
 
-  // The export has every status. The list asks for prices to show costs, which an export refuses.
+  // Export all statuses without the prices requested by the list.
   const exportScope = answer?.report.total.threads
     ? JSON.stringify({ ...answer.scope, prices: undefined, state: "", offset: 0 })
     : null;

@@ -1,5 +1,4 @@
-//! Logs that are asked one by one whether they have changed. A client that keeps its log open
-//! writes to it without any notification from macOS.
+//! macOS can miss writes to logs held open by the client.
 //!
 //! ```text
 //! search of the folders, notification -> Watchlist -> look -> changed logs -> Indexer::index
@@ -38,7 +37,7 @@ pub const OPEN: Rule = Rule {
                     path.starts_with(paths.root(app))
                         && path.extension().is_some_and(|x| x == "jsonl")
                 }
-                // Nobody knows how agy writes its transcripts, and asking costs next to nothing.
+                // Antigravity's write pattern is unknown.
                 App::Agy => true,
                 // Closes its log after every line, which macOS reports.
                 App::Claude => false,
@@ -108,8 +107,7 @@ impl Watchlist {
         }
     }
 
-    /// A notification named this log, which is about to be read. A log that is already in the list
-    /// stays as the last look saw it, so the next one makes up for a read that failed.
+    /// Preserve existing observations so a failed notification read is retried on the next poll.
     pub fn add(&mut self, app: App, path: &Path) {
         if !self.logs.contains_key(path)
             && let Some(seen) = Seen::at(app, path)
@@ -127,8 +125,7 @@ impl Watchlist {
         self.due().is_some_and(|due| Instant::now() >= due)
     }
 
-    /// The logs that have changed since the last look. Forgets those that are gone, which is no
-    /// failure: they were moved or deleted, and the next search finds their new place.
+    /// Return changed logs. Discovery handles moves and deletions.
     pub fn look(&mut self) -> Vec<(PathBuf, App)> {
         self.looked = Instant::now();
         let mut changed = Vec::new();

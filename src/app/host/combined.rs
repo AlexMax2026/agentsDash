@@ -23,17 +23,27 @@ impl Host {
         service.unwrap_or_else(PoisonError::into_inner).clone()
     }
 
-    /// What is known about the sessions of all computers now. None before the history is open.
-    pub(super) fn now(&self) -> Result<Option<Now>> {
+    /// Current sessions on one computer, or all when the selection is empty. None before the history is open.
+    pub(super) fn now(&self, computer: &str) -> Result<Option<Now>> {
         let state = self.core().state.connection.clone();
         let Some(state) = state.filter(|state| state.get("own").is_some()) else {
             return Ok(None);
         };
         let heard = self.linked().map(|service| service.live().heard(now()));
         let mut now = combine(&state, self.sessions.own(), heard.unwrap_or_default())?;
+        select_computer(&mut now, computer);
         now.settle(&marks(&self.paths)?);
         Ok(Some(now))
     }
+}
+
+fn select_computer(now: &mut Now, computer: &str) {
+    // A newer copy on another computer must not displace the selected computer's status.
+    now.computers.retain(|source| match computer {
+        "" => true,
+        "here" => source.here,
+        id => source.id == id,
+    });
 }
 
 fn hex(id: Id) -> String {

@@ -1,8 +1,7 @@
 import Foundation
 import IOKit
 
-// Reads float keys of the SMC, which any user may do. Each read is a round trip of about 170 µs,
-// so a meter reads one key that the SMC derives instead of many sensors.
+// Read a single derived SMC key per meter. Each unprivileged read takes about 170 µs.
 final class SMC {
     private var connection: io_connect_t = 0
 

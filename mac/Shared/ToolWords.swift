@@ -1,7 +1,6 @@
 import Foundation
 
-// What tools do and how states read, in the same words for all agents. The lists are in
-// src/activity/reports/words.rs.
+// Shared labels from src/activity/reports/words.rs.
 enum AgentAction: String, CaseIterable, Decodable, Sendable {
     case run = "Run command", read = "Read file", edit = "Edit file", write = "Write file"
     case search = "Search web", start = "Start subagent", message = "Message agent"
@@ -24,7 +23,6 @@ private struct ToolWords: Decodable, Sendable {
 
 func actionName(_ tool: String) -> String { ToolWords.of(tool).name }
 
-// The same inside a sentence: command, read_page call.
 func callNoun(_ tool: String) -> String { ToolWords.of(tool).noun }
 
 // The state of a session, and the label of an event. Others show as they are.

@@ -1,6 +1,5 @@
 import Foundation
 
-// A presentation order for the full reading, after the board has reused any cached timelines.
 struct MonitorOrder: Codable, Equatable {
     enum Field: String, Codable, CaseIterable {
         case status, prompt, started, elapsed, project, title, agent, model, running, context, usage

@@ -5,7 +5,6 @@ import type { TimeAxis } from "./axis";
 import { usageText, type LiveUsage } from "./usage";
 import { ANSWER, lastPrompt, turnCost, turnWork, waitLength, WAITS, type Line } from "./words";
 
-/** What the pointer is over, in words. */
 export interface Reading {
   wait?: number | null;
   title: string;
@@ -15,7 +14,6 @@ export interface Reading {
   failures?: string[];
   usage?: { title: string; models: { name: string; tone: SeriesTone; text: string }[] };
   turn?: { prompt: string; totals: string[]; split: number[] };
-  /** The time it is about, to mark it in the row. */
   span?: [from: number, until: number];
 }
 

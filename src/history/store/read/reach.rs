@@ -71,7 +71,7 @@ impl Reach {
         self.here
     }
 
-    /// Adds `computers` to a reply when others are known. Nothing else sets this key.
+    /// Sole source of the optional `computers` reply field.
     pub fn describe(&self, result: &mut Value) {
         if !self.computers.is_empty() {
             result["computers"] = json!(sorted(self.computers.clone()));

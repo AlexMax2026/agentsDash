@@ -87,7 +87,7 @@ export function Sockets() {
   );
 }
 
-/** By agent, process and address, since the system lists them in no lasting order. */
+/** System ordering is unstable. Sort by agent, process and address. */
 function matching(rows: SocketRow[], app: string, search: string): SocketRow[] {
   const term = search.trim().toLowerCase();
   const found = rows.filter(

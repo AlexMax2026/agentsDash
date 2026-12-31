@@ -67,9 +67,7 @@ fn add(v: &mut Option<i64>, n: Option<i64>) {
     }
 }
 impl Bucket {
-    /// `models` are the ones it counts for here, without the unnamed one. `timed` is false in a
-    /// split where the part counts for several values: the first token and the speed describe the
-    /// whole turn.
+    /// Exclude unnamed models. Suppress whole-turn timing when a part spans multiple split values.
     pub(super) fn add(&mut self, part: &Part, models: impl IntoIterator<Item = u32>, timed: bool) {
         let sums = part.sums;
         self.events += sums.events as usize;

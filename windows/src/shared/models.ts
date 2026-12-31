@@ -29,7 +29,6 @@ export function priceCoverage(stats: Stats, unit: string): string {
   return open > 0 ? `${COST_NOTE} ${countLabel(open, unit)} without a price or token details.` : COST_NOTE;
 }
 
-/** What Claude Code counted in its runs and lists in no response. */
 export function unitemizedTotals({ tokens: { read, write, output, new: fresh }, usd, itemized, models }: Unitemized) {
   const input = read + write + fresh;
   const open = models.reduce((sum, model) => sum + (model.usd == null ? model.tokens : 0), 0);
@@ -71,7 +70,7 @@ export const COST_COLUMNS = COST_GROUPS.flatMap(({ columns }) =>
 );
 export const TOKEN_TYPES = 4;
 
-/** Dollars per column. Null where nobody tells: without a price, and for the agent and effort of a whole run. */
+/** USD per column. Null for missing prices and unitemized agent or effort. */
 export type CostCells = (number | null)[];
 
 export function modelCosts({ matrix: { agents, efforts, tokens }, stats }: ModelUsage): CostCells {
@@ -100,7 +99,7 @@ export function selectColumn(order: ModelOrder, column: ModelColumn): ModelOrder
   return { column, ascending: column === order.column ? !order.ascending : column === "Model" };
 }
 
-/** Ties keep the order of the families. What has no value comes last in either direction. */
+/** Break ties by family order. Missing values always sort last. */
 export function sortModels(models: ModelUsage[], { column, ascending }: ModelOrder): ModelUsage[] {
   const place = ({ name }: ModelUsage) => TONE_ORDER.indexOf(modelInfo(name).tone);
   const family = [...models].sort(

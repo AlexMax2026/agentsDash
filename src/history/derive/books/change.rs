@@ -1,4 +1,3 @@
-//! What a page of a copy or a batch of this computer changes, in the same transaction.
 use super::*;
 
 /// The sessions that a change of keys makes, keeps or no longer lets be mixed.
@@ -291,9 +290,8 @@ impl<'a> Changes<'a> {
         Ok(Held::Body(body.flatten()))
     }
 
-    /// A good record came in place of one whose bytes changed on the disk. Nobody can say what that
-    /// one had. The index can still know its keys, or was made without them. A key that only the
-    /// damaged record had stays there, and only makes its session a suspect once more.
+    /// A repaired record's previous keys are unknowable. The index may still contain stale keys,
+    /// which only flag the session for another check.
     pub fn repaired(&mut self, kind: i64, key: &[u8], after: Option<&[u8]>) -> Result<()> {
         self.replaced(kind, key, None, None)?;
         let (Ok((session, day)), Some(body), Some(tools)) =
@@ -413,7 +411,7 @@ impl<'a> Changes<'a> {
     }
 }
 
-/// What only one of two lists has. Equal keys count one by one.
+/// Multiset difference, matching equal keys individually.
 pub(super) fn difference(mut before: Vec<u64>, mut after: Vec<u64>) -> (Vec<u64>, Vec<u64>) {
     before.sort_unstable();
     after.sort_unstable();

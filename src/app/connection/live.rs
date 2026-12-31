@@ -1,5 +1,4 @@
-//! What the sessions of paired computers do now. Only direct connections exchange it,
-//! and it stays in memory: nothing here is written to a file.
+//! Paired computers exchange live state directly and keep it only in memory.
 //!
 //! ```text
 //! look at the own logs --publish--> own records, numbered --sending(position)--> packet --> peer
@@ -32,7 +31,7 @@ fn session(record: &Record) -> Session {
 pub(super) struct Message {
     /// Changes when agentsDash starts, and when the consent changes what a record tells.
     run: u64,
-    /// What this adds to. Without `whole`, only somebody at this number or later can use it.
+    /// Minimum recipient position for a delta.
     from: u64,
     to: u64,
     /// The moment up to which the logs were read there.
@@ -204,7 +203,7 @@ type Arrived = Box<dyn Fn() + Send + Sync>;
 pub(crate) struct Live {
     own: Mutex<Own>,
     remote: Mutex<BTreeMap<Id, Remote>>,
-    /// What each computer has of the own sessions, as it said last.
+    /// Last local position acknowledged by each peer.
     told: Mutex<BTreeMap<Id, Position>>,
     arrived: OnceLock<Arrived>,
     pub(super) wake: Arc<Notify>,

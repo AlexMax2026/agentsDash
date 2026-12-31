@@ -1,4 +1,4 @@
-//! Whether collection runs, and how far it got with the logs of each app.
+//! Collection progress per client and computer.
 //!
 //! ```text
 //! this computer    collector -> meta --------------------- sources -+-> one block for each computer
@@ -20,9 +20,8 @@ use crate::{
 use anyhow::{Context, Result};
 use serde_json::{Value, json};
 
-/// `collector-status`. `active` is the answer of `service::collecting`. `with_sources` adds the counts
-/// of each app, which show how many logs the first import has found and read, and what the last
-/// comparison with the app's own totals found. That is null before the first one.
+/// `active` comes from `service::collecting`. `with_sources` adds import counts and the latest
+/// client comparison, null before the first comparison.
 pub fn status(paths: &Paths, active: bool, with_sources: bool) -> Result<Value> {
     // A paused dashboard asks too, so the store is only opened when it has something to tell.
     let snapshot = (active || with_sources)

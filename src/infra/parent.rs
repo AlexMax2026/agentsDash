@@ -1,5 +1,4 @@
-//! One-shot commands belong to the process that asked for them. A long report must
-//! not outlive a closed window.
+//! One-shot commands must exit when their parent window closes.
 use anyhow::{Context, Result, ensure};
 use std::{io, mem, process::Command, ptr, thread};
 

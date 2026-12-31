@@ -1,7 +1,6 @@
-//! agy transcripts name neither the workspace nor the parent of a conversation. Both apps
-//! keep them in a summary database beside the `brain` folder, and the CLI also logs the
-//! workspace in its history. A new conversation can reach its transcript first. The thinking tokens
-//! of a response are in the database of the conversation.
+//! Antigravity keeps workspace and parent in a summary database beside `brain`, which can lag
+//! transcripts. CLI history also records workspace. Thinking tokens live in the conversation
+//! database.
 mod proto;
 mod thinking;
 
@@ -208,8 +207,8 @@ pub(in crate::activity) fn query<T>(
     ask: impl FnOnce(&Connection) -> rusqlite::Result<T>,
 ) -> Option<T> {
     let mut uri = Url::from_file_path(path).ok()?;
-    // Also a connection that only reads makes the sidecar files that a WAL database lacks. They are
-    // absent only while the app is closed, when nothing else can change the database.
+    // Even read-only SQLite opens can create missing WAL sidecars. They are absent only while the
+    // client is closed.
     let mut log = path.as_os_str().to_owned();
     log.push("-wal");
     let closed = !Path::new(&log).exists();

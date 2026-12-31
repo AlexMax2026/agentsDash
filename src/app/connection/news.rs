@@ -1,5 +1,4 @@
-//! What the last exchange with one computer did not bring. The rows of the own
-//! book are told apart by when they go.
+//! Outstanding records after an exchange, grouped by send priority for the local book.
 use super::{cadence::News, *};
 use crate::history::{facts::Kind, follow};
 use rusqlite::{Connection, OptionalExtension, params};

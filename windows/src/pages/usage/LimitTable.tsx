@@ -5,7 +5,6 @@ import { agentName } from "../../shared/rules";
 import type { LimitsReport, UsagePast } from "../../shared/types";
 import { accountName, amountOf, moment, planName, tokenText, usedText, type Unit } from "./limits";
 
-/** Every weekly limit that is known, newest first. */
 export function LimitTable({ report: { agents, past }, unit, rows, all, toggle }: {
   report: LimitsReport; unit: Unit; rows: UsagePast[]; all: boolean; toggle: () => void;
 }) {

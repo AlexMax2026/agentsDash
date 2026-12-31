@@ -1,5 +1,4 @@
-//! What the Model page shows of one model besides its totals: its efforts, its cost by agent, effort
-//! and token type, and whether the requested and the returned IDs match.
+//! Model cost breakdowns and requested versus returned IDs.
 use super::super::{
     metrics::Bucket,
     pricing::{Dollars, Parts},
@@ -68,9 +67,8 @@ pub(super) fn matrix(cells: &BTreeMap<(bool, Arc<str>), Parts>) -> Value {
     json!({"agents": agents, "efforts": efforts, "tokens": tokens})
 }
 
-/// `ids` has the responses by the requested and the returned ID. Only those that name both can tell
-/// whether they match. Returns the verdict and the pairs that the note on it names: those that
-/// differ, or all of them when none does.
+/// Compare only ID pairs with both values present. Report mismatches, or all pairs when every pair
+/// matches.
 pub(super) fn identity(ids: &BTreeMap<(Arc<str>, Arc<str>), usize>) -> (&'static str, Vec<Value>) {
     let paired = (ids.iter())
         .filter(|((requested, returned), _)| !requested.is_empty() && !returned.is_empty());

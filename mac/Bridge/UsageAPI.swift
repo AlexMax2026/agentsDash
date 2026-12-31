@@ -45,7 +45,6 @@ struct LimitsReport: Decodable, Sendable {
     typealias Amount = ADAmount
     typealias Point = ADPoint
     typealias Slot = ADSlot
-    // What a full limit holds.
     struct Size: Decodable, Sendable {
         let tokens, usd, used: Double
         // The smallest and the largest size by parts of the limit, each as tokens and dollars.
@@ -85,8 +84,7 @@ struct LimitsReport: Decodable, Sendable {
         let size: Size?
         var atLeast: String?
         let curve: [Point]
-        // What each computer used of it. Only with two of them, for the main limit that runs now. One that
-        // did not say which account it uses is missing.
+        // Current main limit only. Exclude unknown accounts and omit single-computer splits.
         var split: [Share]?
         var origin: SessionOrigin?
         var asOf: Int?
@@ -122,11 +120,10 @@ struct LimitsReport: Decodable, Sendable {
     }
     // An account that was left stays while the chart has a limit of it.
     struct Agent: Decodable, Sendable, Identifiable {
-        // The key tells accounts apart. The account is its email address, empty when it was never told.
+        // Use the key for identity. The email can be empty.
         let app, key, account, plan: String
         let signed: Bool
         let issue: String?
-        // Up to when the use of the account is known, and who has more of it.
         var until: Int?
         var behind: String?
         let credits: [Credit]

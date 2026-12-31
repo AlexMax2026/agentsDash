@@ -7,7 +7,7 @@ import type { LinkState } from "../../shared/types";
 
 type Invitation = { code: string; expires: number };
 
-/** One choice for all computers, so another pairing starts with the current one. The first pairing proposes it. */
+/** The first pairing proposes a shared preference for all computers. */
 export const sharesSteps = ({ liveWords, peers }: LinkState) => liveWords ?? !peers.length;
 
 export function Sharing({ enabled, change, busy }: {
@@ -52,7 +52,7 @@ export function Pairing({ status, mode, finish }: {
 }) {
   const { windowVisible, setProblem } = useApp();
   const [known] = useState(() => new Set(status.peers.map(peer => peer.id.join() + ":" + peer.paired)));
-  // What was chosen here. Until then the current choice stands, also when another computer changes it.
+  // Follow remote changes until the user chooses locally.
   const [choice, setChoice] = useState<boolean | null>(null);
   const live = choice ?? sharesSteps(status);
   const [invitation, setInvitation] = useState<Invitation | null>(null);

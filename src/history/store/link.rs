@@ -1,5 +1,4 @@
-//! Which response an event belongs to, which models it counts toward, its content class and the
-//! speed of a turn. A change of a rule raises the one in `derive::books`.
+//! Bump the rule in `derive::books` when attribution changes.
 //!
 //! ```text
 //! facts -> classify: calls by ID        -> class
@@ -31,12 +30,10 @@ pub const CLASSES: [&str; 8] = [
     "Prompt", "Images", "Files", "Search", "Git", "Commands", "Tools", "Other",
 ];
 
-/// Sets `anchor`, `linked`, `class` and `speed` of a whole session, sorted by (time, seq), and
-/// returns the positions that changed, ascending. The result depends only on the events and, where
-/// times are equal, on their arrival numbers. So adding events one by one ends the same as all at
-/// once with the same numbers. `ids_len` is `Ids::len` of the session, for tables that are indexed
-/// by ID number. `profiles` gets the combinations that no event has by itself.
-/// After an error the facts may be partly updated and the caller must drop them.
+/// Set `anchor`, `linked`, `class` and `speed` for a session sorted by (time, seq). Return changed
+/// positions in ascending order. Arrival numbers break ties deterministically across batches. Pass
+/// the session's `Ids::len` as `ids_len`. `profiles` receives new combinations. Discard partially
+/// updated facts on error.
 pub fn attribute(
     app: App,
     facts: &mut [Fact],
@@ -149,7 +146,7 @@ fn classify(
     Ok(turns)
 }
 
-/// What a call returns. Reading a file with a shell command or a file tool sends the same content.
+/// Classify identical output alike across shell commands and file tools.
 fn tool_class(app: App, call: &Fact) -> u8 {
     match (call.kind, call.purpose) {
         (_, Some(Purpose::Read)) | (Kind::FileTool, _) => FILES,
@@ -217,9 +214,8 @@ struct Linker<'a> {
     merged: Merged<'a>,
 }
 impl Linker<'_> {
-    /// Links the events of one turn, in ascending order. Turn 0 holds the events without a turn.
-    /// Only an ID connects those, so each counts for the one response that its ID names, like
-    /// text that the model wrote, and several responses there never form a list.
+    /// Link in ascending order. Turn 0 holds unassigned events. Only explicit IDs link them to
+    /// individual responses, never to a list.
     fn turn(
         &mut self,
         facts: &mut [Fact],

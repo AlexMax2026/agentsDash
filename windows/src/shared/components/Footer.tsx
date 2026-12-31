@@ -84,7 +84,6 @@ export function Footer() {
   );
 }
 
-/** Up to when the numbers are complete, in the words of the core. */
 function ScopeLabel({ scope }: { scope: Scope }) {
   const totals = scope.notes.filter(({ place }) => place === "total").map(({ text }) => text).join("\n");
   return (
@@ -102,7 +101,7 @@ function ScopeLabel({ scope }: { scope: Scope }) {
   );
 }
 
-/** The other computer and how far its history is here. Of several, the one that waits longest. */
+/** Show the peer with the longest delay. */
 function ComputerLabel() {
   const { computers, filters, hostState, page, scope } = useApp();
   if (scope) return <ScopeLabel scope={scope} />;
@@ -130,7 +129,7 @@ function ComputerLabel() {
   );
 }
 
-/** When the numbers on screen were read. The text gives way first in a narrow window, then the time. */
+/** Drop text before time in narrow windows. */
 function LastRead({ time, label, summary, refresh, issue }: {
   time: number | null;
   label: string;

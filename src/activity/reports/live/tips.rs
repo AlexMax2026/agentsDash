@@ -1,5 +1,4 @@
-//! What the pointer reads anywhere on the time axis: one step, the steps that share a column, or why
-//! nothing happened. Worked out once per report, so that a page only has to look it up.
+//! Precompute tooltip intervals once per report.
 //!
 //! ```text
 //! steps, pauses, state --> moments at which the reading can change --> Reading --equal neighbors--> Tip
@@ -20,7 +19,6 @@ const NEAR: f64 = 2.;
 /// The steps of a single thread that are too short to stand alone are read together, in points.
 const TOGETHER: f64 = 8.;
 
-/// What the pointer reads between two moments.
 #[derive(Clone, Debug, Default, PartialEq, Serialize)]
 pub(super) struct Tip {
     from: i64,
@@ -135,7 +133,6 @@ impl Pause {
     }
 }
 
-/// What a row or a line of an open one is about.
 #[derive(Default)]
 pub(super) struct Subject<'a> {
     pub strands: &'a [Strand<'a>],
@@ -147,7 +144,6 @@ pub(super) struct Subject<'a> {
     pub crew: &'a [(i64, Option<i64>)],
 }
 
-/// What is under the pointer, before it is put in words.
 #[derive(Clone, Copy, PartialEq)]
 enum Reading {
     /// The state of the session itself, since it needs the user or stalled.
@@ -345,7 +341,6 @@ impl Words<'_> {
         self.called(call) + " · failed"
     }
 
-    /// Everything but the place of the pointer.
     fn tell(&self, reading: Reading) -> Tip {
         match reading {
             Reading::Stuck => self.stuck(),

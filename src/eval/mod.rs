@@ -1,7 +1,5 @@
-//! Opt-in fixed probes. The evaluation ledger never inserts session or gateway events.
-//!
-//! The library is SQL over one ledger. It is made in memory from records, see `records`, and only the
-//! resident process changes it.
+//! Opt-in probes never create session or gateway events. Only the resident mutates the in-memory
+//! SQL ledger restored from records.
 mod client;
 mod deck;
 mod dubias;
@@ -92,7 +90,7 @@ impl<'a> Library<'a> {
         }
     }
 
-    /// What `edit` changed is on disk when this returns. An error of `edit` changes nothing.
+    /// Persist edits before returning. A failed `edit` leaves the ledger unchanged.
     fn change<T>(
         &mut self,
         want: records::Want,
@@ -242,7 +240,7 @@ pub(crate) fn edit(paths: &Paths, writer: &Queue, op: &str, q: &Value) -> Result
         q["sharedId"].is_null() && !elsewhere("id") && !elsewhere("holdout"),
         "Another computer ran this evaluation. Change it there."
     );
-    // This looks for a client on the disk, so it comes before the library is held.
+    // Probe the filesystem before locking the library.
     let preview = (op == "preview")
         .then(|| config(&q["config"], Some(paths)))
         .transpose()?;
@@ -378,8 +376,7 @@ pub(crate) fn schedule(
     }
 }
 
-/// This folder came from another machine, which may still run the same jobs. They go on when the user
-/// says so, or both would pay for them.
+/// Pause copied jobs until user confirmation to avoid duplicate charges on the original machine.
 pub(crate) fn halt(paths: &Paths, writer: &Queue) -> Result<()> {
     if personal::left_behind(paths)? {
         return Ok(());

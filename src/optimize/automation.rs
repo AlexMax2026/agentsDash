@@ -254,7 +254,6 @@ impl Worker {
 
     fn tick(&self, paths: &Paths, session: &mut Session) -> Result<u64> {
         let store = &Store::new(paths, &self.locks);
-        // Nothing to do before the user has chosen or scanned anything.
         if store.read::<serde::de::IgnoredAny>(SETTINGS)?.is_none() {
             if session.enabled {
                 session.awake.set(false, true);

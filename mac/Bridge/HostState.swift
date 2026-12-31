@@ -1,7 +1,6 @@
 import Foundation
 
-// What the resident process reports. Both apps show this state and keep none of their own.
-// See src/app/host/mod.rs.
+// Both apps use the resident state from src/app/host/mod.rs.
 struct HostState: Decodable, Equatable, Sendable {
     struct Collection: Decodable, Equatable, Sendable {
         enum Phase: String, Decodable, Sendable {
@@ -29,7 +28,7 @@ struct HostState: Decodable, Equatable, Sendable {
     let calibration: Calibration
     let gateway: HubState?
     let evaluating, ending: Bool
-    // Sessions that need the user. Nil while nothing is known about them.
+    // Sessions needing attention. Nil until known.
     let attention: Int?
     struct AttentionCount: Decodable, Equatable, Sendable {
         let name: String
@@ -75,21 +74,18 @@ struct HostState: Decodable, Equatable, Sendable {
 
     var gatewayListening: Bool { gateway?.state == "Listening" }
 
-    // Without a window macOS may slow the menu bar app down. That would delay indexing, the gateway, the island
-    // and the answers to paired computers. Those get the history even while collection is stopped.
+    // Prevent App Nap from delaying indexing, gateway, island and peer requests. Peers still need history
+    // when collection stops.
     var needsFullSpeed: Bool {
         collection.active || collection.changing || evaluating || island.on || connection?.peers?.isEmpty == false
     }
 }
 
-// The last comparison of the index with the totals that the clients keep themselves.
 struct Comparison: Decodable, Equatable, Sendable {
     let time: Int
-    // Sessions that the index misses.
     let missing: Int
 }
 
-// What the user chose to show beside the camera, and what became of it.
 struct IslandState: Decodable, Equatable, Sendable {
     enum Scene: String, Codable, CaseIterable, Sendable {
         case agents, day, mac
@@ -172,15 +168,13 @@ struct HostRequest<Payload: Encodable>: Encodable {
     let data: Payload
 }
 struct NoPayload: Encodable {}
-// What the user can see. Paired computers answer sooner while a page is visible.
+// Paired computers respond faster while a page is visible.
 struct Watched: Encodable, Equatable {
     // False while the window is hidden, minimized or fully covered.
     let page: Bool
-    // The session that is open on the visible page, by its ID in the session list.
     let session: String?
 }
 struct QuitRequest: Encodable { var now = false }
-// The user is done with the step of a session that began then, or wants it back in the list.
 struct DoneRequest: Encodable {
     let id: String
     let since: Int

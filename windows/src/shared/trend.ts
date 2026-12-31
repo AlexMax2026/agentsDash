@@ -1,4 +1,4 @@
-// The value axis of a rate chart — parity with mac/Shared/Reports/TrendScale.swift. All values are rates already.
+// Inputs are already rates. Match mac/Shared/Reports/TrendScale.swift.
 const STEPS = [1.25, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10];
 
 export interface TrendScale {

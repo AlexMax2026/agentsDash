@@ -106,7 +106,6 @@ function ModelReport({ edges, report, previous, issue }: Answer & { previous: bo
                     onOrder={(modelOrder) => updateView({ modelOrder })}
                     choice={{
                       periods,
-                      // A search looks for models, and this is none.
                       unitemized: found ? null : (report.unitemized ?? null),
                       picked: names,
                       showsUnitemized: whole != null,

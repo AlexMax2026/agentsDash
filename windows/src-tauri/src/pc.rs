@@ -1,5 +1,4 @@
-//! Samples "This PC" every five seconds (matching Mac's 5s cadence, 720 samples = 1 hour)
-//! without external drivers or administrator privileges.
+//! Match Mac's five-second cadence (720 samples/hour) without drivers or administrator rights.
 use crate::host::HostHandle;
 use serde_json::{Value, json};
 use std::{
@@ -142,7 +141,7 @@ mod win {
             None
         }
 
-        /// The instances of a counter with their values. None when the counter does not exist here.
+        /// None when the counter is unavailable.
         fn instances(counter: PDH_HCOUNTER) -> Option<Vec<(String, f64)>> {
             if counter.is_null() {
                 return None;
@@ -224,8 +223,7 @@ mod win {
         String::from_utf16_lossy(unsafe { std::slice::from_raw_parts(name, len) })
     }
 
-    /// The load of a GPU is that of its busiest engine, as in Task Manager. Each process has its own
-    /// part of an engine, such as `pid_4_luid_0x0_0x1_phys_0_eng_0_engtype_3D`.
+    /// Match Task Manager by summing per-process usage for each engine and taking the busiest engine.
     fn busiest_engine(parts: &[(String, f64)]) -> f64 {
         let mut engines: HashMap<&str, f64> = HashMap::new();
         for (name, value) in parts {
@@ -372,7 +370,6 @@ mod win {
         let mut prev_sys = system_times();
         let mut prev_agents: HashMap<u32, u64> = HashMap::new();
         let mut prev_tick = Instant::now();
-        // Warm up agent map before first interval.
         let _ = sample_agents(&mut prev_agents, 0.0, cores);
 
         loop {

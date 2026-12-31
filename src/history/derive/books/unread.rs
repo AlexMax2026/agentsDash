@@ -1,6 +1,5 @@
-//! Records of a copy that this version keeps and passes on, but cannot read: of a newer format or
-//! client, or with contents that mean nothing here. They do not count, and a page names them. A
-//! version that reads them has another `RULE`, so it looks at every one again.
+//! Preserve and forward unsupported records. Report them without counting them and retry when
+//! `RULE` changes.
 use super::*;
 use crate::history::facts::{choices, damage};
 

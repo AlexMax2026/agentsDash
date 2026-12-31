@@ -85,7 +85,6 @@ export function TokenMakeup({ reads, writes, fresh, output, tone, missing = "" }
   fresh: number | null;
   output: number | null;
   tone: SeriesTone;
-  /** Why a value is not there. */
   missing?: string;
 }) {
   const heat = useHeat();

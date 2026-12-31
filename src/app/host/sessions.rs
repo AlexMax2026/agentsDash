@@ -1,5 +1,4 @@
-//! Counts the sessions that need the user while the collector runs, with or without a window. The
-//! island gets the whole report.
+//! Track attention with or without a window while collecting. The island receives the full report.
 //!
 //! ```text
 //! collector starts, mark, island --- now --+
@@ -63,7 +62,6 @@ struct Own {
     whole: Option<(Instant, Marks)>,
 }
 impl Own {
-    /// A look goes back to `since`.
     fn keep(&mut self, records: Vec<Record>, since: i64) {
         let day = now() - LiveScope::MAX_MINUTES * 60_000;
         self.records.retain(|old| (day..since).contains(&old.last));
@@ -191,7 +189,6 @@ pub(super) fn run(host: &Host) {
             Due::Tell => tell(host).map(|()| false),
         };
         if matches!(result, Ok(true)) {
-            // Now it is known what is late.
             host.sessions.look();
         }
         let next = result.err().map_or(String::new(), |e| e.to_string());
@@ -301,10 +298,9 @@ fn tell(host: &Host) -> Result<()> {
         }
         own.report.clone()
     };
-    let all = host.now()?;
+    let all = host.now("")?;
     let mut core = host.core();
     if core.run.is_some() != runs {
-        // The next call has more to say.
         return Ok(());
     }
     let (needs, by_computer) = match &all {
@@ -332,9 +328,8 @@ fn tell(host: &Host) -> Result<()> {
     Ok(())
 }
 
-/// The answer of one command. On macOS, a one-shot helper keeps query memory out of the menu bar
-/// process. On Windows, the resident desktop app runs in one process so queries execute in-process
-/// instead of relaunching the GUI executable.
+/// macOS isolates query memory in a one-shot helper. Windows runs queries in-process to avoid
+/// relaunching the GUI.
 #[cfg(not(windows))]
 pub(super) fn helper(paths: &Paths, command: &str, scope: &str) -> Result<String> {
     program::helper(paths, &[command, scope], LIMIT)

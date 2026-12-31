@@ -1,5 +1,4 @@
-//! The sessions of all computers as one list. The resident process holds it in memory,
-//! and the pages ask that process for it.
+//! The resident process keeps the combined session list in memory.
 //!
 //! ```text
 //! this computer: records of the last look --+
@@ -15,7 +14,7 @@ use std::collections::{BTreeMap, HashMap};
 /// Smaller differences between two clocks are the way of the message.
 const JITTER: i64 = 2_000;
 
-/// What is known about the sessions of one computer. Times of its sessions are by its own clock.
+/// Session times use the source computer's clock.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
 pub struct Computer {
@@ -148,7 +147,6 @@ impl<T> Lane<T> {
         format!("{}/{}", self.app, self.thread)
     }
 }
-/// In the order of the page.
 pub(super) fn sort<T>(lanes: &mut [Lane<T>]) {
     lanes.sort_by(|a, b| (a.first, &a.app, &a.thread).cmp(&(b.first, &b.app, &b.thread)));
     lanes.sort_by_key(|lane| lane.state.place(lane.first));
@@ -179,8 +177,8 @@ impl Now {
         }
     }
 
-    /// How many sessions of the last hours need the user, the same ones that the island lists. None
-    /// while no computer says anything about its sessions.
+    /// Count recent sessions needing attention using the island's window. None until a computer
+    /// reports sessions.
     pub fn needs(&self) -> Option<usize> {
         let known = self
             .computers

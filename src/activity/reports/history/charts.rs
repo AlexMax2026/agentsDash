@@ -1,6 +1,5 @@
-//! The charts of a range of days: a calendar of the days, and bars for local calendar weeks, by
-//! themselves or as running totals. The Activity report and the series of the gateway fill them. The
-//! answer holds every grouping and metric, so a choice on the page reads nothing.
+//! Activity and gateway charts include every metric and grouping so switching views needs no query.
+//! Weeks follow the local calendar.
 use crate::activity::model::{Model, Series};
 use anyhow::{Result, ensure};
 use serde::Deserialize;
@@ -59,7 +58,7 @@ pub(in crate::activity::reports) struct Range {
     pub weeks: Vec<Slice>,
     /// The totals reached by the end of each day.
     pub running: Vec<Amounts>,
-    /// What every app and model had reached by the end of each week. The last one is of the range.
+    /// Cumulative weekly totals by app and model, ending with the range total.
     pub reached: Vec<Slice>,
 }
 

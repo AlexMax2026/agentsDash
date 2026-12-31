@@ -1,6 +1,5 @@
-//! What Claude Code counted in each run. It writes the total of a run at its end, as the last row of the
-//! main session's log. The run before it, or the start of the client, tells where the count began. The
-//! reader of the logs keeps each total in the history, because the client deletes its old logs.
+//! Claude Code ends each run with a cumulative total in the main session log. Keep these totals in
+//! history because the client deletes old logs.
 //!
 //! ```text
 //! log       response  response  total A   response  total B
@@ -102,7 +101,6 @@ impl From<&Usage> for Used {
     }
 }
 
-/// What was used between two totals.
 pub(super) struct Run<'a> {
     pub total: &'a Total,
     /// It ends with `total.time`.

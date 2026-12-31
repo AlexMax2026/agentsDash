@@ -1,5 +1,4 @@
-//! What every session is doing now. The store has the timing, the end of each transcript the words,
-//! and the past week tells what is late.
+//! Live combines stored timings, transcript tails and the past week's latency baseline.
 //!
 //! ```text
 //! store --Loader--> Thread --Logs--> Thread + About --step--> Step --State--> Lane      what it does now
@@ -12,7 +11,7 @@
 mod bars;
 mod command;
 mod elsewhere;
-pub(crate) use elsewhere::behind;
+pub(crate) use elsewhere::{behind, live_coverage};
 mod logs;
 mod record;
 pub(crate) use record::Record;
@@ -89,7 +88,7 @@ pub struct LiveScope {
     /// Whether to tell what each session did on the time axis and used, not only what it does now.
     /// That is most of the work.
     pub bars: bool,
-    /// How wide the time axis is on the page, in points. The bars show no more than fits there.
+    /// Axis width in points limits bar density.
     pub width: f64,
     /// The sessions whose rows are open, as `app/thread`. None opens every row.
     pub open: Option<HashSet<String>>,
@@ -100,7 +99,7 @@ pub struct LiveScope {
 
 impl LiveScope {
     pub const MAX_MINUTES: i64 = 24 * 60;
-    /// How long the island lists a session and the badge counts it, in milliseconds.
+    /// Shared badge and island retention in milliseconds.
     pub(crate) const ISLAND: i64 = 4 * 3_600_000;
     /// Monitor presets and the lengths measured for comparison with the past week.
     pub const WINDOWS: [i64; 5] = [60, 2 * 60, 4 * 60, 8 * 60, Self::MAX_MINUTES];
@@ -187,7 +186,6 @@ fn step(t: &Thread, tail: Option<&Tail>, logged: bool, names: &[String]) -> Step
     plain(Doing::Model, t.track.waiting(), after.unwrap_or_default())
 }
 
-/// What a session and its subagents did and used in one turn.
 #[derive(Serialize)]
 struct Turn {
     start: i64,
@@ -217,7 +215,7 @@ struct Timeline {
     failures: Vec<i64>,
     /// Since when it is your turn or the session is in error.
     rest: Option<i64>,
-    /// The names of the subagents that run or did something on the time axis.
+    /// Running subagents and those active in the visible range.
     subagents: Vec<String>,
     /// From when to when each of them worked.
     crew: Vec<(i64, Option<i64>)>,
@@ -254,7 +252,6 @@ struct Agent {
     failures: Vec<i64>,
 }
 
-/// Whether a person started the turn.
 fn prompted(track: &Track, turn: &track::Turn) -> bool {
     let start = turn.start..=turn.start + 1000;
     track.prompts.iter().any(|p| start.contains(&p.0))
@@ -395,7 +392,7 @@ struct Judged {
     kids: Vec<usize>,
     step: Step,
     state: State,
-    /// What the session does itself while one of its subagents speaks for it.
+    /// Local activity while a subagent represents the session.
     own: Option<State>,
     /// Nothing is known of the session after this moment.
     seen: i64,
@@ -635,7 +632,7 @@ fn live_at(paths: &Paths, s: &LiveScope, active: bool, known: &Known, now: i64) 
     .read(&mut threads, &mut names, &roots);
     everyone.describe(&snapshot, &mut threads, &roots, &mut about)?;
     let names = names.list;
-    // What other computers are told must not change what this one shows.
+    // Sharing preferences must not affect local display.
     let recent = (threads.iter().zip(&roots)).filter(|(t, _)| t.track.last >= shown);
     let recent: HashSet<_> = recent.map(|(_, root)| *root).collect();
     let vouches = about

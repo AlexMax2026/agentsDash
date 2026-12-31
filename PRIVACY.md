@@ -6,6 +6,10 @@ When you open agentsDash, the collector indexes supported session logs on your c
 
 Local state normally lives in `~/Library/Application Support/agentsDash` on macOS and `%APPDATA%\agentsDash` on Windows. Activity history can remain after a source log is deleted. Usage history can include account email addresses. Keep the state folder and exports private.
 
+## Optional GitHub invitation
+
+After 24 hours from your first use of a version that supports this feature, agentsDash may invite you in English to star the project. **Star on GitHub** opens the project in your browser. You decide whether to star it on GitHub. **Never ask again** permanently turns off this invitation on this device. The app stores your preference locally.
+
 ## Annual Token Review
 
 Annual summarizes activity from the history on this computer, which can include records from paired computers. **Export PNG** saves the poster locally. It can reveal usage totals, dates and model names. Check the image before sharing it.

@@ -5,7 +5,7 @@ struct WorkScope: Encodable, Hashable, Sendable {
     var computer = ""
 }
 
-// The messages the user sent, by weekday and hour of the clock on this Mac, as the helper counts them.
+// User messages by weekday and local hour on this Mac.
 struct WorkHours: Decodable, Equatable, Sendable {
     static let columns = 24
     struct Cell: Decodable, Equatable, Sendable {

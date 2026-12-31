@@ -1,5 +1,5 @@
-//! On-demand inventory only. Local project discovery is independent of transcript contents.
-//! Clients receive opaque IDs. Cleanup rediscovers those IDs and has no path input.
+//! On-demand inventory ignores transcript contents. Cleanup rediscovers opaque client IDs and
+//! accepts no paths.
 mod catalog;
 mod cleanup;
 pub(crate) mod disk;

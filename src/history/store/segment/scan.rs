@@ -29,9 +29,8 @@ impl Want {
     };
 }
 
-/// The `core` columns of one segment. `read` replaces the content and keeps the buffers, so one
-/// value serves a whole thread. Columns are either full, with one entry per row, or sparse, with
-/// (row, value) in ascending row order.
+/// Reuse `core` buffers across reads. Full columns hold one entry per row. Sparse columns hold
+/// (row, value) pairs in ascending row order.
 #[derive(Clone, Debug, Default)]
 pub struct Scan {
     // Always read, one entry per row.

@@ -34,9 +34,8 @@ pub(crate) fn end_keys(db: &Connection) -> Result<usize> {
     Ok(count)
 }
 impl History {
-    /// SQLite readers keep their original schema and pages until the final commit.
-    /// A cancelled rebuild rolls back the replacement tables and their indexes together.
-    /// Copies of other computers follow in small steps, as after their first exchange.
+    /// Readers retain the old schema until commit. Cancellation rolls back tables and indexes
+    /// together. Rebuild peer copies incrementally as on first exchange.
     pub fn rebuild(&mut self) -> Result<usize> {
         self.fold_all()?;
         let tx = self.db.transaction()?;

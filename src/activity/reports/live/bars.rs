@@ -1,5 +1,4 @@
-//! What sessions waited for, cut to what the time axis can show. A session makes thousands of steps
-//! in four hours, and most of them are thinner than a point.
+//! Most steps are narrower than a point on a four-hour axis.
 use super::{
     Doing, Step,
     state::{Clock, State},
@@ -40,7 +39,6 @@ impl Axis {
     }
 }
 
-/// A piece, up to the last known moment.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(super) struct Bit {
     pub start: i64,
@@ -51,8 +49,7 @@ pub(super) struct Bit {
     pub open: bool,
 }
 
-/// What a session or one of its subagents waited for on the time axis, in time order and without
-/// overlap.
+/// Chronological, non-overlapping waits for one session or subagent.
 pub(super) struct Strand<'a> {
     pub track: &'a Track,
     pub bits: Vec<Bit>,
@@ -169,13 +166,13 @@ pub(super) fn time(strands: &[Strand], axis: &Axis) -> Time {
     time
 }
 
-/// What a bar stands for: one long step, or a column that several share.
+/// One long step or a shared column of short steps.
 #[derive(Clone, Debug, PartialEq)]
 pub(super) struct Cell {
     pub start: i64,
     /// None while it grows with the clock.
     pub end: Option<i64>,
-    /// How much of the height each kind gets, in thousandths.
+    /// Height by category in thousandths.
     pub share: [u16; KINDS],
 }
 /// A row can have hundreds, so a cell is a plain list.

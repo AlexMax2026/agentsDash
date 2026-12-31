@@ -242,12 +242,12 @@ export interface Point {
   shared?: SharedUsage[] | null;
 }
 
-/** A computer whose history a page can show. See Reach in src/history/store/read/reach.rs. */
+/** See Reach in src/history/store/read/reach.rs. */
 export interface Computer {
   id: string;
   name: string;
   here: boolean;
-  /** Up to when its history is here, in milliseconds. Null for this computer, and while nothing is known. */
+  /** History coverage in milliseconds. Null for local or unknown. */
   updated: number | null;
   state: "current" | "behind" | "incomplete";
 }
@@ -259,9 +259,8 @@ export interface ScopeNote {
   computer: string;
 }
 
-/** Up to when the numbers of a page are complete. The core writes every text of it. */
+/** The core supplies coverage text. */
 export interface Scope {
-  /** The computers that count. */
   computers: SessionOrigin[];
   until: number | null;
   state: "complete" | "current" | "behind";
@@ -269,7 +268,6 @@ export interface Scope {
   /** Lines, the first of them repeats the label. */
   tip: string;
   notes: ScopeNote[];
-  /** The computer that was asked for is not known. */
   unknown?: true;
 }
 
@@ -284,7 +282,6 @@ export type SessionOrigin = Pick<Computer, "id" | "name" | "here">;
 export type SessionState = "Attention" | "Ready for input" | "Working" | "Quiet" | "Ended in error";
 
 export interface SessionRow {
-  /** Every computer that has events of it. */
   origins: SessionOrigin[];
   title?: string;
   thread: string;
@@ -375,11 +372,10 @@ export interface ModelUsage {
   };
   efforts: EffortShare[];
   projects: Breakdown[];
-  /** Whether the responses that report both IDs have the same one twice. */
+  /** Whether reported requested and returned IDs match. */
   identity: "same" | "different" | "unconfirmed";
-  /** The pairs that the verdict is about: those that differ, or all of them when none does. */
+  /** Differing pairs, or all pairs if none differ. */
   ids: { requested: string; returned: string; responses: number }[];
-  /** What the subagents of a family used of this model. The main agent has the rest. */
   subagentStats?: Stats | null;
 }
 
@@ -552,12 +548,11 @@ export interface ActivityEvent {
   counted?: boolean | null;
   /** Bytes of each text block of a message. */
   blocks?: number[] | null;
-  /** The running total that a usage counter in the log tells. */
   counter?: number | null;
   usage: EventUsage;
 }
 
-/** What the reported token counts leave out, and whether they add up. */
+/** Unreported token components and reconciliation status. */
 export interface TokenParts {
   inconsistent: boolean;
   uncached: number | null;
@@ -581,7 +576,6 @@ export interface DetailResponse {
   events: ActivityEvent[];
   /** One for each event, in their order. */
   nodes: DetailNode[];
-  /** The events that have a row of their own on this page. */
   rows: EventId[];
   offset: number;
   count: number;
@@ -644,12 +638,18 @@ export interface OverviewGroupings {
   apps: OverviewMetrics;
 }
 
-export interface TierTokens {
+export interface OverviewBand {
   name: string;
   model: string;
   tone: SeriesTone;
-  tokens: number;
+  amount: number;
   share: number;
+}
+
+export interface OverviewDistribution {
+  amount: number;
+  trend: number[];
+  tiers: OverviewBand[];
 }
 
 export interface OverviewTotal {
@@ -676,6 +676,8 @@ export interface OverviewSession {
   last: number;
   minutes: number;
   tokens: number;
+  messages: number;
+  bytes: number;
   subagents: number;
   running: number;
   usd: number;
@@ -723,12 +725,15 @@ export interface OverviewReport extends Coverage {
   now: number;
   seen: number;
   pace: OverviewPace;
+  activity: Record<"models" | "apps", Record<"tokens" | "cost" | "requests" | "data", {
+    pace: OverviewPace;
+    ranges: OverviewDistribution[];
+  }>>;
   behind?: Behind[];
   limits: Record<string, ClientLimits>;
   usage: {
     ranges: {
       total: OverviewTotal;
-      tiers: TierTokens[];
       trends: { tokens: number[]; data: number[] };
     }[];
     charts: { days: OverviewGroupings; hours: OverviewGroupings };
@@ -738,7 +743,7 @@ export interface OverviewReport extends Coverage {
   pricing?: Pricing | null;
 }
 
-/** One sample of this PC. Windows tells no power or temperature without a driver. */
+/** Power and temperature require a driver on Windows. */
 export interface PcReading {
   time: number;
   /** Shares of the whole processor. */
@@ -843,10 +848,10 @@ export interface LiveLane {
   origin?: SessionOrigin;
   /** Until when its computer told what it does. */
   asOf?: number;
-  /** Nothing was heard of its computer for a minute, or agentsDash ended there. */
+  /** No heartbeat for a minute or remote shutdown. */
   stale?: boolean;
   closed?: boolean;
-  /** What to add to a moment on its computer, whose clock can be wrong. */
+  /** Clock offset added to remote timestamps. */
   shift?: number;
   /** This version does not know the step that its computer names. */
   needsUpdate?: boolean;
@@ -883,10 +888,9 @@ export interface LiveTimeData {
   sessions: number;
   waits: { count: number; total: number; longest: number };
   usual: number[] | null;
-  /** How long nothing showed in half of the answers, and how many times the usual where that is worth a word. */
+  /** Median time to first visible output and its multiple of the usual delay. */
   thought: { now: number; above: number | null } | null;
   writing: "commands" | "replies" | "both" | null;
-  /** Changes to files. */
   changes: number;
   /** What ran on this PC, the longest first. */
   programs: [string, number][];
@@ -949,7 +953,7 @@ export interface UsageLimit {
   size: LimitSize | null;
   /** Why the size can be larger: a computer that nobody waits for. */
   atLeast?: string;
-  /** What each computer used of the limit that runs now. One whose account is unknown is missing. */
+  /** Current limit usage by computer, excluding unknown accounts. */
   split?: { computer: string; tokens: number; usd: number }[];
   // [time, used, way]
   curve: [number, number, number][];
@@ -981,7 +985,7 @@ export interface UsageTrendPoint {
 }
 
 export interface UsageAgent {
-  /** Up to when the use of the account is known, and who has more of it. */
+  /** Account usage cutoff. */
   until?: number;
   behind?: string;
   origins?: SessionOrigin[];
@@ -1124,10 +1128,9 @@ export interface PageFilterState {
 }
 
 export interface ScopePayload {
-  /** As in the filters. */
   computer?: string;
   sessionDetail?: boolean;
-  /** With a session detail: the session named by `thread` with all its subagents. */
+  /** Include subagents in session detail. */
   family?: boolean;
   prices?: boolean;
   app?: string;

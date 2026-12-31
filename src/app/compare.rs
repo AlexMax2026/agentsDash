@@ -1,5 +1,4 @@
-//! Compares what the pages show with what each client counted itself, once a day and after a
-//! calibration.
+//! Compare reports with client totals daily and after calibration.
 use crate::{
     activity::{
         reports,
@@ -18,7 +17,6 @@ const OFTEN: Duration = Duration::from_secs(10 * 60);
 const SOON: Duration = Duration::from_secs(2);
 const DAY: i64 = 24 * 60 * 60_000;
 
-/// What the window and the menu bar have to know of the last comparison, on any of the computers.
 #[derive(Clone, Copy, PartialEq, Serialize)]
 pub(super) struct Comparison {
     time: i64,

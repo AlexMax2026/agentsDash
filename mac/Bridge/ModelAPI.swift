@@ -17,7 +17,7 @@ struct ModelPrice: Decodable, Equatable, Sendable {
     var asOf: Int?
 }
 
-// One effort of a model. The helper lists them from low to high, and an unreported effort last.
+// Low to high, with unreported effort last.
 struct EffortShare: Decodable, Identifiable, Sendable, Equatable {
     let level: String
     let stats: Stats

@@ -1,7 +1,5 @@
-//! Two standing connections per pair of computers. The caller keeps one with
-//! a waiting question, which the other side answers when something is due
-//! there. On the second one it asks for and sends records. No SQL snapshot
-//! crosses a wait.
+//! Each pair keeps separate connections for notifications and record exchange. Never hold a SQL
+//! snapshot while waiting.
 //!
 //! ```text
 //! caller                                   called
@@ -88,7 +86,6 @@ impl Engine {
         }
     }
 
-    /// The called side answers a waiting question.
     pub(super) async fn hold(&self, peer: &Peer) -> Result<Packet> {
         let event = self.event(peer, Some(Instant::now() + ANSWER), false).await;
         self.trusted(&peer.public)?;
@@ -392,7 +389,6 @@ impl Engine {
     }
 }
 
-/// What the last look at this computer saw.
 #[derive(Default)]
 struct Clerk {
     steps: Option<(bool, Vec<Record>)>,

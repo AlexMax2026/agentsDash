@@ -22,7 +22,7 @@ export function place(lane: LiveLane, field: MonitorField, now: number) {
   return parts.filter(Boolean).join(" · ");
 }
 
-/** Read each key once after any cached bars have been attached. A timer tick cannot change this order. */
+/** Rank once after restoring cached bars. Timer ticks cannot reorder rows. */
 export function ranking(lanes: LiveLane[], { field, ascending }: MonitorOrder, priced: boolean) {
   if (field === "status") return null;
   const read = (lane: LiveLane) => {

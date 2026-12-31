@@ -1,6 +1,5 @@
 import SwiftUI
 
-// One turn of a session as a table. A row opens in place to show its call chain and details.
 struct SessionCalls: View {
     let data: Inspector
     let raw, scoped: Bool

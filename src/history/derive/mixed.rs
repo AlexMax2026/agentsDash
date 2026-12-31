@@ -56,7 +56,6 @@ fn unpack_books(data: &[u8]) -> Result<Vec<i64>> {
     Ok(books)
 }
 
-/// The indexes of the books that count.
 pub(super) struct Index<'a> {
     pub db: &'a Connection,
     /// By identifier, this computer included.
@@ -293,7 +292,7 @@ fn claim(
     }
 }
 
-/// What a book says about a session. Of this computer that includes what is still pending.
+/// Include pending events for the local book.
 fn copies(tools: &mut Tools, book: i64, session: u32, ids: &mut Ids) -> Result<replica::Replica> {
     if book != 1 {
         return replica::load(tools, book, session, ids);

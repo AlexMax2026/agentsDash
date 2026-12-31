@@ -1,5 +1,4 @@
-//! Lists of requests. A page is chosen by time first, so only its own rows are read in full. An
-//! export goes back day by day and writes as it reads.
+//! Select by time before fetching full rows. Stream exports backward by day.
 use super::super::{
     Scope, build,
     requests::{Found, Key, Requests},

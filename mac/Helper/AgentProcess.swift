@@ -26,7 +26,7 @@ enum AgentProcess {
         let start: UInt64
     }
 
-    // Every process with its parent, from one call. That costs much less than asking each process.
+    // Batch process reads to avoid a syscall per process.
     static func table() -> [pid_t: Entry] {
         var name = [CTL_KERN, KERN_PROC, KERN_PROC_ALL]
         var size = 0

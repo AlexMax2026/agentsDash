@@ -131,9 +131,8 @@ pub(crate) fn values(db: &Connection, choice: Choice) -> Result<Vec<Winner>> {
     Ok(all.filter_map(|group| group.into_iter().next()).collect())
 }
 
-/// Saves what the user chooses on this computer now. It follows everything that is known here, also
-/// a setting from a computer whose clock is ahead. A removal is an empty value. False when nothing
-/// changes.
+/// Order after all known choices, including peers with faster clocks. An empty value deletes.
+/// Return false if unchanged.
 pub(crate) fn decide(
     db: &Connection,
     choice: Choice,

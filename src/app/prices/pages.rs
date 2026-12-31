@@ -1,5 +1,4 @@
-//! Reads the price tables on the pages of the providers. A page that changed its form gives no prices
-//! instead of wrong ones.
+//! Reject unfamiliar provider table layouts to avoid publishing wrong prices.
 use super::{Source, Table};
 use crate::activity::reports::{ModelPrice, Rates};
 use chrono::{NaiveDate, NaiveTime};

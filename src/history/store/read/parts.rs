@@ -68,9 +68,8 @@ impl Snapshot {
         Ok(())
     }
 
-    /// The stored sums of a range, as `parts` gives them, shared among all helpers. Each call of `add`
-    /// gets the result for its days, and the results come in the order of the days. A session or an
-    /// interval can be in several of them.
+    /// Parallel `parts` over day groups. Results follow day order. Sessions and intervals may span
+    /// groups.
     pub fn spread_parts<T: Default + Send>(
         &self,
         cuts: &[i64],

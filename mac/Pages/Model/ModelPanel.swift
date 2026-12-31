@@ -288,7 +288,6 @@ private struct ModelComparison: View {
         }.frame(height: rowHeight)
     }
 
-    // The larger part goes in words, as in the effort mix.
     private func agents(_ model: ModelUsage) -> some View {
         let main = model.matrix.agents[0], sub = model.matrix.agents[1], usd = main + sub
         let parts = [("Main", main / max(usd, .leastNormalMagnitude), 6), ("Sub", sub / max(usd, .leastNormalMagnitude), 2)]

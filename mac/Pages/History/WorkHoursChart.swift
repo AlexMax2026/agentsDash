@@ -12,7 +12,6 @@ struct WorkHoursChart: View {
     @ObservedObject var store: WorkHoursStore
     @State private var over: Int?
 
-    // One hue that no model uses.
     private static let shades = [SeriesTone.empty] + [
         ink(0x3F2B66, 0xE6D8FF), ink(0x5F4496, 0xC9A9FF), ink(0x8261C4, 0xA581EA),
         ink(0xA581EA, 0x8261C4), ink(0xC9A9FF, 0x5F4496), ink(0xE6D8FF, 0x3F2B66),

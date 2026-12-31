@@ -12,7 +12,7 @@ enum ModelFamily: String, CaseIterable, Decodable, Sendable {
     static func shortName(_ id: String) -> String { ModelRule.of(id).short }
 }
 
-// What a model ID tells about its model, by the rules in src/activity/model.rs.
+// See src/activity/model.rs.
 struct ModelRule: Decodable, Sendable {
     let family: ModelFamily?
     // Opus 5.5 and Opus.

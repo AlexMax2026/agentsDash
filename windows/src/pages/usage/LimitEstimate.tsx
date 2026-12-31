@@ -33,7 +33,6 @@ export function LimitEstimate({ agent, unit, computers, noMatch }: {
   unit: Unit;
   /** Every known computer, or none while this one is alone. */
   computers: Computer[];
-  /** The words of the core for a limit without tokens. */
   noMatch?: string;
 }) {
   const { main, some } = groupsOf(agent);

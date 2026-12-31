@@ -1,5 +1,5 @@
-//! What happens when a key arrives that the store already has. Copied, resumed and forked
-//! transcripts repeat events, and clients write the same response several times while it grows.
+//! Copied, resumed and forked transcripts repeat events. Clients also update the same response as
+//! it grows.
 use super::{Fact, Kind, LINKED, SOURCE_SESSION};
 use crate::activity::adapters::{App, Event, Usage};
 use std::cmp::Ordering;
@@ -18,9 +18,8 @@ pub enum Verdict {
     Move,
 }
 
-/// How the new event relates to the stored one. Both have the same key, app and kind.
-/// `born` says when the logs of the stored and the new Claude event were created, in microseconds.
-/// It is None for one log, and when one of them is gone or its disk does not tell.
+/// Compare events with the same key, app and kind. `born` gives stored and incoming Claude log
+/// creation times in microseconds, absent for a single log or unavailable timestamps.
 #[derive(Clone, Copy, Debug)]
 pub enum Relation {
     SameSession {
@@ -107,15 +106,12 @@ fn original(stored: &Fact, new: &Event, fuller: Ordering, born: Option<(i64, i64
     order.is_gt()
 }
 
-/// How complete a usage record is. The count from the start of an answer is less than any other,
-/// and an absent number is less than one that is there.
+/// Initial counts rank lowest. Present counts outrank missing ones.
 fn completeness(usage: &Usage) -> (bool, Option<i64>) {
     (!usage.unfinished, usage.total)
 }
 
-/// Whether two facts of one session say the same, wherever they were read. A link that was only
-/// inferred later does not count as a difference, and the author goes with the position, because it
-/// describes the line there.
+/// Ignore inferred links and source-dependent authors when comparing facts within a session.
 pub fn same_content(stored: &Fact, new: &Fact) -> bool {
     let mut refs = stored.refs;
     let inferred = refs[LINKED] != 0 && new.refs[LINKED] == 0;

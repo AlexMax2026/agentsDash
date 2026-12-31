@@ -32,7 +32,7 @@ impl AppContext {
         }
     }
 
-    /// Tells the host what the user can see now. The lock keeps the messages in the order of the changes.
+    /// Serialize visibility changes so the host receives them in order.
     pub fn watch(&self, change: impl FnOnce(&mut Watched) -> Option<Value>) {
         let mut seen = self.watched.lock().unwrap_or_else(|e| e.into_inner());
         if let Some(message) = change(&mut seen) {
@@ -124,7 +124,6 @@ pub async fn allow_connections(window: tauri::WebviewWindow) -> Result<bool, Str
         .map_err(|e| e.to_string())?
 }
 
-/// The session that the Sessions page shows, or none once the page closes.
 #[tauri::command]
 pub fn watch_session(ctx: State<'_, AppContext>, session: Option<String>) {
     ctx.watch(|seen| seen.open(session));
@@ -379,7 +378,6 @@ pub fn show_window(app: AppHandle) {
     crate::show_main_window(&app);
 }
 
-/// For the commands that start an agent through the gateway.
 #[tauri::command]
 pub fn cli_path() -> Option<PathBuf> {
     host::cli_path()

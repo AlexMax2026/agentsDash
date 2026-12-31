@@ -1,14 +1,13 @@
-//! The Overview page in one read: totals and token use by tier for each range, two bar charts, the last
-//! hour, the sessions of the week and what is left of each subscription.
+//! One snapshot supplies the Overview page.
 //!
 //! ```text
 //! stored sums -> Groups: by models and interval -> ranges (tiers), Bars of days and hours (charts)
 //!             `-> Thread: one session of the week -> joined with its subagents
 //! segments    -> the last 61 minutes (pace)
 //! ```
-//! The ranges and the charts are of the chosen computers, see `OverviewScope::computer`. The sessions
-//! and the pace are of all of them, and each session has the state that its computer tells.
+//! Activity, sessions and trends use the same computer scope.
 mod charts;
+mod focus;
 mod pace;
 mod tiers;
 
@@ -44,7 +43,7 @@ const MINUTE: i64 = 60_000;
 const LONGEST: i64 = 32 * 24 * HOUR;
 /// One more than the chart shows, because each point averages two minutes.
 const MINUTES: i64 = pace::POINTS as i64 + 1;
-/// How many sessions a chain of parents can have. The logs can form a circle.
+/// Bound parent walks because logs may contain cycles.
 const CHAIN: usize = 16;
 
 #[derive(Default, Deserialize)]
@@ -58,7 +57,7 @@ pub struct OverviewScope {
     pub hours: Vec<i64>,
     /// Local day boundaries for the 30-day sparklines, including clock changes.
     pub month: Vec<i64>,
-    /// Whose statistics the ranges and charts have: empty for all computers, "here" for this one,
+    /// Whose activity to include: empty for all computers, "here" for this one,
     /// or an identifier.
     pub computer: String,
     #[serde(skip)]
@@ -108,7 +107,6 @@ impl Total {
     }
 }
 
-/// Everything that counts for the same models of one app.
 struct Group<'a> {
     app: &'static str,
     /// Ascending. The unnamed one is empty.
@@ -182,6 +180,8 @@ struct Thread {
     project: (i64, u32),
     minutes: Minutes,
     tokens: i64,
+    messages: i64,
+    bytes: i64,
     usd: Dollars,
     last: i64,
 }
@@ -192,6 +192,8 @@ impl Thread {
         }
         self.minutes.add(part);
         self.tokens += total.tokens;
+        self.messages += total.messages.iter().sum::<i64>();
+        self.bytes += total.bytes.iter().sum::<i64>();
         self.usd += total.usd;
         self.last = self.last.max(part.last());
     }
@@ -209,6 +211,8 @@ struct Session {
     last: i64,
     minutes: usize,
     tokens: i64,
+    messages: i64,
+    bytes: i64,
     usd: Dollars,
     subagents: usize,
     running: usize,
@@ -279,6 +283,8 @@ fn sessions(
                 last: 0,
                 minutes: 0,
                 tokens: 0,
+                messages: 0,
+                bytes: 0,
                 usd: Dollars::default(),
                 subagents: 0,
                 running: old.running,
@@ -288,6 +294,8 @@ fn sessions(
         session.last = session.last.max(thread.last);
         session.minutes += thread.minutes.count;
         session.tokens += thread.tokens;
+        session.messages += thread.messages;
+        session.bytes += thread.bytes;
         session.usd += thread.usd;
         if main {
             (session.status, session.state) = (status.text, status.state);
@@ -425,36 +433,49 @@ pub fn overview(paths: &Paths, s: &OverviewScope, active: bool) -> Result<Value>
 
     let reach = Reach::new(paths, &s.computer)?;
     let snapshot = Snapshot::open_for(paths, &reach)?;
-    // The chart picker does not filter the list.
-    let all = match s.computer.is_empty() {
-        true => None,
-        false => Some(Snapshot::for_page(paths, "")?),
-    };
-    let listing = all.as_ref().unwrap_or(&snapshot);
-    let (heartbeat, current) = heartbeat(listing, active)?;
+    let (heartbeat, current) = heartbeat(&snapshot, active)?;
     let start = (now / MINUTE - MINUTES) * MINUTE;
-    let seen = known(heartbeat, active, now);
-    let minutes = minutes(listing, start)?;
+    let (seen, delayed) =
+        super::live::live_coverage(paths, &snapshot, &reach, known(heartbeat, active, now))?;
+    let seen = seen.min(now);
+    let minute_edges: Vec<_> = (0..=MINUTES).map(|n| start + n * MINUTE).collect();
+    let mut live = Groups {
+        prices: &s.prices,
+        cuts: &minute_edges,
+        lists: HashMap::new(),
+        list: Vec::new(),
+    };
+    let query = Query {
+        cuts: &minute_edges,
+        selection: &Selection::default(),
+        sums: false,
+    };
+    snapshot.parts(&query, |part| {
+        let (group, total) = live.total(&snapshot, part)?;
+        live.put(group, part, &total)
+    })?;
+    let mut minutes = BTreeMap::new();
+    for group in &live.list {
+        if let [model] = &group.models[..] {
+            let counts = minutes
+                .entry(model.to_string())
+                .or_insert_with(|| vec![0; MINUTES as usize]);
+            for (count, total) in counts.iter_mut().zip(&group.totals) {
+                *count += total.tokens;
+            }
+        }
+    }
     let mut groups = Groups {
         prices: &s.prices,
         cuts: &cuts,
         lists: HashMap::new(),
         list: Vec::new(),
     };
-    let mut threads = read(&snapshot, s, &mut groups)?;
-    if all.is_some() {
-        let mut complete = Groups {
-            prices: &s.prices,
-            cuts: &cuts,
-            lists: HashMap::new(),
-            list: Vec::new(),
-        };
-        threads = read(listing, s, &mut complete)?;
-    }
+    let threads = read(&snapshot, s, &mut groups)?;
     let (mut days, mut hours) = (Bars::new(&s.days), Bars::new(&s.hours));
     let ranges = ranges(s, &groups, &mut days, &mut hours);
-    let mut rows = json!({"threads": sessions(listing, threads, &s.states)?});
-    listing.describe_sessions(&reach, &mut rows, None)?;
+    let mut rows = json!({"threads": sessions(&snapshot, threads, &s.states)?});
+    snapshot.describe_sessions(&reach, &mut rows, None)?;
     let mut result = json!({
         "active": active,
         "needsRestart": active && !current,
@@ -462,20 +483,20 @@ pub fn overview(paths: &Paths, s: &OverviewScope, active: bool) -> Result<Value>
         "now": now,
         "seen": seen,
         "pace": pace::pace(start, seen, &minutes),
+        "activity": focus::choices(s, &groups, &live, seen),
         "unpriced": unpriced(&hours, start, &minutes),
         "usage": {
             "ranges": ranges,
             "charts": {"days": days.charts(), "hours": hours.charts()},
             "sessions": rows["threads"].take(),
         },
-        "behind": behind(paths, listing, seen)?,
+        "behind": delayed,
     });
     reach.describe(&mut result);
     report_lost(&snapshot, &mut result)?;
     Ok(result)
 }
 
-/// Adds every part to the group of its models, and to its thread when the sessions show it.
 fn read(
     snapshot: &Snapshot,
     s: &OverviewScope,
@@ -525,11 +546,17 @@ impl<'a> Trends<'a> {
         }
     }
 
+    fn slot(&self, at: i64) -> Option<usize> {
+        let index = self.edges.partition_point(|&edge| edge <= at);
+        (index < self.edges.len())
+            .then(|| index.checked_sub(1))
+            .flatten()
+    }
+
     fn add(&mut self, at: i64, total: &Total) {
-        if self.edges.is_empty() || at >= self.edges[self.tokens.len()] {
+        let Some(slot) = self.slot(at) else {
             return;
-        }
-        let slot = self.edges.partition_point(|&edge| edge <= at) - 1;
+        };
         self.tokens[slot] += total.tokens;
         self.data[slot] += total.bytes[0] + total.bytes[1];
     }

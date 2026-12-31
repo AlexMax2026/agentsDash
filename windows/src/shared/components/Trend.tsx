@@ -1,6 +1,5 @@
-// How usage changed over time — parity with the chart in mac/Shared/Reports/Charts.swift.
-// A session overlays input cache hits on token rates. A day shows its hours as bars, stacked for amounts and side by side for
-// counts that can overlap.
+// Match mac/Shared/Reports/Charts.swift. Overlay session cache hits and place overlapping daily counts side
+// by side.
 import { useRef, useState } from "react";
 import { clockTime, compact, minutes, percent, quantity, shortBytes, shortDay } from "../format";
 import { cachedShare } from "../models";
@@ -32,7 +31,7 @@ const plotTop = (day: boolean) => day ? 32 : 8;
 const isBytes = (metric: string) => ["Bytes", "Sent", "Received"].includes(metric);
 const clamp = (value: number, least: number, most: number) => Math.max(least, Math.min(most, value));
 
-/** The parent sizes it. It needs a new key for another metric, since its axis only grows while it is open. */
+/** Change the key on metric switches because the axis only expands while mounted. */
 export function Trend(props: TrendProps) {
   const [root, { width, height }] = useSize<HTMLDivElement>();
   const { metric, points, total } = props;

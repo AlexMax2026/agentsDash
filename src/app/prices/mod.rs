@@ -1,6 +1,5 @@
-//! What models cost: the public lists of their providers and the prices that the user sets. A page
-//! that shows dollars asks with `"prices": true`, and its answer says in `pricing` which lists are
-//! due.
+//! Request dollar estimates with `"prices": true`. The response lists providers due for refresh in
+//! `pricing`.
 //!
 //! ```text
 //! bundled.json (in this program) ─┐
@@ -274,7 +273,7 @@ pub(super) fn answer<T: DeserializeOwned>(
     Ok(answer)
 }
 
-/// Reads the lists of these providers again. One that cannot be read stays as it is.
+/// Retain existing lists on refresh failure.
 pub(super) fn refresh(paths: &Paths, sources: &[Source]) -> Result<Value> {
     let time = now();
     let asked = sources.iter().map(|&source| {

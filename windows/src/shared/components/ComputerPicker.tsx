@@ -1,4 +1,4 @@
-import { HERE, nameOf } from "../computers";
+import { compactComputerName, HERE, nameOf } from "../computers";
 import { Icon } from "../icons";
 import { usePopup } from "../popup";
 import { useApp } from "../state";
@@ -15,8 +15,8 @@ export function ComputerPicker() {
       <button
         className={chosen ? "tool aqua" : "tool"}
         title={page === "sessions" ? `${title} · Open calls and steps on either computer. Original text stays on the computer that recorded it.`
-          : page === "overview" ? "Computer for Models and both trend charts · " + title : title}
-        data-short={selected ? title?.slice(0, 4) : "All"}
+          : page === "overview" ? "Computer for Live, breakdown, trends and sessions · " + title : title}
+        data-short={page === "overview" ? compactComputerName(computers, selected) : selected ? title?.slice(0, 4) : "All"}
         aria-label="Computer"
         aria-expanded={open}
         onClick={() => setOpen(!open)}

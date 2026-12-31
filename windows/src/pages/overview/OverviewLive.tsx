@@ -2,27 +2,32 @@ import { useContext } from "react";
 import { tipOf, useTip } from "../../shared/components/TipLayer";
 import { behindLabel, behindTime, clockTime } from "../../shared/format";
 import { toneColor } from "../../shared/logos";
+import { agentName } from "../../shared/rules";
 import { useFitting } from "../../shared/size";
-import { useApp } from "../../shared/state";
+import { OVERVIEW_LABELS, useApp } from "../../shared/state";
 import type { Behind, OverviewPace } from "../../shared/types";
 import { MINUTE, POINTS } from "./hour";
-import { HourCursor, LiveLines, tokenRate } from "./HourPlot";
+import { HourCursor, LiveLines } from "./HourPlot";
 import { PageLink } from "./PageLink";
+import { METRICS, useSelection } from "./selection";
 
-const perMinute = (value: number) => tokenRate(value) + " tok/min";
 /** When the two minutes behind a point ended. */
 export const paceTime = (pace: OverviewPace, point: number) => pace.start + (point + 2) * MINUTE;
 
-/** Tokens per minute over the last hour. Monitor has the details. */
 export function OverviewLive({ pace, seen, behind }: { pace: OverviewPace; seen: number; behind?: Behind[] }) {
   const { navigate } = useApp();
+  const [{ metric, grouping }] = useSelection();
+  const unit = metric === "Tokens" ? " tok/min" : metric === "Request I/O" ? " msg/min" : "/min";
+  const format = (value: number) => metric === "Request I/O" && !Number.isInteger(value)
+    ? value.toFixed(1) : METRICS[metric].text(value);
+  const perMinute = (value: number) => format(value) + unit;
   const late = behindLabel(behind);
   const [room, named] = useFitting<HTMLSpanElement>(1, late);
   const { point } = useContext(HourCursor);
   const tip = useTip();
   const at = point ?? POINTS - 1;
-  const amount = (values: number[], unit = "") => (at < pace.known ? tokenRate(values[at]) + unit : null);
-  const name = (line: OverviewPace["lines"][number]) => line.name || "Unknown";
+  const amount = (values: number[], unit = "") => (at < pace.known ? format(values[at]) + unit : null);
+  const name = (line: OverviewPace["lines"][number]) => agentName(line.name) || "Unknown";
   const shown = pace.lines.length > 4 ? 3 : pace.lines.length;
   const rest = pace.lines.slice(shown);
   const openMonitor = () => navigate("monitor");
@@ -36,17 +41,17 @@ export function OverviewLive({ pace, seen, behind }: { pace: OverviewPace; seen:
           className="figure"
           title={
             pace.known === POINTS
-              ? "All models, average of the last 2 minutes"
+              ? "Average of the last 2 minutes"
               : seen
-                ? `Unknown since ${clockTime(seen, false)}, when the collector last answered`
+                ? `Data available through ${clockTime(seen, false)}`
                 : "No usage recorded yet"
           }
         >
           {amount(pace.totals) ?? "—"}
-          <small> tok/min</small>
+          <small>{unit}</small>
         </span>
       </div>
-      <div className="live-key" role="group" aria-label="Tokens per minute by model">
+      <div className="live-key" role="group" aria-label={OVERVIEW_LABELS[metric] + " per minute by " + (grouping === "App" ? "agent" : "model")}>
         {pace.lines.slice(0, shown).map((line) => (
           <span key={line.model} title={line.model || "Unknown"}>
             <i style={{ background: toneColor(line.tone) }} />
@@ -58,7 +63,7 @@ export function OverviewLive({ pace, seen, behind }: { pace: OverviewPace; seen:
           <span
             className="secondary"
             {...tip(() =>
-              tipOf("More models", rest.map((line) => [name(line), amount(line.values, " tok/min") ?? "Unknown"])),
+              tipOf("More groups", rest.map((line) => [name(line), amount(line.values, unit) ?? "Unknown"])),
             )}
           >
             +{rest.length} more
@@ -66,7 +71,7 @@ export function OverviewLive({ pace, seen, behind }: { pace: OverviewPace; seen:
         )}
       </div>
       <LiveLines
-        pace={pace}
+        pace={pace} format={format} label={OVERVIEW_LABELS[metric]}
         time={time}
         open={openMonitor}
         content={(i) =>
@@ -74,7 +79,7 @@ export function OverviewLive({ pace, seen, behind }: { pace: OverviewPace; seen:
             clockTime(time(i), false),
             i < pace.known
               ? [
-                  ["All models", perMinute(pace.totals[i])],
+                  ["Total", perMinute(pace.totals[i])],
                   ...[...pace.lines]
                     .sort((a, b) => b.values[i] - a.values[i])
                     .map((line): [string, string] => [name(line), perMinute(line.values[i])]),

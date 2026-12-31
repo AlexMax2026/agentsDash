@@ -210,9 +210,8 @@ fn checked(
     let read = || Ok(read(db, s, codec, births, None)?.0);
     blame(read(), what)
 }
-/// The same after a repair. A row that came back late can have events that are in newer blocks by
-/// now, or in other sessions, which `elsewhere` lists. Those count there, and its block goes on
-/// without them.
+/// A late repair may duplicate newer blocks or other sessions listed in `elsewhere`. Leave those
+/// events with their current owners.
 pub(super) fn settle(
     db: &Connection,
     s: Session,

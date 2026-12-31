@@ -1,5 +1,5 @@
-//! Places stay local. Recover them by event key, even if a more recent parser
-//! moved the event into a different session or block on the source computer.
+//! Recover local positions by event key even if a newer parser moved the event to another session
+//! or block.
 use super::*;
 use crate::{
     activity::adapters::Event,

@@ -1,6 +1,6 @@
 import Foundation
 
-// The link to the root helper. macOS starts the helper on the first request, once the user approved it.
+// After approval, macOS starts the root helper on demand.
 @MainActor
 final class PowerClient {
     enum Answer: Sendable {

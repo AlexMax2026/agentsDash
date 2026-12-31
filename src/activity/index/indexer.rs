@@ -40,9 +40,9 @@ use walkdir::WalkDir;
 // A batch ends at the first line after one of these.
 pub const BATCH_EVENTS: usize = 24_576;
 const BATCH_TIME: Duration = Duration::from_millis(500);
-/// Without `full`, a log that the store does not know is only read when it changed since.
+/// Age limit for unknown logs outside full scans.
 const INITIAL_DAYS: u64 = 3;
-/// How often old cursors are looked for.
+/// Cursor cleanup interval.
 const CLEANING: Duration = Duration::from_secs(24 * 60 * 60);
 
 /// `meta.health:{app}`: how the last search of the folders went. A log that failed counts until it
@@ -133,11 +133,9 @@ pub struct Indexer {
     cleaned: Option<Instant>,
     /// Apps with a folder that cannot be watched, so their logs are only searched from time to time.
     polled: Vec<App>,
-    /// Since the last search, a log could not be read for a reason that can be over in a moment. Only
-    /// another search finds it again and corrects the health of its app.
+    /// A transient read failure needs another search to retry and refresh client health.
     pub retry: bool,
-    /// Logs that miss something which is not in them. It can come without any change of the log, so
-    /// the caller takes these out and reads them again after a while.
+    /// Retry logs awaiting external data even when the log itself is unchanged.
     pub waiting: HashSet<PathBuf>,
     /// `BATCH_EVENTS`, unless a test wants more commits.
     pub batch: usize,
@@ -175,7 +173,7 @@ impl Indexer {
         self.writer.release()
     }
 
-    /// Reads every log that has something new. Returns how many logs and events.
+    /// Scan changed logs and return log and event counts.
     pub fn scan(&mut self, archive: &mut impl Archive, full: bool) -> Result<(usize, usize)> {
         let (mut logs, mut events) = (0, 0);
         for (app, path) in self.discover(full)?.pending {
@@ -256,7 +254,7 @@ fn is_recent(meta: &Metadata) -> bool {
     modified.elapsed().unwrap_or_default() <= Duration::from_secs(INITIAL_DAYS * 86_400)
 }
 
-/// What a log keeps wherever it goes: its app and `log_name`.
+/// Stable identity across moves.
 type Name<'a> = (u32, Option<(&'a str, &'a str)>);
 fn name(app: App, path: &Path) -> Name<'_> {
     (app.number(), log_name(app, path))
@@ -275,8 +273,7 @@ struct Log<'a> {
     /// Its path below the folder of the app.
     relative: &'a Path,
     file: fs::File,
-    /// As it was when it was opened. What is appended later waits for the next call, even when a
-    /// client writes faster than this reads.
+    /// Freeze size on open so appends cannot prolong a scan indefinitely.
     size: u64,
     stamp: i64,
     packed: bool,
@@ -323,7 +320,7 @@ impl Log<'_> {
 /// Bytes that `files::guard` covers.
 const TAIL: usize = 256;
 
-/// The rest of a log. Remembers the end of a packed one, where nothing can be read twice.
+/// Remember EOF for packed logs, which cannot be reread.
 struct Lines {
     reader: io::Take<Box<dyn BufRead>>,
     tail: Option<Vec<u8>>,

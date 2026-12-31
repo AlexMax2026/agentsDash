@@ -1,5 +1,4 @@
-//! Who wrote the text in the user's place. Clients put notices, reports of background tasks and
-//! context of their own there too.
+//! Clients also use the user role for notices, background reports and context.
 use super::{App, V, claude::format, codex::personal};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -58,8 +57,7 @@ fn claude(row: &V) -> Author {
     }
 }
 
-/// Codex sends its own context in the user's place too. Only newer logs say so, in others the texts
-/// tell by how they start. A prompt without text is an image.
+/// Older Codex logs identify injected context only by prefix. Textless prompts are images.
 fn context(row: &V) -> bool {
     if let Some(personal) = personal(&row["payload"]) {
         return !personal;

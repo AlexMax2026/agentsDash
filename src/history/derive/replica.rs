@@ -1,11 +1,9 @@
-//! One session of a book of another computer. While no other book has a part in it, it is
-//! derived like a session of this computer: linked as a whole, with the local columns of each
-//! block beside its record and one row of sums for each day.
+//! Derive a single-book replica session locally. Link the whole session, keep local columns beside
+//! each block and sum by day.
 use super::{facts::SOUND, *};
 use crate::history::store::{Ids, codec::Packer};
 use session::Names;
 
-/// What the sessions of one transaction share.
 pub(super) struct Tools<'a> {
     pub db: &'a Connection,
     pub names: Names<'a>,
@@ -221,8 +219,7 @@ impl Replica {
         keys
     }
 
-    /// Whatever does not depend on another book: when the session was, what it is called and
-    /// when it had each profile first.
+    /// Persist session timing, names and first profile appearances independently of other books.
     pub fn save(&self, tools: &mut Tools) -> Result<()> {
         let (db, book, id) = (tools.db, self.book, self.session.id);
         let last = (self.copies.iter()).max_by_key(|copy| (copy.fact.time, copy.fact.seq));

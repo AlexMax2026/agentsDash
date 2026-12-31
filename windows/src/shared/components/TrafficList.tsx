@@ -12,12 +12,10 @@ import { FlowDetail, flowTint } from "./FlowDetail";
 import { Pager } from "./Pager";
 import { ModelName } from "./SeriesMark";
 
-/** The requests through the gateway in a period up to now, or on one day of the calendar. */
 export function TrafficList({ day, recorded = 0, children }: {
   day?: Date;
   /** Requests that the calendar counts for the day, including those whose details have expired. */
   recorded?: number;
-  /** Goes to another day. */
   children?: ReactNode;
 }) {
   const { filters, gatewayFields, hostState, openCapture, reportFooter, search, setTrace, view } = useApp();

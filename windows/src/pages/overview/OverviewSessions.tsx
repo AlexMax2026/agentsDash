@@ -1,27 +1,38 @@
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { AgentLogo } from "../../shared/components/AgentLogo";
 import { tipOf, useTip } from "../../shared/components/TipLayer";
-import { clockTime, compact, dollars, minutes, number, shortDay } from "../../shared/format";
+import { clockTime, compact, dollars, minutes, number, shortBytes, shortDay } from "../../shared/format";
 import { Icon, type IconName } from "../../shared/icons";
 import { sessionOwner } from "../../shared/sessions";
-import { useApp, type OverviewSelection } from "../../shared/state";
+import { OVERVIEW_LABELS, useApp, withComputer, type OverviewSelection } from "../../shared/state";
 import type { OverviewSession } from "../../shared/types";
 import { MINUTE } from "./hour";
 import { PageLink } from "./PageLink";
-import { useSelection } from "./selection";
+import { METRICS, type Metric, useSelection } from "./selection";
 
 const LIMIT = 60;
-const SORTS: Record<OverviewSelection["sort"], { hint: string; key: (session: OverviewSession) => number }> = {
-  Status: { hint: "status, sessions that need attention first", key: (s) => -s.urgency },
-  Recent: { hint: "last activity", key: (s) => s.last },
-  Cost: { hint: "cost", key: (s) => s.usd },
-  Tokens: { hint: "tokens", key: (s) => s.tokens },
-  Time: { hint: "agent time, subagents included", key: (s) => s.minutes },
-};
+const SORTS = ["Status", "Recent", "Time", "Metric"] as const;
+
+export function sessionAmount(session: OverviewSession, metric: Metric): number {
+  switch (metric) {
+    case "Tokens": return session.tokens;
+    case "Cost": return session.usd;
+    case "Request I/O": return session.messages;
+    case "Data I/O": return session.bytes;
+  }
+}
+
 const STATES = ["Attention", "Ready for input", "Working"] as const;
 
-export function listed(sessions: OverviewSession[], { state, sort, ascending }: OverviewSelection): OverviewSession[] {
-  const { key } = SORTS[sort];
+export function listed(sessions: OverviewSession[], { state, sort, ascending, metric }: OverviewSelection): OverviewSession[] {
+  const key = (s: OverviewSession) => {
+    switch (sort) {
+      case "Status": return -s.urgency;
+      case "Recent": return s.last;
+      case "Time": return s.minutes;
+      case "Metric": return sessionAmount(s, metric);
+    }
+  };
   const rows = sessions
     .filter((session) => !state || session.state === state)
     .sort((a, b) => key(b) - key(a) || b.last - a.last);
@@ -38,23 +49,25 @@ export function age(ms: number): string {
 export function OverviewSessions({ sessions, now, span }: {
   sessions: OverviewSession[];
   now: number;
-  /** What a session shows when it opens. */
   span: { start: number; end: number };
 }) {
-  const { navigate, setTrace } = useApp();
+  const { navigate, setTrace, filters, updateView } = useApp();
   const [selection, select] = useSelection();
-  const { state, sort, ascending } = selection;
+  const { state, sort, ascending, metric } = selection;
   const rows = listed(sessions, selection);
   const shown = rows.slice(0, LIMIT);
   const list = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     list.current!.scrollTop = 0;
   }, [state, sort, ascending]);
-  const openSessions = () => navigate("sessions");
+  const openSessions = () => {
+    updateView(prev => ({ ...prev, pageFilters: withComputer(prev, "overview", "sessions") }));
+    navigate("sessions");
+  };
   return (
     <aside className="sessions" aria-label="Sessions">
       <div className="sessions-head">
-        <PageLink title="Sessions" open={openSessions} />
+        <PageLink title="Sessions" open={openSessions} /><span className="hint">7d</span>
         <span className="spacer" />
         {STATES.map((key) => {
           const count = number(sessions.filter((session) => session.state === key).length);
@@ -74,14 +87,14 @@ export function OverviewSessions({ sessions, now, span }: {
         })}
       </div>
       <div className="sorting" role="group" aria-label="Order">
-        {(Object.keys(SORTS) as OverviewSelection["sort"][]).map((key) => (
+        {SORTS.map((key) => (
           <button
             key={key}
             aria-pressed={key === sort}
-            title={key === sort ? "Reverse the order" : "Sort by " + SORTS[key].hint}
+            title={key === sort ? "Reverse the order" : "Sort by " + (key === "Metric" ? OVERVIEW_LABELS[metric] : key)}
             onClick={() => select({ sort: key, ascending: key === sort && !ascending })}
           >
-            {key}
+            {key === "Metric" ? OVERVIEW_LABELS[metric] : key}
             {key === sort && <Icon name={ascending ? "arrow.up" : "arrow.down"} size={12} weight={1.4} />}
           </button>
         ))}
@@ -95,9 +108,9 @@ export function OverviewSessions({ sessions, now, span }: {
           <Row
             key={session.app + "/" + session.thread}
             session={session}
-            sort={sort}
+            metric={metric}
             now={now}
-            open={() => setTrace({ app: session.app, thread: session.thread, ...span })}
+            open={() => setTrace({ computer: filters.computer, app: session.app, thread: session.thread, ...span })}
           />
         ))}
         {rows.length > LIMIT && (
@@ -110,17 +123,17 @@ export function OverviewSessions({ sessions, now, span }: {
   );
 }
 
-function Row({ session, sort, now, open }: {
+function Row({ session, metric, now, open }: {
   session: OverviewSession;
-  sort: OverviewSelection["sort"];
+  metric: Metric;
   now: number;
   open: () => void;
 }) {
-  const { computers } = useApp();
+  const { computers, filters } = useApp();
   const { app, last, project, running, status, subagents, tokens, usd } = session;
   const folder = project || "Unknown";
   const title = session.title || folder;
-  const place = [sessionOwner(session, computers), session.title && folder].filter(Boolean).join(" · ");
+  const place = [!filters.computer && sessionOwner(session, computers), session.title && folder].filter(Boolean).join(" · ");
   const state = status === "Last active" ? `${status} ${clockTime(last, false)}` : status;
   const describe = () => {
     const day = new Date(last);
@@ -130,6 +143,8 @@ function Row({ session, sort, now, open }: {
       ["Last activity", (today ? "" : shortDay(day) + ", ") + clockTime(last, false)],
       ["Cost", dollars(usd)],
       ["Tokens", compact(tokens)],
+      ["Messages", number(session.messages)],
+      ["Bytes", shortBytes(session.bytes)],
       ["Agent time", minutes(session.minutes)],
     ];
     if (subagents) rows.push(["Subagents", number(subagents) + (running ? ` (${running} running)` : "")]);
@@ -146,7 +161,7 @@ function Row({ session, sort, now, open }: {
           <span>{age(now - last)}</span>
           {running > 0 && <span className="aqua">+{running}</span>}
           <span className="value">
-            {sort === "Tokens" ? compact(tokens) : sort === "Time" ? minutes(session.minutes) : dollars(usd)}
+            {METRICS[metric].text(sessionAmount(session, metric))}
           </span>
         </span>
       </span>

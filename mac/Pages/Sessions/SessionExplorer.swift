@@ -31,9 +31,7 @@ extension EnvironmentValues {
 
 struct SessionExplorer: View {
     @ObservedObject var m: AppState
-    // Sessions showing their subagents. The rest fold them into one line.
     @State private var expanded = Set<String>()
-    // Sessions showing all their subagents, not only the largest.
     @State private var unabridged = Set<String>()
 
     var body: some View {
@@ -50,7 +48,6 @@ struct SessionExplorer: View {
         let selected = threads.first { $0.id == m.view.sessionID } ?? groups.first?.root
         return HStack(spacing: 0) {
             VStack(spacing: 0) {
-                // The header stays while another state or order loads.
                 header(groups)
                 SessionStateFilter(m: m).accessibilityLabel("Status")
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -223,7 +220,6 @@ private struct SelectedRow: ViewModifier {
 struct SessionListRow: View {
     @Environment(\.sessionLayout) private var layout
     let row: SessionRow
-    // The session with its subagents, when it has any.
     var family: SessionGroup?
     // The computer of the session, while more than one is known.
     let owner: String?
@@ -280,7 +276,6 @@ private struct SubagentRow: View {
     }
 }
 
-// Connects a row to the parent session above it.
 private struct Branch: View {
     let height: CGFloat
     let last: Bool
@@ -312,7 +307,6 @@ private struct SessionTitle: View {
 private struct SessionUsage: View {
     let row: SessionRow
     let owner: String?
-    // The session that this row heads, with its subagents.
     var family: SessionGroup?
     // The session of a subagent row.
     var within: SessionGroup?

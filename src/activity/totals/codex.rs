@@ -1,6 +1,5 @@
-//! What Codex counted in each thread. Its database has the total of a thread, which is the last counter in
-//! the logs. A subagent's thread begins with a copy of its parent and goes on from the parent's total, so
-//! the logs have to tell where its own use begins.
+//! The Codex thread total equals the last logged counter. Subagents inherit the parent's total, so
+//! subtract the copied baseline.
 //!
 //! ```text
 //! counter   0 ─── copied ───► base ──── own ────► last = tokens_used
@@ -33,7 +32,7 @@ const HEAD: usize = 256;
 /// A longer row has pictures or a whole history. Shorter ones name its turn too.
 const LONG: usize = 1024 * 1024;
 
-/// What the logs of a thread say about its own usage, without what it copied.
+/// Thread usage excluding inherited counters.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 struct Counter {
     own: i64,
@@ -201,7 +200,6 @@ impl Gain {
         let now = Usage::from(&info["total_token_usage"], App::Codex).total?;
         let last = Usage::from(&info["last_token_usage"], App::Codex);
         let last = match codex_measured(&last) {
-            // Nothing was answered.
             Some(false) => Some(0),
             _ => last.total,
         };
@@ -289,7 +287,7 @@ pub(super) fn compare(
             if used == 0 {
                 continue;
             }
-            // Nothing tells what it copied, so this can be more than its own use.
+            // Unknown inherited usage can inflate this count.
             result.unlogged(used, stored, age);
             continue;
         };

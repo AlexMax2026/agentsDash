@@ -25,7 +25,6 @@ struct MonitorSessionTools: View {
     }
 }
 
-// Outstanding sessions, shown beside Monitor in the sidebar.
 struct NeedsBadge: View {
     @ObservedObject var m: AppState
     @ObservedObject private var live: LiveStore

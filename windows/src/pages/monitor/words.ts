@@ -4,10 +4,9 @@ import { agentName, shortModelName, toolInfo } from "../../shared/rules";
 import type { LaneState, LiveLane, LiveTimeData, LiveTip, LiveTurn } from "../../shared/types";
 import type { Clock } from "./axis";
 
-/** What the legend and the sums name. The pointer over one name dims everything else in the rows. */
 export type TrackKey = "think" | "write" | "edit" | "run" | "you" | "prompt" | "failed";
 
-/** What a session waits for while it works, as the report numbers it. The first four are known once they end. */
+/** Match report order. The first four kinds are known only after completion. */
 export const WAITS: { key: TrackKey; title: string; note: string }[] = [
   {
     key: "think",
@@ -38,7 +37,7 @@ export const GROUPS: Record<Group, { title: string; icon: IconName; tint: string
 const GROUP_IDS = Object.keys(GROUPS) as Group[];
 
 export const laneId = ({ app, thread }: LiveLane) => app + "/" + thread;
-/** Takes back at once what the user no longer wants to see of other computers. */
+/** Apply remote text restrictions immediately. */
 export function visibleLane(lane: LiveLane, liveWords: boolean): LiveLane {
   if (!lane.origin || lane.origin.here || liveWords) return lane;
   const { state, timeline } = lane;
@@ -63,7 +62,7 @@ export function lastReport({ asOf, closed, stale }: LiveLane, now: number): stri
   const day = now - asOf < 12 * 3_600_000 ? "" : shortDay(new Date(asOf)) + ", ";
   return (closed ? "agentsDash was closed at " : "As of ") + day + clockTime(asOf, false);
 }
-/** Another computer tells the name of a step, and keeps what it is about. */
+/** Remote computers share step names only. */
 export function explanation({ needsUpdate, origin, state }: LiveLane): string {
   if (needsUpdate) return "Step needs a newer agentsDash";
   const { label, summary } = state;
@@ -137,12 +136,10 @@ export const stateTint = ({ phase, retry, slow }: LaneState) =>
   PHASES[phase].tint ?? (slow || retry ? "gold" : "secondary-ink");
 export const summaryLabel = ({ phase, retry }: LaneState) =>
   phase === "model" && retry ? "Retry" : PHASES[phase].says;
-/** A row names the side first. What runs there comes in the line below. */
 export const heading = ({ label, phase }: LaneState) => (phase === "tool" ? WAITS[RUN].title : label);
-/** The side that the row waits for. Other states have an icon instead. */
 export const waitOf = ({ phase }: LaneState) => (phase === "model" ? ANSWER : phase === "tool" ? RUN : null);
 
-/** The open row already shows the summary beside the prompt, but not the step of another computer. */
+/** Open rows already show the summary, except for remote steps. */
 export function subtitle(lane: LiveLane, open: boolean, { now, seen, stale }: Clock): string {
   if (stale) return "Seen " + ago(now - seen);
   const text = explanation(lane);
@@ -179,7 +176,7 @@ export function statusHint(state: LaneState, app: string): string {
   }
 }
 
-/** The first 62% of a meter is the time that 95% of steps finish in. The rest leads up to stalled. */
+/** The notch marks p95. The remaining width leads to stalled. */
 export const NOTCH = 0.62;
 export function progress({ late, usual }: LaneState, elapsed: number): number | null {
   if (!usual || !late || !usual[1]) return null;
@@ -194,7 +191,7 @@ export const turnWork = ({ failed, tools }: LiveTurn) =>
   tools ? countLabel(tools, "tool call") + (failed ? `, ${number(failed)} failed` : "") : "no tool calls";
 export const turnCost = ({ unpriced, usd }: LiveTurn) => (usd > 0 ? "≈ " + dollars(usd) : unpriced ? "Unpriced" : "");
 
-/** One line of an open session: one kind of its time, or one subagent, which shows all of its own. */
+/** One wait kind or one subagent's complete activity. */
 export interface Line {
   id: string;
   name: string;
@@ -202,7 +199,6 @@ export interface Line {
   /** Over the time shown. */
   time: number;
   share?: number;
-  /** Set for what goes on now. */
   state?: LaneState | null;
   tips: LiveTip[];
   cells: Cell[];
@@ -212,7 +208,6 @@ export interface Line {
 export type Cell = NonNullable<LiveLane["timeline"]>["cells"][number];
 
 export function linesOf({ timeline }: LiveLane): Line[] {
-  // The report has them once the row is open.
   if (!timeline?.detail) return [];
   const { cells, detail, estimated, failures } = timeline;
   const shares = percentages(detail.kinds.map(({ time }) => time));
@@ -230,7 +225,6 @@ export function linesOf({ timeline }: LiveLane): Line[] {
   ];
 }
 
-/** The heading of the charts. */
 export function verdictOf({ verdict }: LiveTimeData, { now }: Clock): { wait?: number; title: string; note: string } {
   if ("you" in verdict) {
     const { sessions, since } = verdict.you;
@@ -248,7 +242,6 @@ export function verdictOf({ verdict }: LiveTimeData, { now }: Clock): { wait?: n
   };
 }
 
-/** What is behind a sum, from the most to the fewest words. */
 export function details({ changes, programs, spent, thought, writing }: LiveTimeData, wait: number): string[] {
   if (!spent[wait]) return [];
   switch (wait) {

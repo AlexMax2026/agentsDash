@@ -15,7 +15,7 @@ export function amountText(amount: Amount, unit: Unit): string {
   return amount.usd > 0 ? dollars(amount.usd) : "$0";
 }
 
-/** Where the room is short, such as beside an axis. Like `amountText`, it stops at a tenth of a cent. */
+/** Same precision as amountText, down to a tenth of a cent. */
 export function briefAmount(value: number, unit: Unit): string {
   const text = compact(Math.round(value), 2);
   if (unit === "tokens") return text;
@@ -69,7 +69,7 @@ export function changeDetails(app: string, change: UsageChange, current: UsageLi
 /** Logs name an account only by a number. */
 export const accountName = (account: string) => account || "Unknown account";
 
-/** The two main limits of a client share their models. `some` has the weekly limits of some models only. */
+/** Main limits share models. `some` covers weekly limits on subsets. */
 export function groupsOf({ left, limits }: UsageAgent) {
   const main = limits.filter((limit) => limit.main);
   const models = left.find((limit) => limit.main)?.models ?? main[0]?.models ?? "";

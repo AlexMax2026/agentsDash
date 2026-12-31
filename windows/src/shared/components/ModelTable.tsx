@@ -33,7 +33,7 @@ const MARGIN = 19;
 const CHECK = 16;
 const COST = 56;
 
-/** Widths of the columns. Null leaves a column out. */
+/** Null hides the column. */
 export interface TableColumns {
   session: boolean;
   narrow: boolean;
@@ -43,7 +43,6 @@ export interface TableColumns {
   bars: number | null;
   tokens: number | null;
   cached: number | null;
-  /** Where the costs begin, and the width of each cost column and of the space between two groups. */
   start: number;
   cell: number;
   space: number;
@@ -80,7 +79,7 @@ export function tableColumns(width: number, { open = false, session = false } = 
   return { session, narrow, ...sizes, start, cell };
 }
 
-/** What only the Model page has: a time axis, the usage of whole runs, and a choice that opens a panel. */
+/** Only Model supports a timeline, unitemized runs and a selection panel. */
 export interface TableChoice {
   periods: Periods;
   unitemized: Unitemized | null;
@@ -308,7 +307,7 @@ export function ModelTable({ models, columns, order, onOrder, choice }: {
   );
 }
 
-/** Each known cost has a track. An empty one is zero, and none means that nobody tells. */
+/** Empty tracks mean zero. Missing tracks mean unknown cost. */
 function CostRow({ line: { label, color, cells }, peak, usd, whole, cell, first, count, onSpot }: {
   line: Line;
   peak: number;

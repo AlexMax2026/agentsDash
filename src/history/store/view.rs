@@ -1,5 +1,5 @@
-//! One session in memory: every event, its IDs and where its segments start. Attribution needs the
-//! whole session, and only a change to an event makes its segment and its day dirty.
+//! Attribution needs the entire session in memory. Only changed events dirty their segments and
+//! days.
 use super::{
     Anchor, CALL, Fact, Ids, Kind, LINKED, RESPONSE, SEGMENT, Session, TURN,
     ids::{self, EventId},
@@ -226,9 +226,8 @@ impl View {
         before(day)..before(day + 1)
     }
 
-    /// Starts new segments by arrival number once the last one of a day is too long, and returns
-    /// the starts of all segments of the day that have to be written. Those without events have to
-    /// be deleted.
+    /// Split overflowing daily segments by arrival number. Return dirty starts. The caller must
+    /// delete empty segments.
     pub fn cut(&mut self, day: u32) -> Vec<u32> {
         let last = self.segments.range((day, 0)..=(day, u32::MAX)).next_back();
         let last = last.map(|&(_, start)| start);

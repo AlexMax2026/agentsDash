@@ -29,7 +29,7 @@ interface Live {
   issue: string | null;
 }
 
-/** Polls the live report while visible (even behind other windows); most polls omit bars to reduce work. */
+/** Poll while visible behind other windows. Omit bars on most reads to reduce work. */
 export function useLive(opened: string | null, width: number): Live {
   const { followPricing, hostState, keepComputers, paused, reportFooter, revision,
     view: { interval, monitorMinutes: minutes }, windowVisible } = useApp();
@@ -55,7 +55,7 @@ export function useLive(opened: string | null, width: number): Live {
       const scope = { minutes, width: axis.current, open: paused ? null : opened ? [opened] : [], prices: true };
       const name = JSON.stringify([words, scope]);
       const ask = (bars: boolean) => hostSend<LiveReport>("now", { ...scope, bars }).then(ownClock);
-      // Bars are used again for at most one column on a short axis, and never longer than 15 seconds.
+      // Reuse bars for at most one column or 15 seconds, whichever is shorter.
       let whole =
         !kept?.time ||
         bars.current.scope !== name ||

@@ -156,7 +156,7 @@ final class StatusMenu: NSObject, NSMenuDelegate, NSPopoverDelegate {
         menu.addItem(entry)
     }
 
-    // The window lives in its own process. It keeps using the folders this one was given.
+    // Pass the same folders to the separate window process.
     private var configuration: NSWorkspace.OpenConfiguration {
         let configuration = NSWorkspace.OpenConfiguration()
         configuration.environment = ProcessInfo.processInfo.environment.filter { $0.key.hasPrefix("AGENTSDASH_") }

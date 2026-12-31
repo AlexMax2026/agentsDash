@@ -4,8 +4,7 @@ pub(crate) use format::{Used, plain_model, run_total};
 
 use super::{App, Cursor, Event, Usage, V, content_bytes, key, project, set, string, text};
 
-/// The label of a message that a person sent while Claude was working. Its time is when it was
-/// typed, often in the middle of a call. The model gets it with the next result.
+/// Queued input is timestamped when typed and reaches the model with the next result.
 pub(crate) const QUEUED: &str = "User input · queued";
 
 /// `Event::key` of a response with these two IDs. The message ID is kept nowhere else.
@@ -223,9 +222,8 @@ pub(super) fn parse(c: &mut Cursor, row: &V) -> Vec<Event> {
     result
 }
 
-// Claude Code logs the permission outcome on the tool_result row, never the pending request.
-// Automatic approvals (source "config") are not decisions; an interrupted or cancelled
-// call is not a denial, but an approval given before the interruption still counts.
+// Claude logs permission outcomes on tool_result. Ignore config approvals. Cancellation or
+// interruption alone neither counts as denial nor cancels earlier approval.
 fn decision(row: &V) -> Option<(&'static str, String)> {
     let kind = text(&row["toolDenialKind"]);
     let outcome = &row["permissionDecision"];

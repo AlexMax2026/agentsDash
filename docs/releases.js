@@ -1,5 +1,38 @@
 const releases = [
   {
+    "tag": "v0.5.2",
+    "mac": {
+      "name": "agentsDash-0.5.2-macOS-arm64-Modern.dmg",
+      "size": 39602665,
+      "sha256": "7ab8a8494661f1821a6fcbd5a394987f9aabc12c49868691edb407deefe8309a",
+      "signing": "adhoc",
+      "minimum": "26.0",
+      "islandMinimum": "27.3"
+    },
+    "macClassic": {
+      "name": "agentsDash-0.5.2-macOS-arm64-Classic.dmg",
+      "size": 39642080,
+      "sha256": "751f79faf961d611c6f553ad5771578a069b9bea923bc16a7993e923fec1b09f",
+      "signing": "adhoc",
+      "minimum": "14.0",
+      "islandMinimum": "27.3"
+    },
+    "windows": {
+      "name": "agentsDash_0.5.2_x64-setup.exe",
+      "size": 330785094,
+      "sha256": "060eee4efe92fa6fa7dfe456e92780035f355fa40c5c17cbbcb455fa888144f3",
+      "signing": "unsigned"
+    },
+    "source": {
+      "name": "agentsDash-source.zip",
+      "size": 9817816,
+      "sha256": "b8a3e22c46cb935bf33fc940507f0c4eedd557737dbd817b2787147aefd6c0f5"
+    },
+    "date": "2026-12-31",
+    "notes": "agentsDash 0.5.2 adds shared Overview controls on macOS and Windows so you can compare usage and sort sessions by the same metric.",
+    "notesZh": "agentsDash 0.5.2 为 macOS 和 Windows 版的概览页新增统一控件，可用同一指标对比用量并为会话排序。"
+  },
+  {
     "tag": "v0.5.1",
     "mac": {
       "name": "agentsDash-0.5.1-macOS-arm64-Modern.dmg",

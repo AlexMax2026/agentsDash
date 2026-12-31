@@ -1,6 +1,5 @@
-//! What `live-usual` finds out about the past week, kept for `live` in the history. Measuring it takes
-//! a second, so the resident process asks for it once an hour, and again when a price changes. Only
-//! that process keeps an answer.
+//! Only the resident caches the week baseline for `live`. Refresh hourly and after price changes to
+//! avoid a one-second measurement per query.
 use crate::{
     activity::reports::{Prices, Usual, UsualScope},
     history::{Folder, write::queue::Queue},
@@ -76,7 +75,7 @@ pub(super) fn keep(history: &Queue, scope: &UsualScope, usual: &Value) -> Result
     write(history, now(), scope, usual)
 }
 
-/// It could not be measured. Then the limits for steps without a history decide what is late.
+/// Fall back to thresholds for steps without history if measurement fails.
 pub(super) fn assume(paths: &Paths, history: &Queue) -> Result<()> {
     match read(paths) {
         Some(_) => Ok(()),

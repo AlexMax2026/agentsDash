@@ -13,7 +13,6 @@ struct UpdatedButton: View {
     }
 }
 
-// Beside that time when a later read failed. The numbers on screen stay.
 struct RefreshIssue: View {
     let reason: String?
 

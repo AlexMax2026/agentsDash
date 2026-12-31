@@ -1,6 +1,5 @@
-//! How many output tokens a response of Antigravity spent on thinking. No log says so. The client has
-//! a row for each request to a model in the database of the conversation. Requests without an answer
-//! have one without tokens, so the row can be there before they are. It is a protobuf message:
+//! Antigravity logs omit thinking tokens. Conversation database rows can precede answers and lack
+//! token counts until completion.
 //!
 //! ```text
 //! 1.4.2   new input            1.4.3    output
@@ -18,8 +17,7 @@ use super::{
 use crate::activity::adapters::{Event, Usage};
 use std::{collections::HashMap, path::Path};
 
-/// How long a response waits for its tokens, in milliseconds. It counts from its beginning, and some
-/// take minutes.
+/// Timeout in milliseconds from response start. Some responses take minutes.
 const PATIENCE: i64 = 10 * 60_000;
 
 /// Takes the responses out of `waiting` whose thinking tokens are known now, and adds these. The
@@ -34,7 +32,6 @@ pub(in crate::activity::index) fn settle(
         return vec![];
     };
     let requests = requests(log, relative, first).unwrap_or_default();
-    // One request follows another.
     let last = requests.keys().max().copied();
     let mut settled = Vec::new();
     waiting.retain(|(event, pos)| {
@@ -65,8 +62,7 @@ fn requests(log: &Path, relative: &Path, first: u64) -> Option<HashMap<u64, Requ
     answered(&database(log, relative)?, first)
 }
 
-/// The answered requests in the database of a conversation, by the step of their response, down to
-/// the step `first`.
+/// Answered requests by response step, down to `first` inclusive.
 pub(in crate::activity) fn answered(database: &Path, first: u64) -> Option<HashMap<u64, Request>> {
     query(database, |db| {
         let mut requests = HashMap::new();
@@ -94,8 +90,7 @@ pub(in crate::activity) struct Request {
     thinking: i64,
 }
 impl Request {
-    /// With the step of the response. None as long as there are no tokens, and when the message says
-    /// something else than is known here.
+    /// Missing tokens or an unknown message yield None.
     fn read(message: &[u8]) -> Option<(u64, Self)> {
         let (mut step, mut request, mut rest) = (None, Self::default(), 0);
         let (_, Value::Bytes(message)) = Fields(message).find(|(field, _)| *field == 1)? else {

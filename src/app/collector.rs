@@ -1,4 +1,4 @@
-//! Notices when a log of a client changes and tells the writer of the history, which reads it.
+//! The collector reports changes. The history writer reads the logs.
 //!
 //! ```text
 //! notifications, open logs, searches of the folders -> collector -> Queue -> history
@@ -116,11 +116,10 @@ pub(super) fn once(paths: &Paths, full: bool) -> Result<usize> {
     Ok(events)
 }
 
-/// How often the collector says that it is alive, and looks for the first folder of a client.
+/// Heartbeat and initial client-folder discovery interval.
 const BEAT: Duration = Duration::from_secs(2);
 const SEARCH: Duration = Duration::from_secs(10 * 60);
-/// How often new folders are looked for. When a folder cannot be watched, the search happens this often
-/// too.
+/// Also poll folders that cannot be watched.
 const MINUTE: Duration = Duration::from_secs(60);
 
 /// A log that has changed. None wakes the collector to look at its `Run` and at lost notifications.
@@ -331,7 +330,6 @@ pub(super) fn run(
         }
         if recent.is_due() {
             let news = recent.look();
-            // An old session that goes on is open again.
             for (path, app) in &news {
                 open.add(*app, path);
             }

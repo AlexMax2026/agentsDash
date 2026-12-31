@@ -1,6 +1,4 @@
-//! The forms that the logs of Claude Code have had. A field or a marker in the row shows its form,
-//! never the version or the operating system: one log can have rows of several versions, and macOS
-//! and Windows write the same forms.
+//! Inspect each Claude Code row independently. Logs can mix versions on either platform.
 //!
 //! ```text
 //! form             in the row                                versions             seen in 2026
@@ -111,7 +109,7 @@ pub(crate) struct Used {
     pub searches: i64,
 }
 
-/// What Claude Code has counted since a run of it began. It writes this when the run ends.
+/// Claude Code records cumulative usage at run end.
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) struct RunTotal {
     /// A copied log can also contain totals for the original session.
@@ -147,8 +145,7 @@ pub(crate) fn run_total(row: &V) -> Option<RunTotal> {
     })
 }
 
-/// The name of a model without the date of its version, which a total can have where the answers
-/// have none.
+/// Totals may include a model version date omitted from individual answers.
 pub(crate) fn plain_model(name: &str) -> &str {
     match name.rsplit_once('-') {
         Some((plain, date)) if date.len() == 8 && date.bytes().all(|b| b.is_ascii_digit()) => plain,

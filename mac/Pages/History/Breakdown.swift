@@ -1,6 +1,5 @@
 import SwiftUI
 
-// The leaders of one day of the calendar, as they are drawn.
 struct HistoryGroups {
     struct Member: Hashable {
         let name: String
@@ -48,7 +47,6 @@ struct HistoryGroups {
     }
 }
 
-// How many days one color leads, with the full names behind it, from the most days to the fewest.
 struct SeriesTally {
     let key: SeriesKey
     let days: Int
@@ -62,7 +60,6 @@ struct SeriesTally {
 
     func leads(_ name: String) -> Bool { ranked.contains { $0.name == name } }
 
-    // Opus led 79 days · Opus 5.5 on 70 days, Opus 5 on 8
     func summary(_ verb: String) -> String {
         let total = "\(key.name) \(verb) \(countLabel(days, "day"))"
         guard key.family != nil else { return total }

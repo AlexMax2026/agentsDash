@@ -1,6 +1,5 @@
 import SwiftUI
 
-// Totals for one range, shared by the Model page and the Overview card.
 struct UsageTotal {
     let tokens, input, output, cached, sent, received, responses, unpriced: Int
     let usd: Double
@@ -30,7 +29,6 @@ struct UsageTotal {
 struct UsageFigures: View {
     let total: UsageTotal
     let size: CGFloat
-    // A second line splits each number.
     var detailed = false
     // Dollars that Claude Code counted and did not itemize. The total leaves them out.
     var unitemized: Double?

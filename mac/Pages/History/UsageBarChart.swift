@@ -59,7 +59,6 @@ struct UsageBarChart: View {
     }
 
     private func plot(_ hover: Int?, top: Double) -> some View {
-        // The tallest bar clears the axis, and so does the date above the highest milestone.
         var unit = (baseline - 8) / max(1, top)
         if let last = bars.milestones.last { unit = min(unit, (baseline - 18) / last.value) }
         let lead = focus.flatMap { bars.keys.contains($0) ? $0 : nil }
@@ -132,7 +131,6 @@ struct UsageBarChart: View {
         }
     }
 
-    // The line stops at the first bar that reaches the step. Its date gives way when the line is short.
     private func draw(_ mark: UsageMilestone, step: CGFloat, unit: CGFloat, in context: GraphicsContext) {
         let end = CGPoint(x: CalendarAxis.inset + CGFloat(mark.bar) * step, y: baseline - mark.value * unit)
         let width = end.x - CalendarAxis.inset

@@ -4,7 +4,6 @@ enum BreakdownScope: String {
     case range = "Full range"
     case lastWeek = "Last 7 days"
     case lastDay = "Last 24h"
-    // Picked on the calendar or on a bar.
     case week, day
 
     static let tabs = [range, lastWeek, lastDay]
@@ -19,8 +18,8 @@ enum BreakdownScope: String {
     }
 }
 
-// Keep one complete reply per scope. A revision is valid only with that exact query,
-// including boundaries, dimension filters, computer, search and (for sessions) page offset.
+// Revisions require an exact query match, including boundaries, filters, computer, search and session
+// offset.
 struct HistorySnapshot {
     let query: Scope
     let report: Report

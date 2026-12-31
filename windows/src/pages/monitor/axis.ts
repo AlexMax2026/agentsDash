@@ -3,7 +3,7 @@ import type { LiveLane, LiveReport } from "../../shared/types";
 
 const MARGIN = 19;
 
-/** The columns of the header, every row and the panel below, so one time axis runs through all. */
+/** Align header, rows and usage panel on one time axis. */
 export function boardLayout(width: number, height: number) {
   const short = height <= 622;
   // Rounding each gap separately would occasionally shorten the timeline as the window grows.
@@ -32,7 +32,7 @@ export function boardLayout(width: number, height: number) {
 }
 export type BoardLayout = ReturnType<typeof boardLayout>;
 
-/** The moment that the page describes. Nothing is known about the time between `seen` and `now`. */
+/** Coverage is unknown between seen and now. */
 export interface Clock {
   now: number;
   seen: number;
@@ -61,7 +61,7 @@ export function timeAxis(clock: Clock, minutes: number, width: number, scale = w
     minutes,
     width,
     start,
-    // Every moment keeps its own pixel, so bars leave no seams and keep their width while they move.
+    // Snap each time to a pixel to avoid seams and width changes.
     x: (time: number) => Math.min(width, Math.max(0, (Math.round(time / pixel) - first) / scale)),
     time: (x: number) => start + Math.trunc((x / width) * span),
   };

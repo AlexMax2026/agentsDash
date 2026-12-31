@@ -94,12 +94,9 @@ pub struct Packed {
     pub refs: Vec<u8>,
 }
 
-/// Packs events that all belong to `session` and to the day of `id` and are sorted by (time, seq).
-/// Every field survives, including negative and extreme numbers. The same input gives the same
-/// bytes. An empty slice and one above `SEGMENT` are errors.
-///
-/// `id` is the number of the segment's row. It stays when later events join the segment, so its
-/// arrival number need not be one of `facts`.
+/// Encode 1 to `SEGMENT` events of one session and UTC day, sorted by (time, seq). Encoding is
+/// deterministic and preserves negative and extreme values. The segment row `id` stays fixed as
+/// events join, so its arrival number need not occur in `facts`.
 pub fn encode(
     packer: &mut Packer,
     session: &Session,
@@ -641,9 +638,8 @@ impl Texts {
     }
 }
 
-/// Appends every event of a segment to `out`, in stored order, and its IDs to `ids`. A caller that
-/// loads a whole session passes the same two for each of its segments. On an error `out` keeps the
-/// length it had. IDs that were already added stay. `id` is the number of the segment's row.
+/// Append events in stored order and IDs to shared session buffers. Pass the segment row number as
+/// `id`. Errors restore the length of `out` but retain appended IDs.
 pub fn decode(
     unpacker: &mut Unpacker,
     session: &Session,

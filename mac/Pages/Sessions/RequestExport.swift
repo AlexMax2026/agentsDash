@@ -7,7 +7,7 @@ extension AppState {
     var requestExportScope: Scope? {
         guard let report = requestReport, report.total.threads > 0, var scope = lastQuery else { return nil }
         scope.log = true
-        // The list asks for prices to show costs. An export lists requests without them.
+        // Exports exclude prices even when the list shows costs.
         scope.prices = nil
         scope.state = ""
         scope.sessionOrder = nil

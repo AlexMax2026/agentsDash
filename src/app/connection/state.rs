@@ -1,6 +1,4 @@
-//! What two computers tell of themselves: codes, times and
-//! names. Other code turns them into sentences. No text of a session and no
-//! text of an error has a place in these types.
+//! Exchange codes, times and names only. Render locally and exclude session and error text.
 use super::*;
 use crate::activity::adapters::APPS;
 
@@ -26,7 +24,6 @@ pub(super) struct Introduction {
     pub system: String,
 }
 
-/// What is wrong at the computer that says it.
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(tag = "code", rename_all = "camelCase")]
 pub(super) enum Problem {
@@ -155,7 +152,7 @@ impl Watched {
     }
 }
 
-/// Everything known about one computer that is not in its history.
+/// Peer state outside history.
 #[derive(Default)]
 pub(super) struct About {
     pub app: Option<String>,
@@ -197,7 +194,6 @@ impl About {
         })
     }
 }
-/// How the app of the other computer relates to this one.
 fn compare(app: &str) -> &'static str {
     let parse = |text: &str| -> Vec<u64> {
         text.split(['.', '-', '+'])

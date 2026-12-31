@@ -1,5 +1,4 @@
-//! What the transcripts say about the threads. Most of the time goes to files here, so several OS
-//! threads share the sessions.
+//! File I/O dominates, so OS threads share the sessions.
 use super::{
     Doing,
     rows::Rows,
@@ -33,8 +32,7 @@ pub(super) struct Logs<'a> {
     pub long: Option<i64>,
 }
 
-/// Runs work on all items, several at a time, and returns the results in the order of the items.
-/// Each OS thread makes its own worker.
+/// Preserve input order with one worker per OS thread.
 pub(super) fn share<T, R: Send, W: FnMut(T) -> R>(
     items: impl Iterator<Item = T> + Send,
     worker: impl Fn() -> W + Sync,

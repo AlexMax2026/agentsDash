@@ -3,29 +3,31 @@ import SwiftUI
 struct OverviewModels: View {
     @ObservedObject var m: AppState
     let usage: OverviewReport.Usage
+    let focus: OverviewReport.Focus
     let tip: HoverTip
     let width, margin: CGFloat
 
-    private var range: OverviewReport.Range? {
+    private var range: (OverviewReport.Range, OverviewReport.Distribution)? {
         guard let index = HistoryRange.recent.firstIndex(of: m.view.overview.range) else { return nil }
-        return usage.ranges.indices.contains(index) ? usage.ranges[index] : nil
+        guard usage.ranges.indices.contains(index), focus.ranges.indices.contains(index) else { return nil }
+        return (usage.ranges[index], focus.ranges[index])
     }
 
     var body: some View {
+        let selection = m.view.overview
         let inner = max(8, 2 * margin - 19)
         let room = max(0, width - 19 - inner)
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 10) {
-                PageLink(title: "Models", page: .model) { m.openModels() }
+                PageLink(title: selection.grouping == .app ? "Agents" : "Models", page: .model) { m.openModels() }
                 HStack(spacing: 4) {
-                    if !m.choosesComputer || room >= 565 { Text("Square root scale") }
+                    if room >= 565 { Text("Square root scale") }
                     Image(systemName: "info.circle")
                 }.font(.system(size: 11.5)).foregroundStyle(secondaryInk)
                     .accessibilityElement(children: .ignore).accessibilityLabel("Square root scale")
                     .tip(tip) {
-                        .init("Tokens by model", [], note: "Widths use the square root of each token count, with a minimum width for small values. Percentages show actual shares.")
+                        .init(selection.metric.title + " by " + groupName(selection.grouping.rawValue).lowercased(), [], note: "Widths use a square root scale. A shared message can count toward multiple models but only once in the total.")
                     }
-                if m.choosesComputer { ComputerPicker(m: m) }
                 Spacer(minLength: 0)
                 Segments(
                     items: HistoryRange.recent.map(\.rawValue),
@@ -34,11 +36,13 @@ struct OverviewModels: View {
                         set: { m.view.overview.range = .init(rawValue: $0) ?? .week }))
                     .help(m.view.overview.range.title)
             }.frame(height: 27)
-            if let range {
+            if let (range, distribution) = range {
                 Spacer(minLength: 0)
-                ModelFigures(range: range, hourly: m.view.overview.range == .day, tip: tip, width: room)
+                ModelFigures(range: range, distribution: distribution, metric: selection.metric, hourly: m.view.overview.range == .day, tip: tip, width: room)
                 Spacer(minLength: 0)
-                OverviewTokenBar(tiers: range.tiers, tip: tip, width: room) { m.openModels($0) }
+                OverviewDistribution(tiers: distribution.tiers, metric: selection.metric, tip: tip, width: room) { key in
+                    if selection.grouping == .app { m.openModels(agent: key) } else { m.openModels(key) }
+                }
                     .id(m.view.overview.range)
                 Spacer(minLength: 0)
             }
@@ -49,6 +53,8 @@ struct OverviewModels: View {
 
 private struct ModelFigures: View {
     let range: OverviewReport.Range
+    let distribution: OverviewReport.Distribution
+    let metric: OverviewSelection.Metric
     let hourly: Bool
     let tip: HoverTip
     let width: CGFloat
@@ -62,20 +68,33 @@ private struct ModelFigures: View {
         // Data needs extra room for the decimal and the byte unit.
         let column = (width - 2 * gap - cacheWidth) / 2.12
         HStack(alignment: .top, spacing: gap) {
-            figure("Tokens", compact(total.tokens, digits: 3)) {
-                trend(range.trends.tokens, mauve)
+            figure(metric.title, metric.text(distribution.amount)) {
+                if distribution.trend.contains(where: { $0 > 0 }) {
+                    Spark(values: distribution.trend, color: mauve, positions: [], bars: true).frame(maxWidth: 104)
+                }
             }.frame(width: column)
                 .tip(tip) {
-                    .init("Tokens", [("Input including cache", number(total.input)), ("Output", number(total.output))],
-                        note: peak(range.trends.tokens) { number($0) })
+                    let peak = distribution.trend.max() ?? 0
+                    let note = peak > 0 ? "Each bar shows one \(hourly ? "hour" : "day"). Peak \(metric.text(peak))." : nil
+                    if metric == .tokens {
+                        return .init("Tokens", [("Input including cache", number(total.input)), ("Output", number(total.output))], note: note)
+                    }
+                    return .init(metric.title, [("Total", metric.text(distribution.amount))], note: note)
                 }
-            figure("Data", shortBytes(total.sent + total.received)) {
-                trend(range.trends.data, sky)
-            }.frame(width: column * 1.12)
-                .tip(tip) {
-                    .init("Logged data", [("Sent to models", shortBytes(total.sent)), ("Received", shortBytes(total.received))],
-                        note: peak(range.trends.data) { shortBytes($0) })
-                }
+            if metric == .data {
+                figure("Tokens", compact(total.tokens, digits: 3)) {
+                    trend(range.trends.tokens, sky)
+                }.frame(width: column * 1.12)
+                    .tip(tip) { .init("Tokens", [("Input including cache", number(total.input)), ("Output", number(total.output))]) }
+            } else {
+                figure("Data", shortBytes(total.sent + total.received)) {
+                    trend(range.trends.data, sky)
+                }.frame(width: column * 1.12)
+                    .tip(tip) {
+                        .init("Logged data", [("Sent to models", shortBytes(total.sent)), ("Received", shortBytes(total.received))],
+                            note: peak(range.trends.data) { shortBytes($0) })
+                    }
+            }
             figure("Cache hit", share(total.hit)) {
                 if let hit = total.hit { cacheRing(hit) }
             }.frame(width: cacheWidth)
@@ -120,17 +139,18 @@ private struct ModelFigures: View {
     }
 }
 
-struct OverviewTokenBar: View {
+struct OverviewDistribution: View {
     static let height: CGFloat = 67
-    let tiers: [TierTokens]
+    let tiers: [OverviewBand]
+    let metric: OverviewSelection.Metric
     let tip: HoverTip
     let width: CGFloat
     let open: (String) -> Void
     @State private var highlighted: String?
 
     // Tiers arrive largest first. Pin tiny segments to 10 points before dividing the remaining width.
-    static func widths(_ tiers: [TierTokens], in width: CGFloat) -> [CGFloat] {
-        var weights = tiers.map { sqrt(CGFloat($0.tokens)) }
+    static func widths(_ tiers: [OverviewBand], in width: CGFloat) -> [CGFloat] {
+        var weights = tiers.map { sqrt(CGFloat($0.amount)) }
         var remaining = weights.reduce(0, +)
         var available = width - 2 * CGFloat(max(0, tiers.count - 1))
         for index in weights.indices.reversed() {
@@ -164,7 +184,7 @@ struct OverviewTokenBar: View {
         }.frame(width: width, height: Self.height)
     }
 
-    private func column(_ tier: TierTokens, width: CGFloat, first: Bool, last: Bool) -> some View {
+    private func column(_ tier: OverviewBand, width: CGFloat, first: Bool, last: Bool) -> some View {
         let band = UnevenRoundedRectangle(
             topLeadingRadius: first ? 5 : 0, bottomLeadingRadius: first ? 5 : 0,
             bottomTrailingRadius: last ? 5 : 0, topTrailingRadius: last ? 5 : 0)
@@ -175,7 +195,7 @@ struct OverviewTokenBar: View {
                 if Self.showsLabel(in: width) {
                     VStack(spacing: 0) {
                         Text(tier.title).fontWeight(.semibold).truncationMode(.tail)
-                        Text(compact(tier.tokens, digits: 3)).padding(.top, 2)
+                        Text(metric.text(tier.amount)).padding(.top, 2)
                         Text(tier.percentage).font(.system(size: 11.5)).foregroundStyle(secondaryInk)
                     }.font(.system(size: 12, weight: .medium)).lineLimit(1).monospacedDigit()
                         .frame(width: width, height: 48)
@@ -186,9 +206,9 @@ struct OverviewTokenBar: View {
             .onHover { inside in
                 if inside { highlighted = tier.id } else if highlighted == tier.id { highlighted = nil }
             }
-            .tip(tip) { .init(tier.title, [("Tokens", number(tier.tokens)), ("Share of tokens", tier.percentage)]) }
+            .tip(tip) { .init(tier.title, [(metric.title, metric.text(tier.amount)), ("Share", tier.percentage)]) }
             .accessibilityLabel("Open \(tier.title) in Model")
-            .accessibilityValue("\(number(tier.tokens)) tokens, \(tier.percentage)")
+            .accessibilityValue("\(metric.text(tier.amount)) \(metric.title), \(tier.percentage)")
     }
 }
 

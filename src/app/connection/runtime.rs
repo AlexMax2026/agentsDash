@@ -12,14 +12,14 @@ use tokio::{
 
 /// For the last answers of a listener that nobody needs any more.
 const PART: Duration = Duration::from_secs(2);
-/// How long the end of the app waits for a pairing that is being stored.
+/// Shutdown grace period for persisting a pairing.
 const STORE: Duration = Duration::from_secs(5);
 /// The whole conversation with the computer that shows the code.
 const TYPING: Duration = Duration::from_secs(30);
 
 struct Active {
     engine: Engine,
-    /// It owns the port and every connection that came in there.
+    /// Owns the port and all accepted connections.
     listener: Task<JoinSet<()>>,
     stop: Arc<Notify>,
     schedule: Task<()>,
@@ -82,7 +82,6 @@ impl Limit {
     }
 }
 
-/// Everything a listener needs that outlives it.
 struct Host {
     paths: Paths,
     folder: Folder,
@@ -669,8 +668,7 @@ impl Engine {
         self.statements().await
     }
 
-    /// It hears of the removal now if it is connected, and otherwise from the
-    /// next answer that it gets.
+    /// Deliver removal now if connected, otherwise on the next reply.
     async fn farewell(self, peer: Peer) -> Result<()> {
         let mut packet = Packet::default();
         packet.header.bye = Some(Bye::Removed(link::Removal {

@@ -1,5 +1,23 @@
 # Release history
 
+## 0.5.2 · 2026-12-31
+
+agentsDash 0.5.2 adds shared Overview controls on macOS and Windows so you can compare usage and sort sessions by the same metric.
+
+agentsDash 0.5.2 为 macOS 和 Windows 版的概览页新增统一控件，可用同一指标对比用量并为会话排序。
+
+### Highlights
+
+- Choose a computer, then compare tokens, estimated cost, message counts or data volume by app or model. The live chart and usage breakdown follow your selection.
+- Live data availability and session status reflect the selected computer. Shortened computer names are easier to tell apart, and versions of the same model tier appear together.
+- After 24 hours from your first use of a version that supports this feature, agentsDash may invite you in English to star the project. **Star on GitHub** opens the project in your browser. You decide whether to star it on GitHub. **Never ask again** permanently turns off this invitation on this device.
+
+### 主要功能
+
+- 选择电脑后，可按应用或模型对比 Token 数、预估费用、消息数或数据量。实时图表和用量分布会随选择同步更新。
+- 实时数据的覆盖时段和会话状态会随所选电脑更新。缩短后的电脑名称更容易区分，同一模型档位的不同版本会合并显示。
+- 首次使用支持此功能的版本满 24 小时后，应用可能会用英文邀请你为项目加星。选择 **Star on GitHub** 会在浏览器中打开项目页，不会自动加星。选择 **Never ask again** 可在这台设备上永久关闭此邀请。
+
 ## 0.5.1 · 2026-12-31
 
 agentsDash 0.5.1 updates the Annual Token Review on macOS and Windows and the download links on the official site.

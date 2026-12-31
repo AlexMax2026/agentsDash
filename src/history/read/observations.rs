@@ -1,4 +1,3 @@
-//! What the clients said about their limits, as the tables that the Usage page reads.
 use crate::{
     activity::adapters::App,
     history::{

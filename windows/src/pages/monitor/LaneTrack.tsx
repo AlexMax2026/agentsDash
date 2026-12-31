@@ -44,7 +44,7 @@ export const Patterns = () => (
   </svg>
 );
 
-/** What needs the user keeps its color, whatever the legend points at. `line` tells the cursor what it is over. */
+/** Alerts retain their color on legend hover. `line` identifies the cursor target. */
 export function LaneTrack({ marks, axis, line }: { marks: Marks; axis: TimeAxis; line: string }) {
   const { alone, bars, failures, held, height, late, middle, open, prompts, rest } = marks;
   const you = markOf("you", rest?.failed ? "danger" : "aqua");

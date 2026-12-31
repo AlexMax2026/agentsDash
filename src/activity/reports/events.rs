@@ -1,4 +1,3 @@
-//! Rules for single events: the search and the content filter.
 use super::Scope;
 use crate::{
     activity::adapters::APPS,

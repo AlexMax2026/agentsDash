@@ -8,32 +8,14 @@ struct OverviewCharts: View {
     let margin: CGFloat
     let compact, stacked, tight: Bool
 
-    private var choices: some View {
-        HStack(spacing: 10) {
-            Segments(
-                items: OverviewSelection.Metric.allCases.map(\.rawValue),
-                value: Binding(
-                    get: { m.view.overview.metric.rawValue },
-                    set: { m.view.overview.metric = .init(rawValue: $0) ?? .tokens }),
-                title: { OverviewSelection.Metric(rawValue: $0)?.title ?? $0 })
-                .accessibilityLabel("Metric")
-            Text("by").font(.system(size: 12)).foregroundStyle(secondaryInk)
-            Segments(
-                items: OverviewSelection.Grouping.allCases.map(\.rawValue),
-                value: Binding(
-                    get: { m.view.overview.grouping.rawValue },
-                    set: { m.view.overview.grouping = .init(rawValue: $0) ?? .model }), title: groupName)
-                .accessibilityLabel("Color by")
-        }.fixedSize()
-    }
-
     var body: some View {
         let selection = m.view.overview
         let days = OverviewBars(usage.charts.days, edges: scope.days, selection: selection)
         let hours = OverviewBars(usage.charts.hours, edges: scope.hours, selection: selection)
         VStack(spacing: 0) {
             HStack(spacing: tight ? 7 : 10) {
-                choices
+                Text(selection.metric.title + " by " + groupName(selection.grouping.rawValue).lowercased())
+                    .font(.system(size: 14, weight: .semibold))
                 Spacer(minLength: 0)
                 legend(days, selection.metric)
             }.padding(.leading, 19).padding(.trailing, margin).padding(.top, compact ? 5 : 10)
@@ -224,7 +206,6 @@ struct OverviewBarChart: View {
         var base: CGFloat = 0
         for (i, (color, full)) in parts.enumerated() {
             let last = i == parts.count - 1
-            // A thin gap keeps two series apart without hiding the smallest ones.
             let height = max(0.8, full - (!last && full > 4 ? 1.5 : 0))
             let y = side == 0 ? plan.zero - base - height : plan.zero + base
             let round = last ? min(4, height, plan.bar / 2) : 0
@@ -236,5 +217,27 @@ struct OverviewBarChart: View {
                 with: .color(color))
             base += full
         }
+    }
+}
+
+struct OverviewControls: View {
+    @ObservedObject var m: AppState
+    var body: some View {
+        HStack(spacing: 10) {
+            Segments(
+                items: OverviewSelection.Metric.allCases.map(\.rawValue),
+                value: Binding(
+                    get: { m.view.overview.metric.rawValue },
+                    set: { m.view.overview.metric = .init(rawValue: $0) ?? .tokens }),
+                title: { OverviewSelection.Metric(rawValue: $0)?.title ?? $0 })
+                .accessibilityLabel("Metric")
+            Text("by").font(.system(size: 12)).foregroundStyle(secondaryInk)
+            Segments(
+                items: OverviewSelection.Grouping.allCases.map(\.rawValue),
+                value: Binding(
+                    get: { m.view.overview.grouping.rawValue },
+                    set: { m.view.overview.grouping = .init(rawValue: $0) ?? .model }), title: groupName)
+                .accessibilityLabel("Color by")
+        }.fixedSize()
     }
 }

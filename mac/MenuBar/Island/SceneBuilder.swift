@@ -1,7 +1,6 @@
 import Foundation
 
 extension AgentsScene {
-    // How long a finished turn stays in front of the sessions that still work.
     static let doneFor = 60_000
 
     static func read(_ report: LiveReport) -> (scene: Self, needing: Set<String>) {

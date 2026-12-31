@@ -1,5 +1,5 @@
-//! What each client counted itself, compared with the own book of the history. A log that the adapters
-//! cannot read looks like a session without usage. Only the client's own total tells that it had some.
+//! Compare client totals with local history to detect unreadable logs that appear to have zero
+//! usage.
 //!
 //! ```text
 //! clients, only read                                         own book
@@ -8,12 +8,10 @@
 //! Claude  `cost-state` at the end of each run, in the book  ─┘                            Settings
 //! ```
 //!
-//! **Missing.** The store has so much less of a session than its client that some of its logs were not
-//! read. Every client also counts a little that is in no log, so there is a limit for each of them.
+//! **Missing.** Each client has a threshold for normal unlogged usage. Larger gaps suggest unread logs.
 //!
-//! **Not itemized.** What Claude Code counted in a run beyond the responses in its logs: compactions,
-//! requests in the background and answers without a final count. It belongs to no response, so it is
-//! never added to one and never counts as one. `history` keeps it for the Model page.
+//! **Not itemized.** Claude Code totals can include compaction, background requests and unfinished
+//! answers. Keep this usage separate from responses for the Model page.
 mod agy;
 mod claude;
 mod codex;
@@ -110,9 +108,7 @@ impl Found {
     }
 }
 
-/// Compares the totals of every client with the history. It must have everything that the logs have:
-/// None, and nothing is compared, while it is behind the logs of a client. When it is `stopped` early,
-/// it only has what it read until then.
+/// Return None while history trails a client. Early cancellation returns partial data.
 pub fn compare(paths: &Paths, stopped: impl Fn() -> bool) -> Result<Option<Found>> {
     let snapshot = Snapshot::open(&paths.store())?;
     match is_current(&snapshot, now() - SETTLED)? {
@@ -140,7 +136,7 @@ pub(crate) fn preview(paths: &Paths) -> Result<HashMap<String, Compared>> {
 /// With the own book, because the clients tell what they did on this computer.
 fn compare_in(paths: &Paths, stopped: impl Fn() -> bool) -> Result<Found> {
     let time = now();
-    // What the clients counted comes first, so that the store is never older.
+    // Read client counters first so the store cannot be older.
     let known = Counters::read(Snapshot::open(&paths.store())?.records())?;
     let counters = codex::collect(paths, &known, &stopped)?;
     let mut found = Found {

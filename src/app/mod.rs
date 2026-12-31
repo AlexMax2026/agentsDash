@@ -30,8 +30,8 @@ use serde_json::{Value, json};
 use std::{io::Read, sync::Arc};
 
 /// Current session states; without the resident process, only how they ended is known.
-fn states(paths: &Paths) -> Arc<States> {
-    Arc::new(States::new(host::sessions_now(paths).as_ref()))
+fn states(paths: &Paths, computer: &str) -> Arc<States> {
+    Arc::new(States::new(host::sessions_now(paths, computer).as_ref()))
 }
 
 pub fn usage(paths: &Paths) -> Result<Value> {
@@ -247,9 +247,9 @@ fn dispatch_checked(
             let (mut scope, book) = prices::scope::<Scope>(paths, arg(2))?;
             let active = collecting(paths)?;
             let usage = usage::evaluations(paths, &scope)?;
-            // What evaluations used is added to the total, so an unchanged answer needs it too.
+            // Unchanged replies still include evaluation usage in the total.
             scope.with_total = usage.is_some();
-            scope.states = states(paths);
+            scope.states = states(paths, &scope.computer);
             let evaluations = |result: &mut Value| usage::include_evaluations(usage, result);
             if arg(1) == "export" {
                 let enrich = |result: &mut Value| {
@@ -274,7 +274,7 @@ fn dispatch_checked(
                     marks: host::marks(paths)?,
                     // The resident process asks for its own sessions, and it knows the others.
                     now: (scope.records.is_none())
-                        .then(|| host::sessions_now(paths))
+                        .then(|| host::sessions_now(paths, ""))
                         .flatten(),
                 };
                 reports::live(paths, scope, active, &known)
@@ -296,7 +296,7 @@ fn dispatch_checked(
         "overview" => {
             let active = collecting(paths)?;
             let (mut scope, book) = prices::scope::<OverviewScope>(paths, arg(2))?;
-            scope.states = states(paths);
+            scope.states = states(paths, &scope.computer);
             let mut overview = reports::overview(paths, &scope, active)?;
             limits::left(paths, &mut overview)?;
             if let Some(book) = book {
@@ -325,7 +325,7 @@ fn dispatch_checked(
         "network" => crate::infra::sockets::connections()?,
         "detail" => {
             let mut trace: Trace = serde_json::from_str(arg(2))?;
-            trace.states = states(paths);
+            trace.states = states(paths, &trace.computer);
             reports::detail(paths, &trace)?
         }
         "trail" => reports::trail(paths, &serde_json::from_str(arg(2))?)?,

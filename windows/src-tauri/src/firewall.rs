@@ -1,21 +1,20 @@
-//! Lets other computers connect through Windows Firewall. One confirmation by Windows covers both steps: the rules
-//! that the firewall keeps for this program go, because a blocking one wins over any other, and one narrow rule
-//! takes their place. Only the netsh of Windows runs with administrator rights.
+//! Only netsh runs elevated. Under one confirmation, replace this program's rules with one narrow rule
+//! because explicit blocks take precedence.
 
 use std::path::Path;
 
 const RULE: &str = "agentsDash";
-/// The ports of src/app/link/serve.rs, for the local network and the addresses of Tailscale. Home networks are often
-/// marked as public, so the rule holds on every kind of network.
+/// Match src/app/link/serve.rs for LAN and Tailscale. Include public profiles because Windows can mark home
+/// networks public.
 const SCOPE: &str =
     "protocol=TCP localport=17460-17475 remoteip=LocalSubnet,100.64.0.0/10 profile=any";
 const ELSEWHERE: &str =
     "Allow agentsDash in Windows Security under Firewall & network protection instead.";
 
-/// One netsh command per line. A single run of netsh takes either one command or a file with several.
+/// Batch commands in one netsh file to elevate once.
 fn script(program: &Path) -> Result<String, String> {
-    // A Windows path has neither quotes nor line breaks, but the firewall replaces %variables%, and it is not
-    // documented which characters netsh reads from a file.
+    // Reject ambiguous paths because the firewall expands %variables% and netsh file encoding is
+    // undocumented.
     let path = program
         .to_str()
         .filter(|path| {

@@ -2,7 +2,7 @@ import Foundation
 
 struct MacRequest: Encodable { let after: Int }
 
-// The last hour of this Mac. The resident process keeps it, so it is complete when the window opens.
+// The resident caches the last hour even while the window is closed.
 @MainActor
 final class MacStore: ObservableObject {
     @Published private(set) var readings = [MacReading]()
@@ -12,7 +12,6 @@ final class MacStore: ObservableObject {
         let result: Result
     }
 
-    // Ask for the new readings while the page or the settings are visible.
     func follow(_ host: HostConnection) async {
         while !Task.isCancelled {
             if let line = try? await host.send("mac", MacRequest(after: readings.last?.time ?? 0)),

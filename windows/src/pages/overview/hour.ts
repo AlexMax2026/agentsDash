@@ -1,4 +1,4 @@
-// The last hour of this PC by minute, with the same points and times as the Live chart.
+// Align minute samples with the Live chart's last hour.
 import { inAgentOrder } from "../../shared/rules";
 import type { PcReading } from "../../shared/types";
 
@@ -7,7 +7,7 @@ export const MINUTE = 60_000;
 /** The samples of an hour, one every five seconds. */
 export const READINGS = 720;
 
-/** The averages of a minute. `last` has what does not average, such as memory. */
+/** Minute averages with instantaneous values such as memory in last. */
 export interface Minute {
   last: PcReading;
   cpu: number;
@@ -19,9 +19,9 @@ export interface Minute {
 }
 
 export interface Hour {
-  /** Null where nothing was measured, such as before the start or during sleep. */
+  /** Null for gaps such as sleep. */
   minutes: (Minute | null)[];
-  /** The last minute up to now. Null when the latest reading is too old to say anything about now. */
+  /** Null for stale readings. */
   now: Minute | null;
 }
 
@@ -71,7 +71,7 @@ export function busyAgents({ minutes }: Hour): string[] {
   );
 }
 
-/** Where a load turns from idle to normal, from normal to high, and from high to critical. */
+/** Thresholds for normal, high and critical load. */
 export interface LoadScale {
   normal: number;
   elevated: number;

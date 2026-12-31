@@ -11,7 +11,7 @@ export function useSelection() {
     start,
     today,
     chosen: within(selectedDayMs ?? Number(today)),
-    /** Today is not kept, so that the page follows the date. A day that is explored stays the same. */
+    /** Follow today across midnight unless the user picked a specific date. */
     select(day: Date, change: Partial<ViewSelection> & Pick<ViewSelection, "historyExplored">) {
       const chosen = Number(within(Number(day)));
       updateView({ ...change, selectedDayMs: chosen === Number(today) && !change.historyExplored ? null : chosen });
@@ -19,7 +19,7 @@ export function useSelection() {
   };
 }
 
-/** The filters that every read of the page has. The gateway takes no others. */
+/** The gateway accepts only these shared filters. */
 export function useFilters() {
   const { filters: { app, model, project }, search } = useApp();
   return { app, model, project, search };

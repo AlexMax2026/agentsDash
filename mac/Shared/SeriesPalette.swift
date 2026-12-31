@@ -22,11 +22,9 @@ let peach = ink(0xFFAC76, 0x92400C)
 let gold = ink(0xFFD066, 0x7A5200)
 let sky = ink(0x8FB9FF, 0x325F9D)
 let danger = ink(0xFF989B, 0xA41D31)
-// Fill behind white text.
 let attention = ink(0xD62839, 0xC8242F)
 
-// Colors identify families. The strength of an accent is a design convention,
-// never a benchmark result. Keep full model IDs for all metrics and filters.
+// Accents identify families, never performance. Use full IDs for metrics and filters.
 enum SeriesTone: String, CaseIterable, Decodable, Sendable {
     case haiku, sonnet, opus, fable, mythos
     case luna, codex, gpt, sol, astra
@@ -82,7 +80,6 @@ enum SeriesTone: String, CaseIterable, Decodable, Sendable {
         }
     }
 
-    // A cell without any amount.
     static let empty = ink(0x2F2E36, 0xE5E4EB)
     private static let scales: [(accent: Color, heat: [Color])] = allCases.map { tone in
         let values = tone.swatches
@@ -91,7 +88,6 @@ enum SeriesTone: String, CaseIterable, Decodable, Sendable {
     }
 
     var color: Color { Self.scales[place].accent }
-    // Seven shades, from no amount to the most.
     var shades: [Color] { Self.scales[place].heat }
     func heat(_ band: Int) -> Color { shades[band] }
 }

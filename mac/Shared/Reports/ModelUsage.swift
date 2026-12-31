@@ -47,7 +47,6 @@ struct ModelSelection: Codable, Equatable {
     // Oldest choice first. One shows details, several are compared, and none closes the panel.
     var picked = [String]() { didSet { unitemized = nil } }
     private var unitemized: Bool?
-    // The panel shows what Claude Code did not itemize, instead of a model.
     var showsUnitemized: Bool {
         get { unitemized == true }
         set {
@@ -61,7 +60,6 @@ struct ModelSelection: Codable, Equatable {
         picked.compactMap { name in models.first { $0.name == name } }
     }
 
-    // A second click on the only selected row closes its details.
     mutating func show(_ name: String, in models: [ModelUsage]) {
         picked = shown(in: models).map(\.name) == [name] ? [] : [name]
     }
@@ -182,8 +180,7 @@ struct UsagePeriods: Equatable {
         return label(top) + ", " + compact(values[top], digits: 3)
     }
 
-    // Labels below the title, as fractions of the width. Short ranges name both ends and longer ones the
-    // months, thinned until each label has room.
+    // Return fractional positions for endpoints or thinned month labels.
     func ticks(fitting width: Double, room: Double = 30) -> [(position: Double, text: String)] {
         guard let first = bars.first?.lowerBound, let last = bars.last?.upperBound, width > 0 else { return [] }
         let start = Date(ms: first)

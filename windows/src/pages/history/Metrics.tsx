@@ -8,7 +8,7 @@ import { METRICS, sparkValues, type Metric } from "./calendar";
 export function Metrics({ total, points, running, day = false }: {
   total: Stats;
   points: Point[];
-  /** What the range had reached by each day, in place of the amounts of its days or weeks. */
+  /** Cumulative daily totals. */
   running?: RangeCharts["running"];
   day?: boolean;
 }) {

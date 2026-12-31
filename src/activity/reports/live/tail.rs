@@ -1,5 +1,5 @@
-//! Facts the store leaves out, read from the end of a transcript on every request and never stored:
-//! the name and branch of a session, how its last turn ended, and what its calls are for.
+//! Read session name, branch, turn outcome and call purpose from the transcript tail on demand.
+//! Never persist them.
 use super::{super::sessions::trail::sensitive, Doing, command::changes};
 use crate::activity::adapters::{
     App, Author, agy_arguments, agy_plain_id, author, limited_models,
@@ -37,7 +37,7 @@ pub(super) struct Retry {
     pub limit: i64,
 }
 
-/// How much of a subscription is used, as the provider reported it with the last reply.
+/// Subscription usage reported with the last reply.
 #[derive(serde::Serialize)]
 pub(in crate::activity::reports) struct Limit {
     pub time: i64,
@@ -279,7 +279,7 @@ fn title(name: &Value) -> String {
 }
 
 impl Tail {
-    /// What is known about a call. Of two calls of agy with the same number, the last one is meant.
+    /// For reused agy call numbers, take the last call.
     pub(super) fn call(&self, id: &str) -> Option<&Note> {
         match agy_plain_id(id) {
             Some(plain) => self.calls.get(&plain),

@@ -164,7 +164,7 @@ impl Service {
 const NEAR: Duration = Duration::from_secs(60);
 /// The generation and number of each holder with a later state of the own book.
 type Holders = BTreeMap<Id, (i64, i64)>;
-/// What this run has heard. Nothing of it matters after a restart.
+/// Contact state expires on restart.
 #[derive(Default)]
 struct Contacts {
     heard: BTreeMap<Id, Instant>,

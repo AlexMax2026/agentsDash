@@ -90,7 +90,7 @@ function Charts({ time, usage, axis, layout }: {
     return right > left ? { x: left, width: right - left } : null;
   };
 
-  // The rows of all sessions added up, on the same middle line. The columns count thousandths of a session.
+  // Columns aggregate sessions in thousandths.
   const server = time.columns.map(([, ...waits]) => waits[0] + waits[1] + waits[2] + waits[ANSWER]);
   const local = time.columns.map(([, ...waits]) => waits[RUN]);
   const unit = Math.min((middle - top) / Math.max(3000, ...server), (bottom - middle) / Math.max(1500, ...local));
@@ -113,7 +113,6 @@ function Charts({ time, usage, axis, layout }: {
     let sum = 0;
     for (const [model, value] of parts) {
       const [low, high] = [y(sum), y(sum + value)];
-      // A thin gap keeps two models apart without touching the smallest parts.
       const gap = sum > 0 && low - high > 3 ? 0.8 : 0;
       used[model].push({ ...column, y: high, height: Math.max(1, low - high - gap) });
       sum += value;

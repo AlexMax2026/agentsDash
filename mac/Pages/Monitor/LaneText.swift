@@ -44,7 +44,6 @@ extension LiveTime {
         }
     }
 
-    // What is behind a sum, from the most to the fewest words.
     func details(_ wait: LiveReport.Wait) -> [String] {
         guard spent[wait.rawValue] > 0 else { return [] }
         switch wait {
@@ -103,7 +102,6 @@ extension LaneState.Group {
 }
 
 extension LaneState {
-    // The side that the row waits for. Other states have an icon instead.
     var wait: LiveReport.Wait? {
         switch phase {
         case .model: .answer
@@ -111,7 +109,6 @@ extension LaneState {
         default: nil
         }
     }
-    // A row names the side first. What runs there comes in the line below.
     var heading: String { phase == .tool ? LiveReport.Wait.run.title : label }
 
     var icon: String {
@@ -174,7 +171,7 @@ extension LaneState {
 }
 
 extension LiveReport.Lane {
-    // Another computer tells the name of a step, and keeps what it is about.
+    // Remote computers share step names only.
     var explanation: String {
         if needsUpdate == true { return "Step needs a newer agentsDash" }
         return remote && state.summary.isEmpty && state.label != state.heading ? state.label : state.summary

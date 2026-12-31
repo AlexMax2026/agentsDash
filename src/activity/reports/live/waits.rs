@@ -1,6 +1,5 @@
-//! What a session waits for, one thing at any moment. While the model answers, that is the server:
-//! first nothing shows, then it writes a command, a reply or a change to a file. After that, this
-//! Mac runs what the model asked for.
+//! Each moment has one wait category. Server time includes thinking and writing. Local execution
+//! follows.
 use super::{
     track::{Call, Reply, Track, What},
     work::Work,
@@ -9,7 +8,7 @@ use serde::{Serialize, Serializer};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Wait {
-    /// Nothing shows yet: the request waits in line, the model reads the context and reasons.
+    /// Includes queuing, context processing and reasoning before visible output.
     Think,
     /// Commands and replies.
     Write,
@@ -81,7 +80,7 @@ pub(super) fn thought(r: &Reply, calls: &[Call]) -> i64 {
     thinking.map(|p| p.end.unwrap_or(p.start) - p.start).sum()
 }
 
-/// Everything one thread waited for, in time order and without overlap.
+/// Chronological, non-overlapping waits for one thread.
 pub(super) fn pieces(track: &Track) -> Vec<Piece> {
     let (replies, calls) = (&track.replies, &track.calls);
     let mut all = Vec::<Piece>::new();
@@ -137,9 +136,8 @@ pub(super) fn pieces(track: &Track) -> Vec<Piece> {
 /// Milliseconds by kind.
 pub(super) type Time = [f64; KINDS];
 
-/// Goes through a session and its subagents between two moments, and tells for every stretch how
-/// much of it each kind gets. Threads that work at the same moment share it, so the parts add up to
-/// the session's own time.
+/// Split overlapping time across active threads so the session and its subagents count each moment
+/// once.
 pub(super) fn sweep(
     pieces: impl Iterator<Item = (i64, i64, Wait)>,
     from: i64,

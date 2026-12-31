@@ -1,5 +1,4 @@
-//! What waits for one computer, and when it goes. The caller brings the
-//! time, so nothing here reads a clock.
+//! The caller supplies the clock for per-peer scheduling.
 //!
 //! ```text
 //! writer: rows, choices ---+

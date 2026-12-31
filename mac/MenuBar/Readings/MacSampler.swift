@@ -1,7 +1,6 @@
 import Foundation
 
-// Measures this Mac every five seconds, whether or not a window is open, so the last hour is ready
-// when one opens. A reading takes about 3 ms, most of it for the list of processes.
+// Sample every five seconds even with no window. Process enumeration dominates the ~3 ms read.
 @MainActor
 final class MacSampler {
     nonisolated static let period = Duration.seconds(5)

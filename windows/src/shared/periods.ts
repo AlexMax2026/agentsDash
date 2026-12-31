@@ -2,7 +2,7 @@ import { calendarWeekEdges, compact, dateSpan, daysSinceMonday, shortDay } from 
 
 const DAY = 86_400_000;
 
-/** The bars of a range: one per interval up to a month, then one per week, and one per four weeks after 14 months. */
+/** Group by interval through one month, by week through 14 months, then by four weeks. */
 export interface Periods {
   /** Intervals in a bar. A calendar week can be cut at either end. */
   step: 1 | 7 | 28;

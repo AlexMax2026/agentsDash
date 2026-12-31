@@ -5,9 +5,8 @@ struct LimitSize: View {
     nonisolated static let width: CGFloat = 216
     let agent: LimitsReport.Agent
     let unit: UsageUnit
-    // Every computer whose tokens count, in the order of their list. Empty while only those of this Mac do.
+    // List order, empty for local-only usage.
     let computers: [Computer]
-    // The words of the helper for a limit without tokens.
     var noMatch: String?
     var compact = false
 
@@ -123,7 +122,7 @@ struct LimitSize: View {
         return "No matching tokens on \(counted)."
     }
 
-    // What each computer used of the limit that runs now. Long names are cut, never the numbers.
+    // Truncate names before numbers.
     private func byComputer(_ split: [LimitsReport.Share]) -> some View {
         let names = computers.map(\.name).joined(separator: " · ")
         return HStack(alignment: .firstTextBaseline, spacing: 6) {
@@ -152,7 +151,6 @@ struct LimitSize: View {
     }
 }
 
-// One number for each computer, in the order of their names.
 struct ComputerAmounts: View {
     let computers: [Computer]
     var compact = false

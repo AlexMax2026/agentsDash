@@ -1,6 +1,5 @@
 import Foundation
 
-// What the pointer is over, in words.
 struct TrackReading: Equatable {
     struct Part: Equatable, Identifiable {
         let wait: LiveReport.Wait
@@ -32,7 +31,6 @@ struct TrackReading: Equatable {
     var failures = [String]()
     var usage: Usage?
     var turn: Turn?
-    // The time it is about, to mark it in the row.
     var span: ClosedRange<Int>?
 
     static let nothing = Self(title: "No activity")

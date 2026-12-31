@@ -1,10 +1,8 @@
 import Foundation
 
 struct LiveTime: Decodable, Sendable {
-    // How often sessions waited for you, and for how long.
     struct Waits: Decodable, Equatable, Sendable { let count, total, longest: Int }
-    // How long nothing showed in half of the answers, and how many times the usual where that is
-    // worth a word.
+    // Median time to first visible output and its multiple of the usual delay.
     struct Thought: Decodable, Sendable {
         let now: Int
         let above: Double?
@@ -19,11 +17,9 @@ struct LiveTime: Decodable, Sendable {
             (name, time) = try (row.decode(String.self), row.decode(Int.self))
         }
     }
-    // What holds the sessions up.
     enum Verdict: Decodable, Sendable {
         // No session has a turn open.
         case nobody
-        // So many sessions wait for you, the longest since then.
         case you(sessions: Int, since: Int)
         // No answer is complete yet.
         case answer
@@ -33,9 +29,8 @@ struct LiveTime: Decodable, Sendable {
 
     // One column of the chart covers this many milliseconds.
     let step: Int
-    // How many sessions waited for what in each column, on average. The columns are numbered by the clock.
+    // Average sessions by wait type, indexed by clock column.
     private let columns: [Int: WaitTime]
-    // The highest column on each side.
     let peak: (server: Double, mac: Double)
     // Milliseconds by kind. An answer in progress only counts once it is complete.
     let spent: [Int]
@@ -45,7 +40,6 @@ struct LiveTime: Decodable, Sendable {
     let usual: [Double]?
     let thought: Thought?
     let writing: Writing?
-    // Changes to files.
     let changes: Int
     // What ran on this Mac, the longest first.
     let programs: [Program]

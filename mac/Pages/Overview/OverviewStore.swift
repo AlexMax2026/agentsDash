@@ -7,8 +7,7 @@ final class OverviewStore: ObservableObject {
     private(set) var scope: OverviewScope?
     private let bridge = Bridge()
 
-    // Returns whether it read a new report. `keep` gets the answer and the computer that was
-    // asked for, and refuses an answer about a computer that is gone.
+    // Returns true on a new report. `keep` rejects replies for removed computers.
     func load(_ scope: OverviewScope, keep: (OverviewReport, String) -> Bool) async -> Bool {
         // The numbers of one computer never stand in for those of another.
         if let last = self.scope, last.computer != scope.computer { (self.scope, report) = (nil, nil) }
@@ -29,7 +28,6 @@ final class OverviewStore: ObservableObject {
 
 extension AppState {
     func open(_ session: OverviewReport.Session) {
-        // The Overview picker applies to charts and models. Its session list covers all computers.
-        detail = Trace(app: session.app, thread: session.thread, start: overview.scope?.days.first ?? 0)
+        detail = Trace(app: session.app, thread: session.thread, start: overview.scope?.days.first ?? 0, computer: query.computer)
     }
 }

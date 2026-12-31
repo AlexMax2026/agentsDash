@@ -1,5 +1,4 @@
-//! What Claude Code counted in its runs beyond the responses in its logs, see `totals`. It stands
-//! beside the totals of the Model page and is in none of them.
+//! Display unitemized Claude Code usage separately from Model totals. See `totals`.
 use super::super::{
     Scope,
     pricing::{Parts, SEARCH, model_price},
@@ -69,7 +68,6 @@ pub(super) fn value(
         rows.push((name, used.tokens(), usd));
     }
     let usd = rows.iter().filter_map(|row| row.2).reduce(|a, b| a + b);
-    // Models without a price come last.
     rows.sort_by(|a, b| {
         let (a, b) = ((a.2.unwrap_or(-1.), a.1), (b.2.unwrap_or(-1.), b.1));
         b.0.total_cmp(&a.0).then(b.1.cmp(&a.1))

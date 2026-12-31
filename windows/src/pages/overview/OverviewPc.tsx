@@ -58,7 +58,7 @@ export function OverviewPc({ readings, end }: { readings: PcReading[]; end: numb
     <>
       <section className="cell machine">
         <Gauge
-          name="CPU"
+          name="CPU" note="Local"
           value={minute && percent(minute.cpu)}
           share={minute?.cpu}
           scale={PROCESSOR}
@@ -213,7 +213,7 @@ interface Chart {
   bands: Band[];
 }
 
-// A load goes up to 100%. Opposite transfers share one scale, so that their bars compare.
+// Loads cap at 100%. Opposite transfers share a scale.
 function chartOf({ minutes }: Hour, title: string, directions: Direction[]): Chart {
   const sides = directions.map((direction) => {
     const values = minutes.map((minute) => minute && direction.value(minute));
@@ -248,7 +248,6 @@ function HourChart({ chart: { title, bands }, now, minute, minutes, time, extra 
     ...bands.map((band): Row => [band.name, amount(band, at) ?? NOT_MEASURED]),
     ...(at ? extra(at) : []),
   ];
-  // A load shows its peak beside its name.
   const peaks = bands.filter((band) => !band.load);
   const summary = useTip()(() =>
     tipOf(title, [

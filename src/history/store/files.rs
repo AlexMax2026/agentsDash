@@ -1,5 +1,5 @@
-//! Rows of source logs. A log keeps its row when it is compressed, archived or moved, so it is not
-//! read again and the events in it still lead to their original text.
+//! Preserve log identity across compression, archival and moves to avoid rereading and retain
+//! source links.
 //!
 //! ```text
 //! path on disk -> number(path) -> row        most logs
@@ -72,9 +72,8 @@ impl File {
         self.flags & COMPLETE != 0 && self.parser == CURSOR_SCHEMA
     }
 
-    /// Whether the log at `path`, of the same app, is this one after it was compressed, archived or
-    /// moved. Reads it only when the names agree. An error means that the log cannot be read, so
-    /// nobody knows yet: it may still be being written.
+    /// Identify moved, archived or compressed logs of the same app. Read only matching names. A
+    /// read failure leaves identity unresolved because the log may still be growing.
     pub fn identify(&self, path: &Path) -> Result<Identity> {
         let blank = self.offset == 0;
         if blank || !self.has_events() || log_name(self.app, &self.path) != log_name(self.app, path)
@@ -141,7 +140,7 @@ pub struct Files {
     moved: HashMap<i64, i64>,
 }
 impl Files {
-    /// Reads which logs have moved. The caller opens it again after a rollback.
+    /// Reload moved paths after rollback.
     pub fn open(db: &Connection, dims: &mut Dims) -> Result<Self> {
         let mut statement = db.prepare("SELECT id,dir,name FROM file WHERE flags&?")?;
         let mut rows = statement.query([MOVED])?;
@@ -253,10 +252,9 @@ impl Files {
         Ok(())
     }
 
-    /// The log was compressed, archived or moved to `path`, as `File::identify` found. The caller
-    /// has set `size` and `stamp` to what is at `path`, and cleared `COMPLETE` if the log has grown.
-    /// Number, offset and cursor stay, and `FAILED` goes, so that the log is tried once more. A row
-    /// at `path` that no event points to is removed.
+    /// After `File::identify`, supply the new size and timestamp and clear `COMPLETE` on growth.
+    /// Keep ID, offset and cursor, clear `FAILED` for retry and remove any unreferenced destination
+    /// row.
     pub fn moved(
         &mut self,
         db: &Connection,
@@ -320,9 +318,8 @@ impl Files {
         Ok(())
     }
 
-    /// Drops the cursors of logs that were read to their end and have not changed for 30 days before
-    /// `now`, in milliseconds. Returns how many. If such a log grows, it is read from the start and
-    /// the index of keys sorts out the copies.
+    /// Drop and count cursors for complete logs unchanged for 30 days (`now` in ms). If they grow,
+    /// reread from the start and deduplicate by key.
     pub fn drop_cursors(&self, db: &Connection, now: i64) -> Result<usize> {
         let oldest = (now - CURSOR_DAYS * super::DAY).saturating_mul(1_000_000);
         Ok(db
@@ -337,11 +334,8 @@ pub fn get(db: &Connection, id: i64) -> Result<Option<File>> {
     select(db, "WHERE id=?", id).map(|rows| rows.into_iter().next())
 }
 
-/// Whether a log on disk has more than the store, and whether one of these was never read by this
-/// parser. A log that failed is left out, because it waits for a change.
-///
-/// The time of such a log says nothing about when the events in it begin: `stamp` is that of its
-/// last change.
+/// Report unread data and whether any affected log is new to this parser. Failed logs await
+/// changes. `stamp` records the last modification.
 pub fn behind(db: &Connection) -> Result<[bool; 2]> {
     // `File::is_current` in SQL.
     let answer = db
@@ -422,9 +416,8 @@ fn first_64_bits(hash: blake3::Hash) -> u64 {
     u64::from_be_bytes(bytes)
 }
 
-/// The first 8 bytes of blake3 over the last 256 decompressed bytes before an offset, or over all
-/// of them when there are fewer. It tells whether two files start alike without reading them. Of a
-/// longer `tail` only the end counts.
+/// First eight BLAKE3 bytes over up to 256 decompressed bytes immediately before the offset.
+/// Compare prefixes without rereading the file.
 pub fn guard(tail: &[u8]) -> i64 {
     let start = tail.len().saturating_sub(TAIL as usize);
     first_64_bits(blake3::hash(&tail[start..])) as i64

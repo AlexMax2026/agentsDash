@@ -18,12 +18,9 @@ pub(super) fn normalize(app: App, plan: &mut String) {
     }
 }
 
-/// Fills in the plan where the client of one computer does not name it and another computer does.
-/// Otherwise each such answer between two of the other computer would look like a change and back.
-/// The readings are in the order of their time, each with the place of its computer. The plan comes
-/// from the last one before in the same period that names one, or else from the first one after. When
-/// that is of the same computer, its plan became unknown there, as with only one computer. A log that
-/// names nothing stays so, because `windows` gives it to the plan before.
+/// In time order, fill missing plans from another computer to avoid false switches. Within the
+/// period, prefer the last named plan before the reading, then the first after. A same-computer
+/// match leaves the plan unknown. Leave unnamed logs for `windows` to assign to the preceding plan.
 pub(super) fn agree(readings: &mut [(usize, Reading)]) {
     let before = named(readings, 0..readings.len());
     let after = named(readings, (0..readings.len()).rev());
@@ -76,9 +73,8 @@ pub(super) fn windows(readings: impl AsRef<[Reading]>, spent: &Used) -> Vec<Wind
         .filter(|r| r.time >= r.resets - r.minutes * MINUTE - HOUR && r.time <= r.resets)
         .collect();
     ordered.sort_by_key(|r| (r.time, r.until));
-    // An idle account response borrows the previous reset until first use.
-    // A lagging session can still echo that exhausted period. Remove the echo
-    // before restart looks ahead, even when only one zero has arrived so far.
+    // Idle zeros borrow the previous reset. Drop late echoes of that exhausted period before
+    // restart looks ahead, even after a single zero.
     let mut exhausted = None;
     let mut returned = false;
     ordered.retain(|r| {
@@ -140,12 +136,10 @@ pub(super) fn windows(readings: impl AsRef<[Reading]>, spent: &Used) -> Vec<Wind
                     baseline = reading.used;
                 }
             } else if reading.resets < old.resets {
-                // A late response for the superseded period.
                 continue;
             } else if old.last().used == 0. && old.readings.len() == 1 {
-                // `books::returns` stores the idle zero against the previous reset. On first
-                // use the provider announces the actual date of the new period.
-                // Anchor the estimate at first use, not at the preceding idle interval.
+                // `books::returns` assigns idle zeros to the previous reset. Anchor the estimate at
+                // first use, when the provider announces the new reset.
                 let boundary = earlier.last_mut();
                 let first = boundary
                     .as_ref()

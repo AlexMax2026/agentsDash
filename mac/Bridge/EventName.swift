@@ -1,6 +1,4 @@
-// How the helper names an event: a text that every computer has in common, or a number of the history here, which
-// the gateway keeps.
-// A question sends back what the answer had, so the helper knows which one is meant.
+// Echo the helper's ID form. Text is global and numeric IDs are local to gateway history.
 enum EventName: Hashable, Sendable, CustomStringConvertible, ExpressibleByIntegerLiteral {
     case number(Int)
     case key(String)

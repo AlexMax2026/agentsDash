@@ -9,7 +9,6 @@ import { hourlyMetric, measureOf, rowColor, selectOrder, sortRows } from "./cale
 
 const COLUMNS = [["Bytes", "Content"], ["Tokens", "Tokens"], ["Active time", "Active time"], ["Sessions", "Sessions"]] as const;
 
-/** The agents or models of a period. A row filters the page. Beside the hours of a day, only the metric is listed. */
 export function RankList({ total, apps, models, narrow = false }: {
   total: Stats;
   apps: Breakdown[];

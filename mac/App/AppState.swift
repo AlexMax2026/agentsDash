@@ -1,14 +1,13 @@
 import Combine
 import Foundation
 
-// The time of the last read on screen, apart from AppState, so that a refresh without news draws
-// only what shows it.
+// Isolate timestamps so unchanged reports redraw only the clock.
 @MainActor
 final class RefreshTime: ObservableObject {
     @Published var date = Date()
-    // Up to when the numbers of that time are complete. It moves with most reads, like the time.
+    // Reports are complete through this time.
     @Published var scope: ReportScope?
-    // The same for the gateway part of History, which has an answer of its own.
+    // Gateway coverage updates independently.
     @Published var traffic: ReportScope?
 }
 
@@ -98,7 +97,7 @@ final class AppState: ObservableObject {
     }
     @Published private(set) var breakdownScope = BreakdownScope.range
     @Published var options: [OptionRow] = []
-    // From the last answer that named them, sorted by name. Empty while only this Mac is known.
+    // Sorted by name and empty for a single Mac.
     @Published var computers = [Computer]()
     @Published var sockets: [SocketRow] = []
     // Monitoring runs in another process, which is the only source of its state.
@@ -107,7 +106,6 @@ final class AppState: ObservableObject {
     var hub: HubState? { host.state?.gateway }
     var collection: HostState.Collection? { host.state?.collection }
     var active: Bool { collection?.active == true }
-    // The last comparison with the totals of the clients found sessions that the index misses.
     var missesUsage: Bool { (host.state?.compared?.missing ?? 0) > 0 }
     @Published var panel = false
     @Published var hubPage = "Capture"
@@ -115,7 +113,6 @@ final class AppState: ObservableObject {
     @Published var networkError = false
     @Published var revision = 0
     private(set) var loadedRevision = 0
-    // The revision for which Settings has asked for the list of computers.
     private var listedRevision: Int?
     @Published var windowVisible = true {
         didSet {
@@ -140,11 +137,9 @@ final class AppState: ObservableObject {
         didSet { defaults?.set(!calibrationDue, forKey: Self.calibratedKey) }
     }
     static let calibratedKey = "historyCalibrated"
-    // What stopped something the user asked for, or an own price file that cannot be read. A failed refresh
-    // is a readIssue instead, since an alert would come back with every refresh.
+    // Use readIssue for refresh failures to avoid repeated alerts.
     @Published var problem: String?
     @Published var detail: Trace?
-    // Whole days.
     private struct Days: Equatable { var start, end: Date }
     @Published private var historyDays: Days
     @Published private var modelDays: Days
@@ -180,9 +175,9 @@ final class AppState: ObservableObject {
     var range: HistoryRange? { showsModels ? view.models.range : view.historyRange }
     var historyDates: String { historyDate(start) + " – " + historyDate(end) }
     var historyTitle: String { range?.title ?? historyDates }
-    // Why the last read of the page failed, in the words of the source. The page keeps what it shows.
+    // Keep the last report visible on read failures.
     @Published private(set) var readIssue: String?
-    // The same for a reader, on History and Model. They keep the previous report while a new selection has no answer.
+    // History and Model retain the last report while a new selection loads.
     @Published private(set) var historyIssue: String?
     let live = LiveStore()
     let overview = OverviewStore()
@@ -200,7 +195,7 @@ final class AppState: ObservableObject {
     var captured: Date { refreshed.date }
     // From the latest report, for what a page computes from all stored events.
     private(set) var stored = ""
-    // The same for the gateway charts. Read with each refresh, so that a paused view stands still.
+    // Capture gateway data at refresh so paused charts stay fixed.
     private(set) var traffic: String?
     init(defaults: UserDefaults? = nil, now: Date = Date(), host: HostConnection = .shared) {
         self.defaults = defaults
@@ -248,12 +243,11 @@ final class AppState: ObservableObject {
     var isNetwork: Bool { page == .network }
     // History and Model read the same daily index.
     var usesHistoryRange: Bool { isArchive || page == .model }
-    // These pages read their own reports, or none. Settings lists the sources.
     var readsOwnReport: Bool { page == .annual || page == .overview || page == .monitor || page == .usage || page == .resources || page == .settings }
     // These pages filter rows that are already loaded, so typing never reads the index.
     var searchesLoadedRows: Bool { isNetwork || page == .model || page == .monitor }
 
-    // A whole History range of requests takes seconds to read, so refresh it far less often.
+    // Full-range History requests can take seconds.
     func refreshInterval(_ seconds: Int) -> Int {
         if page == .usage || page == .resources { return max(seconds, 30) }
         return back == .model ? max(seconds, 60) : usesHistoryRange || page == .overview ? max(seconds, 5) : seconds
@@ -267,7 +261,7 @@ final class AppState: ObservableObject {
     func refreshCurrentPage() {
         if page == .resources { resources.scan() } else { refresh() }
     }
-    // Each answer with dollars names the price lists that are due, a list at most once an hour.
+    // Each price list is due at most once an hour.
     func follow(_ pricing: Pricing?) {
         guard let pricing, !pricing.stale.isEmpty, !paused, priceReads == nil else { return }
         priceReads = Task {
@@ -315,12 +309,14 @@ final class AppState: ObservableObject {
         }
         refresh()
     }
-    // Show the same range on Model, with the details of one model or with the last selection.
-    func openModels(_ name: String? = nil) {
+    func openModels(_ name: String? = nil, agent: String? = nil) {
         let computer = query.computer
         navigate(.model)
         view.scope.computer = computer
-        if let name { view.models.picked = [name] }
+        if agent != nil || name != nil {
+            view.scope = Scope(app: agent ?? "", computer: computer)
+            view.models.picked = name.map { [$0] } ?? []
+        }
         setRange(view.overview.range)
     }
     func showCapture(_ section: String = "Capture") {
@@ -403,7 +399,6 @@ final class AppState: ObservableObject {
         }
         apply(scope)
     }
-    // Show what Claude Code did not itemize, in a range that has all of it.
     func showUnitemized(since first: Int) {
         navigate(.model)
         draftSearch = ""
@@ -438,7 +433,6 @@ final class AppState: ObservableObject {
     }
     func showBreakdown(_ scope: BreakdownScope) {
         breakdownScope = scope
-        // Its end has moved on since the last read.
         if scope.rolling != nil { refresh() }
     }
     func setRange(_ preset: HistoryRange, through today: Date = Date()) {
@@ -495,7 +489,7 @@ final class AppState: ObservableObject {
         }
         return report
     }
-    // With the revision of a report of the same question, the helper answers that it still holds.
+    // Reuse a revision only for the same query.
     func reply(_ q: Scope, after previous: Report? = nil) async throws -> ReportReply {
         var request = q
         request.revision = previous?.revision
@@ -507,10 +501,9 @@ final class AppState: ObservableObject {
     }
     func tone(_ name: String, byApp: Bool) -> SeriesTone { byApp ? .app(name) : .model(name) }
 
-    // The page draws again only for news. The time of the read is published on its own.
+    // Publish the timestamp separately when the report is unchanged.
     func publish(_ result: Report, query: Scope, at now: Date, key: Int, changed: Bool = false) {
-        // Dates are written relative to today. The outer edges of a live range move with every read,
-        // and no page that reads one draws its points.
+        // Relative dates change at midnight. Live pages never draw the moving edge points.
         let news = changed || loadedRevision != key || now.midnight != captured.midnight
             || (isArchive && stored != result.stored)
             || (usesHistoryRange && lastQuery != query)

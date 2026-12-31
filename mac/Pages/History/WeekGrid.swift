@@ -21,7 +21,7 @@ extension EnvironmentValues {
     var historyLayout: HistoryLayout { HistoryLayout(height: dashboardHeight) }
 }
 
-// Cells under each other are weekdays, from Monday. The calendar has a column for each week, the hours one for each hour.
+// Rows start on Monday. Columns represent weeks or hours.
 struct WeekGrid {
     static let days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
     let rowHeight: CGFloat

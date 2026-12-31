@@ -1,5 +1,4 @@
-//! Stores what the indexer reads. New events go into a journal of pending rows, which is folded into the
-//! blocks of their sessions between two batches.
+//! Journal new events and fold them into session blocks between batches.
 pub mod observations;
 pub(crate) mod queue;
 pub(crate) mod source;

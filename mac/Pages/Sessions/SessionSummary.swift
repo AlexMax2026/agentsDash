@@ -1,11 +1,9 @@
 import SwiftUI
 
-// One filtered report supplies the pinned header, model rows and usage chart. A session with subagents
-// reads them all, and the scope switch shows the whole, the main agent or the subagents.
+// Read the whole session once and filter all panels locally by agent scope.
 struct SessionSummary: View {
     @ObservedObject var m: AppState
     let row: SessionRow
-    // The session of the row with its subagents, when it has any.
     var family: SessionGroup?
     @Binding var report: Report?
     var available: CGFloat = .infinity
@@ -54,7 +52,6 @@ struct SessionSummary: View {
                     }
                 }.background(secondaryInk.opacity(0.04))
                 if open {
-                    // In a session with subagents the Main and Sub columns split each model between them.
                     GeometryReader { geo in
                         ModelTable(m: m, report: report, models: models, chosen: [], open: false, periods: nil,
                                    tip: tip, width: geo.size.width)
@@ -113,7 +110,6 @@ struct SessionSummary: View {
         return max(0, input - (stats.cached ?? 0) - (stats.written ?? 0))
     }
 
-    // The main agent sits below the subagents on the same token scale.
     private func series(_ report: Report, _ parts: SubagentUsage) -> [Series] {
         func measure(_ stats: Stats) -> Double { Double(stats.tokens ?? 0) }
         func make(_ name: String, _ values: [Double], _ color: Color, _ total: Double) -> Series {
@@ -131,7 +127,6 @@ struct SessionSummary: View {
 
     private func disclosure(_ models: [ModelUsage], report: Report, open: Bool) -> some View {
         let names = models.map { ModelFamily.shortName($0.name).known }.joined(separator: " · ")
-        // Model rows describe what the report read, so the line beside them does too. The scope switch narrows it.
         let stats = parts == nil ? report.total : chosen
         return Button { modelsOpen = !open } label: {
             HStack(spacing: 8) {

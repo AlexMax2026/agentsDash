@@ -1,4 +1,3 @@
-//! Damaged records: which they are, and where a good copy of one is.
 use super::*;
 use crate::history::{
     derive::session::{Names, header, of_key},
@@ -160,7 +159,7 @@ fn repair(
         ])?;
     Ok(false)
 }
-/// The same row as the backup has it. Its number tells it apart when the hash changed.
+/// Identify backup rows by number even when their hashes differ.
 fn saved(backup: &Connection, row: &Stored) -> Result<Option<Stored>> {
     let sql = format!("SELECT {COLUMNS} WHERE b.uid=? AND (r.id=? OR r.kind=? AND r.key=?)");
     let mut query = backup.prepare_cached(&sql)?;

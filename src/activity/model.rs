@@ -1,5 +1,4 @@
-//! What a model ID tells about its model: the maker, the tier, a short name and the hue in charts.
-//! These are for reading only. Filters, sums and stored values keep the full ID.
+//! Display metadata only. Filters, sums and storage retain full model IDs.
 use crate::infra::natural;
 use serde::Serialize;
 use std::{borrow::Cow, cmp::Ordering};
@@ -53,7 +52,7 @@ pub struct Model {
     pub family: Option<Family>,
     /// claude-opus-5-5 becomes Opus 5.5.
     pub short: String,
-    /// The name of all versions with this hue. IDs without a tier word have the one of the family.
+    /// Fall back to the family name for IDs without a tier.
     pub tier: String,
     pub tone: Tone,
     /// The hue of the maker, for charts that combine its models. None without a family.
@@ -76,8 +75,8 @@ impl Model {
     }
 }
 
-/// One color of a chart: an app, a tier such as Opus, or a maker such as Claude. The empty name is for
-/// what the logs name no model or app for. Series are in the order of their hues, then of their names.
+/// Chart series group by app, tier or maker, sorted by hue then name. An empty name denotes missing
+/// metadata.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct Series {
     pub name: String,

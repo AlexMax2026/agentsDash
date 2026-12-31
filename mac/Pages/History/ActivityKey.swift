@@ -1,6 +1,5 @@
 import SwiftUI
 
-// One color in the activity panel: an app, a model tier such as Opus, or a maker such as Claude.
 struct SeriesKey: Hashable {
     let name: String
     let tone: SeriesTone
@@ -132,7 +131,6 @@ struct IntensityBar: View {
     }
 }
 
-// Month names sit above the column that contains the first of the month.
 struct CalendarAxis: View {
     // Weekday names and values share this column, left of every plot in the panel.
     nonisolated static let inset: CGFloat = 40

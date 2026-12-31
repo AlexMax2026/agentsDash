@@ -1,6 +1,6 @@
 import Foundation
 
-/// The text a user edits before it becomes a set of rates in USD per million tokens.
+/// USD per million tokens.
 struct PriceDraft: Equatable {
     var input = "", output = "", read = "", write = ""
 

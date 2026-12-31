@@ -53,7 +53,7 @@ pub struct Segment {
 }
 
 impl Snapshot {
-    /// Reads the segments with these numbers, both included, that overlap a range of time.
+    /// Scan overlapping segments within inclusive row bounds.
     pub(super) fn each_scan(
         &self,
         [first, last]: [i64; 2],
@@ -80,10 +80,9 @@ impl Snapshot {
         })
     }
 
-    /// Calls `visit(session, segments)` once for each session with a segment that overlaps `range`,
-    /// with all of those segments. They are ordered by day and arrival, and hold events outside the
-    /// range too. The selection only filters by session here. `days` limits the call to sessions
-    /// that begin in them as far as the range goes, for `spread`. `packed` keeps the packed columns.
+    /// Visit each matching session once with overlapping segments in day and arrival order.
+    /// Segments may include out-of-range events. Filter only by session. For `spread`, `days`
+    /// restricts first days within the range. Set `packed` to retain compressed columns.
     pub fn each_session(
         &self,
         range: [i64; 2],
@@ -146,9 +145,8 @@ impl Snapshot {
         Ok(sessions)
     }
 
-    /// The last day on which each session has a segment that overlaps the range, latest day first,
-    /// for replies in the order of time. A session that goes on after the range comes before all
-    /// others with the day 65,536, because an event in the range can belong to a later response.
+    /// Group sessions by last overlapping day, newest first. Sessions continuing beyond the range
+    /// sort first at day 65,536 because in-range events may belong to later responses.
     pub fn newest_days(&self, range: [i64; 2], selection: &Selection) -> Result<Vec<(u32, u32)>> {
         let mut newest = BTreeMap::new();
         for day in self.stored(days(range))? {

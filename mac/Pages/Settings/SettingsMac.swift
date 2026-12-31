@@ -149,7 +149,7 @@ extension AppState {
     func change(_ island: IslandRequest, show: Bool = false) {
         var request = island
         request.ask = show
-        // Only an app in front can start the island, so the menu bar app takes that place for a moment.
+        // Temporarily activate the menu bar app to start the island.
         if show { NSApp.yieldActivation(toApplicationWithBundleIdentifier: PowerIdentity.client) }
         Task {
             do { try await host.send("island", request) } catch { problem = error.localizedDescription }
@@ -157,7 +157,7 @@ extension AppState {
     }
 }
 
-// After a login the island waits for the user. Opening the window is enough of a wish to see it.
+// After login, opening the window triggers the pending island start.
 struct IslandStart: ViewModifier {
     @ObservedObject var m: AppState
     @State private var asked = false

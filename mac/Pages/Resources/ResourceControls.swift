@@ -1,7 +1,6 @@
 import SwiftUI
 
-// Keep only the current filter result. Selection, focus and sheet changes redraw
-// SwiftUI views but do not change the rows that need sorting.
+// Cache sorted rows across selection, focus and sheet changes.
 @MainActor
 final class ResourceProjection<Input: Equatable, Output> {
     private var previous: (Input, Output)?

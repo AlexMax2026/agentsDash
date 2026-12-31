@@ -1,9 +1,4 @@
-//! The lists of sessions, and what is read of single sessions and requests: `detail` the turns of
-//! one session and `trail` its events, with `nodes` for what is below each event, `source` the
-//! original lines of the logs, and `records` the lists of requests.
-//!
-//! Order all matching sessions before taking a page. Live and indexed History
-//! must use the same keys, including the tie-breaker at page boundaries.
+//! Sort before paging. Live and History must share sort keys and the page-boundary tie-breaker.
 pub(super) mod detail;
 pub(super) mod info;
 mod nodes;
@@ -224,16 +219,14 @@ fn value(row: &Row<'_>) -> Value {
     })
 }
 
-/// How many families the sessions form, and how many subagents these have.
+/// Family and subagent counts, respectively.
 pub(super) fn count(links: &[Link<'_>]) -> (usize, usize) {
     let families = families(links);
     (families.len(), links.len() - families.len())
 }
 
-/// A report lists every session on one level. This joins each session with the matched sessions
-/// below it, by the parents that the rows name: the places of each family in `links`, its root
-/// first. A subagent whose parent did not match is the root of its own. Like the detail of a
-/// family, this reaches `LEVELS` levels, and a session further down stands alone.
+/// Group matching sessions by parent, root first. Unmatched parents make subagents roots. Beyond
+/// `LEVELS`, sessions stand alone as in family detail.
 fn families(links: &[Link<'_>]) -> Vec<Vec<usize>> {
     let mut index = HashMap::new();
     for (place, &(app, thread, _)) in links.iter().enumerate() {

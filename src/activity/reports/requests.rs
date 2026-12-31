@@ -1,5 +1,4 @@
-//! Reports that need single events: a search, a filter on content, and lists of requests. A request
-//! is a response with everything that belongs to it in its session, or an attempt without response.
+//! A request includes a response and related session events, or an unanswered attempt.
 //!
 //! ```text
 //! each_session -> lines, with the filters for app, project and window
@@ -22,7 +21,7 @@ use crate::history::store::{
 use anyhow::Result;
 use std::{collections::HashMap, ops::Range};
 
-/// What a report reads, prepared once and shared by all threads.
+/// Prepared once for all report threads.
 pub(super) struct Requests<'a> {
     /// The chart. A search looks at all of it, and so do the numbers of a request.
     context: [i64; 2],

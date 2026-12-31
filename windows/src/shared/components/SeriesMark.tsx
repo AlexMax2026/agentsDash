@@ -11,7 +11,6 @@ export function SeriesMark({ logo, color }: { logo: string | null; color: string
   );
 }
 
-/** A model in a list. Views that compare exact IDs show the ID itself. */
 export function ModelName({ id }: { id: string }) {
   const { family, tone } = modelInfo(id);
   return (

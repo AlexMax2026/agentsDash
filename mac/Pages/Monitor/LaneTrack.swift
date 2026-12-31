@@ -9,7 +9,7 @@ struct TimeAxis: Equatable {
 
     private var span: Int { minutes * 60_000 }
     var start: Int { clock.now - span }
-    // Every moment keeps its own pixel, so bars leave no seams and keep their width while they move.
+    // Snap each time to a pixel to avoid seams and width changes.
     func x(_ time: Int) -> CGFloat {
         let pixel = Double(span) / Double(max(1, width * scale))
         let pixels = (Double(time) / pixel).rounded() - (Double(start) / pixel).rounded()
@@ -32,8 +32,7 @@ struct TimeAxis: Equatable {
     }
 }
 
-// Where a line of the timeline draws what. The canvas only fills these shapes. The server works above
-// the middle line and this Mac below it, so the place says where and the color says what.
+// Position encodes server (above) or local (below). Color encodes work type.
 struct LaneMarks {
     struct Bar: Equatable {
         let rect: CGRect
@@ -48,7 +47,6 @@ struct LaneMarks {
     var bars = [Bar]()
     // Answers in progress. What the model does shows once they are complete.
     var open = [CGRect]()
-    // Since when it is your turn, with a dot where the last turn ended if that is on the axis.
     var rest: (line: CGRect, stop: CGRect?, failed: Bool)?
     var late = [(rect: CGRect, stalled: Bool)]()
     var held: CGRect?
@@ -78,7 +76,6 @@ struct LaneMarks {
             held = CGRect(
                 x: left, y: middle - full, width: max(2, axis.x(seen) - left), height: alone ? full : 2 * full)
         } else if state.runs, let limits = state.late {
-            // An open step turns gold when it is slow and red when it is stalled, on the side it waits for.
             let slow = state.since + limits.slow, stalled = state.since + limits.stalled
             late = [(slow, stalled, false), (stalled, Int.max, true)].compactMap { from, to, stalled in
                 guard seen > from, to > axis.start else { return nil }
@@ -137,7 +134,7 @@ struct LaneMarks {
 }
 
 extension LaneState {
-    // A step whose duration means something. Waiting for subagents has no usual length.
+    // Waiting for subagents has no typical duration.
     var runs: Bool {
         switch phase {
         case .model, .tool, .stalled: true
@@ -161,19 +158,16 @@ extension LiveReport.Wait {
     var key: TrackKey { .wait(self == .answer ? .think : self) }
 }
 
-// Each kind has a color of its own. Gold, red and aqua ask for the user, so the common kinds stay
-// calmer than they are, and the green leans to yellow to stay clear of aqua.
+// Reserve gold, red and aqua for alerts. Keep green distinct from aqua.
 enum TrackColor {
     static let think = ink(0x7C7C88, 0x8D8D9A)
     static let write = ink(0x3A70F5, 0x2F6BF5)
     static let edit = ink(0xCC9CFA, 0x7427A4)
     static let run = ink(0x59AC51, 0x479D39)
-    // The middle line of a row, and in the small marks beside a name.
     static let middle = ink(0x3A3942, 0xCDCED6)
     static let mark = ink(0x8F8D9C, 0x8B8D9A)
 }
 
-// What the legend and the sums name. The pointer over one name dims everything else in the rows.
 enum TrackKey: Hashable { case wait(LiveReport.Wait), you, prompt, failed }
 
 extension GraphicsContext {

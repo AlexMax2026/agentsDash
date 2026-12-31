@@ -1,4 +1,4 @@
-//! The Usage page: how each limit fell, what was used meanwhile, and how much a full limit holds.
+//! Account usage and estimated allowances.
 //!
 //! ```text
 //! who was signed in when --+--> readings of one account --> windows, from start to reset --+--> curves
@@ -6,9 +6,8 @@
 //!                                                                                        `--> rolling trend
 //! ```
 //!
-//! The size is what was used, divided by the part of the limit that it took. Use on a computer that is
-//! not synced, or on the web, is in that part but not in the tokens, so it makes the limit look smaller
-//! than it is.
+//! Estimate allowance as usage divided by the fraction consumed. Web or unsynced use increases
+//! only the denominator and underestimates the allowance.
 use super::{
     CLIENTS, Client, HOURS, Limit, WEEK,
     book::{Book, Reading},
@@ -66,7 +65,6 @@ struct Window {
     readings: Vec<Reading>,
 }
 
-/// What a full limit holds.
 #[derive(Clone, Copy, Debug, Serialize)]
 struct Size {
     tokens: f64,
@@ -219,7 +217,6 @@ fn fill(points: &mut Vec<Point>, spent: &Used, from: (i64, f64), to: (i64, f64),
     points.push((to.0, to.1, last));
 }
 
-/// What the names of the models that a limit covers have in common.
 fn words(app: App, models: &str) -> Vec<String> {
     let mut words: Vec<_> = models
         .to_lowercase()
@@ -286,7 +283,6 @@ impl Owners {
 /// One client with one of its accounts.
 struct Agent {
     app: App,
-    /// The key of the account.
     account: String,
     /// Whether it is the one that is signed in, as far as known.
     signed: bool,
@@ -309,7 +305,7 @@ struct Line {
     known: Option<Reached>,
 }
 
-/// How far the use beside a limit is known on all computers of its account.
+/// Usage coverage across all computers sharing the account.
 struct Reached {
     until: i64,
     /// Who keeps it from being newer, once that is worth telling.

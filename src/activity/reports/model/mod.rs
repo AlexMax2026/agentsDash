@@ -292,9 +292,8 @@ impl Detail {
 #[derive(Default)]
 pub(super) struct SessionModels {
     rows: HashMap<Key, Row>,
-    /// By session and quarter hour. Bars, segments and events that count toward other profiles in
-    /// between split a quarter hour of this computer, while another computer sends it whole. Joined
-    /// again, its minutes are the same on both.
+    /// Rejoin fragments by session and quarter hour so locally split intervals count the same
+    /// minutes as whole intervals from peers.
     slots: HashMap<(u32, i64, Key), Sums>,
 }
 

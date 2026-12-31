@@ -1,6 +1,5 @@
 import Foundation
 
-// One stacked bar per calendar week, clipped to the selected range.
 struct UsageBars {
     let metric: BreakdownOrder.Column
     let weeks: [Range<Int>]

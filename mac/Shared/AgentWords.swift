@@ -1,7 +1,6 @@
 import Foundation
 
-// One set of words for the three agents, since each logs its own. These are for reading only. Filters,
-// colors and stored values keep the logged words. README.md lists them for the user.
+// Display labels only. Filters, colors and storage use logged names.
 
 // As the logs and the filters name them. Every list keeps this order.
 let agentApps = ["Codex", "Claude Code", "agy"]

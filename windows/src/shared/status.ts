@@ -16,7 +16,6 @@ const STATES: Record<SessionState, string> = {
 };
 export const stateTint = ({ state }: { state: SessionState }) => `var(--${STATES[state]})`;
 
-/** The color of a kind of event, or of how a turn ended. */
 export function statusTint(status: string): string {
   return `var(--${Object.keys(TINTS).find((tint) => TINTS[tint].includes(status)) ?? "aqua"})`;
 }

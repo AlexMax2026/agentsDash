@@ -16,8 +16,7 @@ async function tauriInvoke<T>(cmd: string, args?: Record<string, unknown>): Prom
   return invoke<T>(cmd, args);
 }
 
-// Preserve the exact decimal representation of event IDs in both desktop and CLI replies.
-// They also occur in arrays (rows and children), not just in fields named "id".
+// Preserve exact decimal event IDs in both transports, including IDs in row and child arrays.
 export function parseReply<T>(args: string[], text: string): T {
   if (args[0] !== "detail" && !(args[0] === "hub" && args[1] === "flows")) {
     return JSON.parse(text);

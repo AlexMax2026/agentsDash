@@ -239,7 +239,6 @@ struct ChartLegend: View {
     }
 }
 
-// The hours of one day in History, or one session over its own span in Sessions.
 struct Trend: View {
     @ObservedObject var m: AppState
     let report: Report

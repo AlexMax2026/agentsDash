@@ -1,7 +1,6 @@
 import SwiftUI
 
-// What Claude Code counted in its runs and did not itemize. It belongs to no response, so there is
-// no agent, effort, session or time of it to show.
+// Claude Code omits response details, so these counts have no agent, effort, session or timestamp.
 struct UnitemizedPanel: View {
     @ObservedObject var m: AppState
     let usage: Unitemized

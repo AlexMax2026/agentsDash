@@ -10,9 +10,7 @@ final class PowerHelper: ObservableObject {
         case absent, waiting, on
         // Approved, but macOS does not start it.
         case silent
-        // macOS did not accept the request.
         case failed(String)
-        // This copy of the app cannot ask.
         case unavailable(String)
     }
 

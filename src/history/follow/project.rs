@@ -1,5 +1,4 @@
-//! Rows of another computer on their way into the tables. Changes to an
-//! already-derived copy are updated in the same transaction.
+//! Update derived replica rows in the transaction that changes their records.
 use super::*;
 use crate::history::derive::books;
 pub(super) use crate::history::derive::session::of_key as session;

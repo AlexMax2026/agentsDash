@@ -1,5 +1,5 @@
-//! Where Resources keeps its settings, its last scan and the inventory of Xcode: rows of here.sqlite3.
-//! Only the resident process works on them, so locks in memory keep two of its operations apart.
+//! Only the resident accesses Resources settings, scans and Xcode inventory in here.sqlite3.
+//! In-memory locks serialize its operations.
 use crate::{
     history::{Folder, personal},
     infra::paths::Paths,
@@ -15,7 +15,7 @@ pub(super) const SCAN: &str = "resources-scan.json";
 #[cfg(target_os = "macos")]
 pub(super) const XCODE: &str = "resources-xcode.json";
 
-/// What only one operation does at a time. Whoever needs two takes them in this order.
+/// Acquire multiple operation locks in declaration order.
 #[derive(Clone, Copy)]
 pub(super) enum Gate {
     Storage,

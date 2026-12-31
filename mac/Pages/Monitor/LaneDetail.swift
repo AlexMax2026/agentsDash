@@ -8,7 +8,6 @@ struct LaneLine: Identifiable {
     // Over the time shown.
     let time: Int
     var share: Int?
-    // Set for what goes on now.
     let state: LaneState?
     let tips: [LiveReport.Tip]
     let cells: [LiveReport.Cell]
@@ -144,7 +143,7 @@ struct LaneDetail: View {
     }
 
     private func counts(_ turn: LiveReport.Turn) -> some View {
-        // As Sessions counts them, which the button beside it opens. In full, one line would not hold both.
+        // Match Sessions counts and abbreviate to fit one line.
         let calls = number(turn.responses) + " model · " + countLabel(turn.tools, "tool call")
         let failed = Text(number(turn.failed) + " failed").foregroundStyle(danger).fontWeight(.semibold)
         return Group {

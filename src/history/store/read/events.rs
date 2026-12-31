@@ -228,10 +228,8 @@ impl Snapshot {
         Ok(())
     }
 
-    /// The numbers that events have now, by key. An event that is gone or cannot be read is left out.
-    /// Each key comes with the time in which the event was last known to be, which is searched
-    /// first, because the event can have moved to another day since.
-    /// Only for a snapshot of this computer alone.
+    /// Resolve local event keys to current numbers. Search the last known interval first because
+    /// events can move across days. Omit missing or unreadable events.
     pub fn numbers(&self, wanted: &[(u64, [i64; 2])]) -> Result<HashMap<u64, i64>> {
         ensure!(self.books.is_none(), "Look for events in local history");
         let wanted: BTreeMap<u64, [i64; 2]> = wanted.iter().copied().collect();
@@ -324,10 +322,9 @@ impl Snapshot {
         Ok(None)
     }
 
-    /// Calls `visit` with every event that is in one of the ranges, over all sessions, by day and
-    /// session. The gateway finds the responses to its requests this way: `fact.usage` for the
-    /// tokens, `RESPONSE`, `REQUEST` and `LINKED` for the IDs. The ranges ascend without overlap.
-    /// Each segment is read once, however many of them it touches. Meant for a day at most.
+    /// Visit events by day and session across ascending, disjoint ranges intended for up to one
+    /// day. Read each segment once. The gateway uses `fact.usage` for tokens and `RESPONSE`,
+    /// `REQUEST`, `LINKED` for IDs.
     pub fn each_fact(
         &self,
         ranges: &[[i64; 2]],

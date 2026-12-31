@@ -1,4 +1,3 @@
-//! Where the time on the axis went, added up over all sessions, and what holds them up most.
 use super::{
     bars::{Axis, Family, columns, thousandths},
     state::{Group, QUIET, Usual},
@@ -19,7 +18,6 @@ pub(super) struct Sums {
     columns: Vec<Column>,
     /// Milliseconds by kind.
     spent: [i64; KINDS],
-    /// How many sessions worked.
     sessions: usize,
     /// The share of each kind over the past week.
     usual: Option<[f64; WAITS]>,
@@ -33,7 +31,7 @@ pub(super) struct Sums {
     verdict: Verdict,
 }
 
-/// How many sessions waited for each kind in one column of the clock, on average, in thousandths.
+/// Average waiting sessions per category in thousandths per column.
 struct Column(i64, [u16; KINDS]);
 impl Serialize for Column {
     fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
@@ -49,7 +47,7 @@ struct Waits {
     longest: i64,
 }
 
-/// How long nothing showed in half of the answers.
+/// Median delay before visible output.
 #[derive(Debug, PartialEq, Serialize)]
 struct Thought {
     now: i64,

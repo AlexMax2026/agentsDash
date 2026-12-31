@@ -1,7 +1,6 @@
 import Foundation
 
-// Monitoring runs inside this process, on Rust threads. It ends with the process, so a menu bar
-// icon is always present while anything is collected.
+// Rust monitoring threads share the menu bar process lifetime.
 @MainActor
 enum Host {
     private struct Options: Encodable { let helper, build: String }

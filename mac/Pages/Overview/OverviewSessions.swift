@@ -27,7 +27,7 @@ struct OverviewSessions: View {
                     LazyVStack(spacing: 0) {
                         ForEach(rows.prefix(Self.limit)) { row($0) }
                         if rows.count > Self.limit {
-                            Button { m.navigate(.request) } label: {
+                            Button { openSessions() } label: {
                                 Text("+\(number(rows.count - Self.limit)) more")
                                     .font(.system(size: 12, weight: .semibold)).foregroundStyle(aqua)
                                     .frame(maxWidth: .infinity).frame(height: 40).contentShape(Rectangle())
@@ -40,11 +40,18 @@ struct OverviewSessions: View {
         }.background(secondaryInk.opacity(0.03))
     }
 
-    private var link: some View { PageLink(title: "Sessions", page: .request) { m.navigate(.request) } }
+    private func openSessions() {
+        let computer = m.query.computer
+        m.navigate(.request)
+        m.chooseComputer(computer)
+    }
+
+    private var link: some View { PageLink(title: "Sessions", page: .request) { openSessions() } }
 
     private func header(_ sessions: [Session]) -> some View {
         HStack(spacing: narrow ? 1 : 5) {
             link
+            Text("7d").hintLabel()
             Spacer(minLength: 0)
             ForEach(OverviewSelection.states, id: \.self) { state in
                 let count = sessions.count { $0.state == state }
@@ -70,31 +77,29 @@ struct OverviewSessions: View {
         HStack(spacing: 1) {
             ForEach(OverviewSelection.Sort.allCases, id: \.self) { sort in
                 let on = selection.sort == sort
+                let label = sort == .metric ? selection.metric.title : sort.rawValue
+                let hint = sort == .metric ? label : sort.hint
+                if sort == .metric { Spacer(minLength: 0) }
                 Button { m.view.overview.sort(by: sort) } label: {
                     HStack(spacing: 3) {
-                        Text(sort.rawValue)
+                        Text(label)
                         if on { Image(systemName: selection.ascending ? "arrow.up" : "arrow.down").font(.system(size: 11)) }
                     }.font(.system(size: 12, weight: .medium)).foregroundStyle(on ? aqua : secondaryInk)
                         .fixedSize().padding(.horizontal, narrow ? 5 : 7).frame(height: 24).contentShape(Rectangle())
-                }.buttonStyle(.plain).help(on ? "Reverse the order" : "Sort by " + sort.hint)
-                    .accessibilityLabel("Sort by " + sort.hint)
+                }.buttonStyle(.plain).help(on ? "Reverse the order" : "Sort by " + hint)
+                    .accessibilityLabel("Sort by " + hint)
                     .accessibilityValue(on ? selection.ascending ? "Reversed" : "On" : "")
                     .accessibilityAddTraits(on ? .isSelected : [])
             }
-            Spacer(minLength: 0)
         }.padding(.horizontal, narrow ? 7 : 8).padding(.top, 4).padding(.bottom, 6)
     }
 
     private func row(_ session: Session) -> some View {
         let name = session.title.flatMap { $0.isEmpty ? nil : $0 }
         let title = name ?? session.project.known
-        let value = switch selection.sort {
-        case .tokens: compact(session.tokens, digits: 3)
-        case .time: minutes(session.minutes)
-        case .status, .recent, .cost: dollars(session.usd)
-        }
+        let value = selection.metric.text(session.amount(selection.metric))
         let last = age(report.now - session.last)
-        let owner = (report.computers?.count ?? 0) > 1 ? session.origins.map(\.name).joined(separator: " + ") : nil
+        let owner = m.query.computer.isEmpty && (report.computers?.count ?? 0) > 1 ? session.origins.map(\.name).joined(separator: " + ") : nil
         return Button { m.open(session) } label: {
             HStack(spacing: narrow ? 7 : 9) {
                 SessionMark(state: session.state)
@@ -124,6 +129,7 @@ struct OverviewSessions: View {
         var rows = [
             ("Status", session.status), ("Last activity", clockTime(session.last, seconds: false)),
             ("Cost", dollars(session.usd)), ("Tokens", compact(session.tokens, digits: 3)),
+            ("Messages", number(session.messages)), ("Bytes", shortBytes(session.bytes)),
             ("Agent time", minutes(session.minutes)),
         ]
         if !Calendar.current.isDate(Date(ms: session.last), inSameDayAs: Date(ms: report.now)) {
@@ -152,14 +158,12 @@ extension OverviewSelection.Sort {
         switch self {
         case .status: "status, sessions that need attention first"
         case .recent: "last activity"
-        case .cost: "cost"
-        case .tokens: "tokens"
+        case .metric: "selected metric"
         case .time: "agent time, subagents included"
         }
     }
 }
 
-// The shape says as much as the color.
 struct SessionMark: View {
     let state: String
 

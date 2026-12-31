@@ -1,8 +1,7 @@
 use super::*;
 
-/// What the folders of every client have now. It shares the allowlist with `index` and needs no
-/// history, so the collector does it. `polled` are clients with a folder that cannot be watched.
-/// Without `full`, a log that the history does not know is only read when it is recent.
+/// Collector discovery shares the index allowlist and needs no history. Poll unwatchable folders.
+/// Outside full scans, only recent unknown logs qualify.
 pub fn survey(
     paths: &Paths,
     polled: &[App],
@@ -96,8 +95,8 @@ impl Indexer {
         let mut pending = self.finish(pending)?;
         self.polled.clone_from(&polled);
         self.retry = false;
-        // The first log with a copied event keeps it, so logs of the same time need an order too.
-        // Otherwise a search after a crash could give the event to another session.
+        // Break timestamp ties deterministically so copied events retain their original owner after
+        // a crash.
         pending.sort_unstable_by_key(|&i| (Reverse(found[i].stamp), &found[i].path));
         Ok(Inventory {
             health,

@@ -18,14 +18,13 @@ export function usageOf({ now, start, usage }: LiveReport, priced: boolean): Liv
 export const usageText = ({ priced }: LiveUsage, value: number) =>
   priced ? dollars(value) : compact(Math.trunc(value));
 
-/** What a session has used since it started. */
 export function usedBy({ timeline }: LiveLane, { priced }: Pick<LiveUsage, "priced">) {
   if (!timeline) return null;
   if (!priced) return timeline.tokens;
   return timeline.tokens && !timeline.usd ? null : timeline.usd;
 }
 
-/** The time that the total covers, and its comparison with the median for that duration. */
+/** Compare the total with the median for the same duration. */
 export function comparison(usage: LiveUsage): string {
   const { length, total, unpriced, usual } = usage;
   const covered = "in " + length;
@@ -36,7 +35,6 @@ export function comparison(usage: LiveUsage): string {
   return covered + (ratio <= 0.6 ? ", median " + usageText(usage, usual.total) : ", near median");
 }
 
-/** The models that used the most, in the fixed order. */
 export function leading({ models }: LiveUsage, count: number) {
   const most = [...models].sort((a, b) => b.total - a.total).slice(0, count);
   return models.filter((model) => most.includes(model));

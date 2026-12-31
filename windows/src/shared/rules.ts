@@ -1,6 +1,4 @@
-// Client-side cache for the three Rust presentation rules (src/app/rules.rs):
-// model naming/family/tone, tool action/noun, and session/event status words.
-// Warmed in batches from Rust (`rules`) so drawing stays synchronous.
+// Batch model, tool and status rules from src/app/rules.rs to keep rendering synchronous.
 import { resolveRules } from "./bridge";
 import type { ModelFamily, ModelRule, SeriesTone, ToolRule } from "./types";
 

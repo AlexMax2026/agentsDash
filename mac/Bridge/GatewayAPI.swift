@@ -53,7 +53,6 @@ struct FlowSnapshot<Value: Decodable & Sendable>: Sendable {
         let revision: String
         let unchanged: Bool?
         let data: Value?
-        // Told with every reply, also an unchanged one.
         let scope: ReportScope?
     }
 

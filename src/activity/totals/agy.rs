@@ -1,5 +1,4 @@
-//! What Antigravity counted in each conversation. Its database has a row for every request to a model,
-//! beside the transcript that the store is made of.
+//! Compare indexed transcripts with Antigravity's per-request database rows.
 use super::{Compared, SETTLED, changed, lacks};
 use crate::{
     activity::{

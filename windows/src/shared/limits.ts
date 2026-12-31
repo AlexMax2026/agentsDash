@@ -6,7 +6,7 @@ const EVERY = 300_000;
 let asked = 0;
 let asking: Promise<void> | null = null;
 
-// A client may be renewing its sign-in, so one that was asked finishes after the page is gone.
+// Let sign-in renewal finish after navigation.
 function ask(): Promise<void> {
   asking ??= hostSend("ask-limits")
     .catch(() => {

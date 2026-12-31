@@ -3,7 +3,6 @@ use crate::history::facts::{Paused, damage};
 
 struct Progress<'a, A> {
     source: Source,
-    /// What the history keeps of a log beside its events.
     side: history::write::source::Source,
     row: File,
     cursor: Cursor,
@@ -19,8 +18,7 @@ struct Progress<'a, A> {
 }
 
 impl Indexer {
-    /// Reads what is new in a log and returns the number of events. A log that cannot be read is
-    /// counted in the health of its app, so that the next one can follow.
+    /// Return new event count. Track unreadable logs in client health and continue indexing.
     pub fn index(
         &mut self,
         archive: &mut impl Archive,
@@ -39,7 +37,6 @@ impl Indexer {
         self.index_found(archive, app, path, full)
     }
 
-    /// `index` after a search of the folders.
     pub(super) fn index_found(
         &mut self,
         archive: &mut impl Archive,
@@ -53,7 +50,7 @@ impl Indexer {
             Err(error) => error,
         };
         self.rollback()?;
-        // What is wrong with the history is for its writer. A log is counted, and the next one follows.
+        // Propagate history errors to the writer. Count log errors and continue.
         let own = error.chain().any(|cause| cause.is::<rusqlite::Error>())
             || damage::found(&error).is_some()
             || error.is::<Paused>();
@@ -155,8 +152,7 @@ impl Indexer {
         self.read_log(archive, &log, row)
     }
 
-    /// The row for a log that no search of the folders has seen. It can be a known log at a new
-    /// place. None when that cannot be decided yet.
+    /// An undiscovered log may have moved. Return None until its identity is clear.
     fn arrive(&mut self, log: &Log) -> Result<Option<File>> {
         let found = log.found()?;
         for mut file in self.namesakes(log)? {
@@ -209,7 +205,7 @@ impl Indexer {
     fn read_log(&mut self, archive: &mut impl Archive, log: &Log, mut row: File) -> Result<usize> {
         // The row still has the place of a poorer log, which had the same rows.
         let richer = row.path != log.path;
-        // What an older parser made of this text goes. When the text is no longer there, its events stay.
+        // Replace older parses only while the source still exists.
         let replaces = row.parser != 0
             && row.parser != CURSOR_SCHEMA
             && (richer || matches!(row.identify(log.path)?, Identity::Same { .. }));
@@ -286,7 +282,7 @@ impl Indexer {
         }
     }
 
-    /// Reads lines until the end of the log, which returns true, or until the batch is full.
+    /// True at EOF, false at the batch limit.
     fn read_batch<A: Archive>(
         &mut self,
         log: &Log,
@@ -436,7 +432,6 @@ impl Indexer {
         cursor.line = progress.line;
         cursor.usage_seen = progress.usage_seen;
         cursor.schema = CURSOR_SCHEMA;
-        // Nothing continues inside a packed log.
         let cursor = (!log.packed).then_some(&*cursor);
         self.files.set_cursor(&self.writer.db, row.id, cursor)?;
         self.recount(Some(&before), &progress.row)

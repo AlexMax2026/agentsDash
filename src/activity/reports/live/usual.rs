@@ -1,5 +1,4 @@
-//! How long each step takes and where the time goes on this computer, and how much all of them use,
-//! measured over the last seven days.
+//! Seven-day local baseline for step durations, time allocation and usage.
 use super::{
     super::{Prices, report_lost},
     COLUMNS, column,

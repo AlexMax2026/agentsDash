@@ -1,13 +1,11 @@
-//! What a session does now, in the form that leaves its computer.
+//! Live state shared between computers.
 //!
 //! ```text
 //! State --step--> Record --JSON--> another computer --accept--> Record --told--> State
 //! ```
 //!
-//! A record has names and states: titles, tools, subagents. Prompts, replies, questions, commands and
-//! what a call is for stay where they are, so there is no field for them, and `accept` lets nothing
-//! through that is not a name. A later version can add fields, groups and phases. Then the session
-//! works, and only what it does is unknown here.
+//! Share only names and state. Keep prompts, replies, questions, commands and call purpose local.
+//! Unknown fields, groups or phases leave the session active with unknown activity.
 use super::state::{EXPIRED, Group, Phase, State};
 use crate::history::write::source::label;
 use serde::{Deserialize, Deserializer, Serialize, de::DeserializeOwned};
@@ -122,9 +120,8 @@ fn id(text: &str) -> bool {
 }
 
 impl Record {
-    /// Leaves what one computer may tell another: before it is sent, when it arrives, and again when
-    /// the user takes the consent back. `steps` is that consent, for steps, tools and subagents.
-    /// False for a record that names no session.
+    /// Filter before sending, on receipt and after consent changes. `steps` permits step, tool and
+    /// subagent details. Reject missing clients or invalid session IDs.
     pub fn accept(&mut self, steps: bool) -> bool {
         for text in [
             &mut self.client,
@@ -187,7 +184,7 @@ impl Record {
     pub fn works(&self) -> bool {
         self.step.group == Some(Group::Working) && self.step.phase != Some(Phase::Limit)
     }
-    /// Nothing says any more what the session does, so it neither works nor needs anybody.
+    /// Expired sessions neither run nor need attention.
     pub(super) fn expire(&mut self) {
         self.step = Step {
             group: Some(Group::Quiet),
@@ -224,7 +221,6 @@ impl Step {
         if steps && !self.unknown {
             self.label = State::told(self).label();
             if self.label.is_empty() {
-                // The name of the tool did not pass.
                 self.label = "Using a tool".into();
             }
             return;

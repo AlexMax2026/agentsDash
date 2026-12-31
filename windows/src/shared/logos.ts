@@ -1,5 +1,4 @@
-// Series tones, 6-step heat ramps (exact parity with mac/Shared/SeriesPalette.swift)
-// and agent/family logos.
+// Match the six-step heat ramps in mac/Shared/SeriesPalette.swift.
 import { AGENTS } from "./rules";
 import type { ModelFamily, SeriesTone } from "./types";
 
@@ -54,7 +53,7 @@ export function toneColor(tone: SeriesTone | string): string {
   return `var(--series-${tone || "neutral"})`;
 }
 
-/** The shade of an amount, from 0 for nothing to 6. More stands out more from the window in both themes. */
+/** Heat levels run from 0 (empty) to 6 in both themes. */
 export function heatColor(tone: SeriesTone | "work", band: number, light: boolean): string {
   if (band <= 0) return light ? "#e5e4eb" : "#2f2e36";
   const ramp = tone === "work" ? WORK_RAMP : (HEAT_RAMPS[tone] ?? HEAT_RAMPS.neutral);
@@ -67,7 +66,7 @@ export function agentLogoUrl(app: string): string | null {
   return info ? `/logos/${info.logo}.png` : null;
 }
 
-/** A mark in one color. The logo of Codex is a solid tile once it is tinted, so its maker's outline stands in. */
+/** Tinting Codex produces a solid tile. Use its maker's outline. */
 export function agentMarkUrl(app: string): string | null {
   return app === "Codex" ? "/logos/openai.png" : agentLogoUrl(app);
 }

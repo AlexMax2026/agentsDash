@@ -8,7 +8,7 @@ import { Sheet } from "./Sheet";
 const TITLES = { Up: "Request body", Down: "Response body", Event: "Saved local event" };
 
 export function PayloadReader({ id, side, close }: { id: EventId; side: keyof typeof TITLES; close: () => void }) {
-  // Where each page so far begins, since only a page tells where the next one does.
+  // Cache offsets because each page provides only the next offset.
   const [starts, setStarts] = useState([0]);
   const [chunk, setChunk] = useState<BodyChunk | null>(null);
   const [missing, setMissing] = useState(false);

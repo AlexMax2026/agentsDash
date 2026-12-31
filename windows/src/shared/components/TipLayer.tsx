@@ -16,7 +16,7 @@ interface TipControls {
 }
 const Tips = createContext<TipControls>({ show: () => {}, hide: () => {} });
 
-/** Holds the one tip of a page. While the pointer moves, only the tip is drawn again. */
+/** Isolate pointer updates to avoid redrawing the page. */
 export function TipLayer({ children }: { children: ReactNode }) {
   const [shown, setShown] = useState<{ content: TipContent; x: number; y: number; source: Element } | null>(null);
   const controls = useMemo<TipControls>(
@@ -28,7 +28,7 @@ export function TipLayer({ children }: { children: ReactNode }) {
   );
   useEffect(() => {
     if (!shown) return;
-    // A refresh can remove what the pointer is on, and then no event tells that it left.
+    // Refresh can remove the target without triggering pointerleave.
     const check = () => {
       if (!shown.source.isConnected) setShown(null);
     };

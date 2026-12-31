@@ -108,7 +108,6 @@ struct SessionHeader<Controls: View>: View {
         return day + clockTime(ms)
     }
 
-    // Leads from a subagent to the session that started it.
     @ViewBuilder private var crumb: some View {
         if !row.parent.isEmpty {
             if let root = session.family?.root ?? session.parent {

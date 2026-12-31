@@ -40,7 +40,6 @@ function QuestionBanner({ question }: { question: LinkQuestion }) {
   );
 }
 
-/** What the core says about the history on this page. Its other sentences are in the footer. */
 function NoteBanner({ note: { place, settings, text } }: { note: ScopeNote }) {
   const { updateView } = useApp();
   const damaged = place === "page";

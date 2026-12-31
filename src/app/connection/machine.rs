@@ -197,17 +197,15 @@ pub(super) fn retired(folder: &Folder, key: Option<&Key>, device: Id) -> Result<
         || choices::read(db, Choice::Removed, &key.id())?.is_some()
         || mine && (bound(db)?.is_some_and(|id| id != device) || claim::leaving(db)?))
 }
-/// Permission to contact a computer does not carry over to another key. Every
-/// replica stays, also of computers that are not online any more. The pairings
-/// go first: a kill in between leaves the old key, which is retired again.
+/// Trust belongs to one key. Remove pairings before retiring the key so an interrupted renewal
+/// retries safely. Keep all replicas, including offline peers.
 pub(super) fn renew(paths: &Paths) -> Result<Key> {
     Folder::new(&paths.state)?.local()?.disconnect()?;
     Key::replace(&paths.state)
 }
 
-/// The answer to `Pair this computer again` without another computer in reach.
-/// The old hint is the restart interlock. If the process stops after the key
-/// or trust store changes, a retry still requires the same decision.
+/// Offline re-pairing retains the old hint until completion so a restart after key or trust changes
+/// still requires the same decision.
 pub(super) fn replace(paths: &Paths, db: &rusqlite::Connection, device: Id) -> Result<()> {
     let key = moved_key(paths, db, device)?;
     follow::advance_db(db, key, device, None, 0)

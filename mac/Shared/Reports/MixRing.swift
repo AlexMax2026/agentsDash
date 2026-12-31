@@ -80,7 +80,6 @@ struct MixRing<Header: View>: View {
 
     private func ring(_ slices: [MixPart], whole: Double, lit: String?, diameter: CGFloat) -> some View {
         let shown = slices.indices.filter { slices[$0].value > 0 }
-        // Two points between slices. The smallest ones stay visible.
         let gap = shown.count > 1 ? 2 / (Double.pi * diameter) : 0
         return ZStack {
             if shown.isEmpty { Circle().stroke(line, lineWidth: 14) }
@@ -127,7 +126,6 @@ struct MixRing<Header: View>: View {
             .accessibilityValue(fold ? (open ? "Expanded" : "Collapsed") : "")
     }
 }
-// Two directions share a line, or stack where the title leaves too little room.
 struct MixTotals: View {
     private struct Flow { let mark, value, help: String }
     private let flows: [Flow]
@@ -160,11 +158,10 @@ struct MixTotals: View {
         }
     }
 }
-// Logged bytes by what they contain, for a period, a turn or one response.
 struct ContentMix<Title: View>: View {
     let bytes: [Int]
     let total, sent, received: Int?
-    // A fixed height keeps the page still while the data changes. Otherwise short lists take less room.
+    // Fix the height to prevent layout shifts as data changes.
     var listHeight: CGFloat?
     @ViewBuilder let title: Title
     @State private var selected: String?

@@ -1,5 +1,4 @@
-//! The bars of one of the two charts: for both groupings and every metric, one series per tier or
-//! app, in the order of their hues.
+//! One series per tier or app, ordered by hue, for each metric.
 use super::{Dollars, Total};
 use crate::activity::model::Series;
 use serde::Serialize;
@@ -9,7 +8,7 @@ use std::{
     sync::Arc,
 };
 
-/// What counts in each bar, by app and model. A turn of several models counts in the bar of each.
+/// Credit multi-model turns to each model's bar.
 pub(super) struct Bars<'a> {
     edges: &'a [i64],
     /// By the number of the bar.
@@ -91,7 +90,6 @@ impl<'a> Bars<'a> {
                 }
             }
         }
-        // What several series of one bar all count.
         let mut overlaps: [Vec<T>; SIDES] = std::array::from_fn(|_| vec![T::default(); bars]);
         let mut joined = BTreeSet::new();
         for (&(slot, app, models), total) in self.shared.iter().filter(|_| repeated) {

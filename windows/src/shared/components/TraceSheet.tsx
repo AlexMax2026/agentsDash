@@ -12,7 +12,6 @@ import { InspectorContent, NoCalls } from "./InspectorContent";
 import { InspectorTree } from "./InspectorTree";
 import { Sheet } from "./Sheet";
 
-/** The calls of a session that another page points to. */
 export function TraceSheet() {
   const { trace } = useApp();
   return trace && <TraceContent key={JSON.stringify(trace)} origin={trace} />;

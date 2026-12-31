@@ -1,9 +1,6 @@
-//! What the user chose. Prices, marks and evaluations are records of the history, and the settings of
-//! this computer are in here.sqlite3.
-//!
-//! The previous version kept all of it in files of its own. It moved them itself before this version
-//! was installed, and said so in here.sqlite3. In a folder where it did not, this version leaves the
-//! files alone and says on every page what is missing.
+//! Prices, marks and evaluations live in history. Local settings and the legacy migration marker
+//! live in here.sqlite3. If migration never ran, leave legacy files untouched and report missing
+//! data on every page.
 use super::{Folder, local::Local};
 use crate::{history::store::meta, infra::paths::Paths};
 use anyhow::{Context, Result};

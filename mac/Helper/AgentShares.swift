@@ -2,9 +2,8 @@ import Darwin
 import Foundation
 import IOKit
 
-// The watts of each agent: its share of the measured CPU and GPU power since the last sample. For the
-// CPU that is the energy the kernel bills to its processes, for the GPU the time of its Metal clients.
-// The billed energy only works as a share. It leaves out what the cores have in common.
+// Apportion measured watts by CPU energy and Metal time. Billed CPU energy omits shared costs, so use only
+// its ratio.
 struct AgentShares {
     private struct Process {
         let start, energy: UInt64

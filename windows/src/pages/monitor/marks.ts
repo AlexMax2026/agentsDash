@@ -15,14 +15,13 @@ export interface Box {
  */
 export interface Marks {
   height: number;
-  /** A line for one kind of work has no other side, so its bars stand at the bottom. */
+  /** Single-kind rows align to the bottom. */
   alone: boolean;
   middle: number;
   /** By kind of wait. */
   bars: Box[][];
-  /** Answers in progress. What the model does shows once they are complete. */
+  /** Answer parts are unknown until completion. */
   open: Box[];
-  /** Since when it is your turn, with a dot where the last turn ended if that is on the axis. */
   rest?: { line: Box; stop: number | null; failed: boolean };
   late: { box: Box; stalled: boolean }[];
   held?: Box;
@@ -37,7 +36,6 @@ const LINE = 0.8;
 /** The radius of the dot where a turn ended. */
 export const STOP = 2.8;
 
-/** A session with its subagents, one kind of its work, or one subagent. */
 export function marksOf(
   { cells, failures, state, wait: only }: { cells: Cell[]; failures: number[]; state?: LaneState | null; wait?: number },
   { clock: { seen }, start, x }: TimeAxis,
@@ -95,7 +93,6 @@ export function marksOf(
     const left = x(since);
     marks.held = { x: left, y: middle - full, width: Math.max(2, x(seen) - left), height: alone ? full : 2 * full };
   } else if (late && (["model", "tool", "stalled"].includes(phase) || (phase === "agents" && !count))) {
-    // An open step turns gold when it is slow and red when it is stalled, on the side it waits for.
     const [slow, stalled] = late.map((time) => since + time);
     for (const [from, to] of [[slow, stalled], [stalled, Infinity]]) {
       if (seen <= from || to <= start) continue;

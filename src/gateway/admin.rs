@@ -16,8 +16,7 @@ use rusqlite::{Connection, OptionalExtension, params, params_from_iter};
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
 
-/// What the gateway asks the activity store. Events have a key that stays and an ID that changes
-/// when they move, so the gateway keeps keys, and its replies have IDs.
+/// Store stable event keys and return current IDs, which change when events move.
 pub(crate) struct Activity {
     pub active: fn(&Paths) -> Result<bool>,
     pub event_key: fn(&Paths, i64) -> Result<Option<i64>>,
@@ -100,7 +99,7 @@ fn hash_versions(db: &Connection, hash: &mut blake3::Hasher, start: i64, end: i6
     Ok(())
 }
 
-// Adds what only a local reader asks for: the private client URLs and storage sizes.
+// Client URLs and storage sizes stay local.
 fn snapshot(paths: &Paths, db: &Connection, activity: &Activity) -> Result<Value> {
     let mut result = state(db, (activity.active)(paths)?)?;
     let base = if result["state"] == "Listening" {

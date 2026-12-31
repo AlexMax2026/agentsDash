@@ -1,6 +1,5 @@
 import SwiftUI
 
-// Every weekly limit that is known, newest first.
 struct LimitTable: View {
     let report: LimitsReport
     let unit: UsageUnit

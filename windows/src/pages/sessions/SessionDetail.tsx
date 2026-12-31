@@ -38,7 +38,7 @@ export function SessionDetail({ row, parent, family, list, scope, allSubagents, 
   const showRest = () => {
     onAllSubagents(true);
     open(split!.root);
-    // A selected subagent gives way to its root, whose detail draws the table with the next frame.
+    // Wait one frame for the root detail to mount the subagent table.
     requestAnimationFrame(() =>
       document.querySelector(".sessions-page .subagents-table")?.scrollIntoView({ block: "start", behavior: "smooth" }));
   };
@@ -91,8 +91,7 @@ function useSessionReport(row: SessionRow, scope: ScopePayload, family?: Stats) 
   return { report, issue };
 }
 
-/** Asks for one session, or for it with all its subagents when their total is given. The chart covers the time that
- * they were active, with a small margin. */
+/** Include subagents when family totals exist. Pad the active time range. */
 export function sessionScope({ app, stats: own, thread }: SessionRow, scope: ScopePayload, family?: Stats): ScopePayload {
   const { context: _context, sessionOrder: _order, ...kept } = scope;
   const stats = family ?? own;

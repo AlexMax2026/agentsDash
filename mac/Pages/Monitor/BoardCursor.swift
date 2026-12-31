@@ -1,12 +1,11 @@
 import SwiftUI
 
-// What the pointer is over. Only the cursor observes it, so moving it never redraws the rows.
+// Only the cursor observes pointer changes to avoid redrawing rows.
 @MainActor
 final class BoardPointer: ObservableObject {
     static let space = "monitor"
     enum Target: Equatable {
         case lane(String), charts
-        // One line of an open session.
         case line(String, String)
     }
     struct Spot: Equatable {
@@ -21,8 +20,7 @@ final class BoardPointer: ObservableObject {
 
     func leave(_ target: Target) { if spot?.target == target { spot = nil } }
 
-    // Rows stay in place while the pointer moves over them. A pointer at rest must not hide that a
-    // session needs the user, so the hold ends after five seconds.
+    // Release hover order after five seconds so a stationary pointer cannot hide alerts.
     var order: LaneBoard.Order? { Date().timeIntervalSince(moved) < 5 ? held : nil }
     var ranking: [String]? { order == nil ? nil : heldRanking }
     func hold(_ order: LaneBoard.Order, ranking: [String]? = nil) {
@@ -58,7 +56,6 @@ struct BoardCursor: View {
     let usage: LiveUsage
     let axis: TimeAxis
     let layout: BoardLayout
-    // Where the rows begin.
     let top: CGFloat
     @State private var box = CGSize.zero
 
@@ -81,7 +78,6 @@ struct BoardCursor: View {
                     .monospacedDigit().padding(.horizontal, 7).padding(.vertical, 2)
                     .modifier(FloatingGlass()).fixedSize()
                     .position(x: layout.left + x, y: top - 13)
-                // It sits next to the row and never covers it.
                 let above = spot.row.minY - box.height - 6
                 TrackTip(reading: reading).onGeometryChange(for: CGSize.self) { $0.size } action: { box = $0 }
                     .offset(

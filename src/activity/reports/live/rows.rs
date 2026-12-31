@@ -1,5 +1,5 @@
-//! Rows of transcripts, read again where the store says they are and never stored: who wrote a
-//! prompt, what a call was asked to do, and how an answer divides.
+//! Reread prompt authors, call arguments and answer timing at indexed offsets without storing
+//! transcript rows.
 use super::{
     tail::line,
     track::{Mark, Row},
@@ -56,7 +56,6 @@ struct Payload {
     arguments: Value,
     input: Value,
 }
-/// What a row of Codex is, without what it holds.
 #[derive(Deserialize, Default)]
 #[serde(default)]
 struct KindRow {
@@ -218,7 +217,7 @@ impl<'a> Rows<'a> {
     }
 }
 
-/// What a person typed. Clients put their own blocks around it, and some wrap the text itself.
+/// Strip client-added blocks and wrappers around human input.
 fn typed(text: &str) -> &str {
     let mut rest = text.trim_start();
     let mut wrapped = None;

@@ -1,18 +1,15 @@
 import SwiftUI
 
-// The main agent and the subagents keep these colors on the whole page.
 let mainAgentTint = sky
 let subagentTint = SeriesTone.olive.color
 private let restTint = ink(0x697455, 0xACB390)
 
-// What the models, the usage chart and the token mix describe for a session with subagents.
 enum SessionPart: String, CaseIterable {
     case whole = "Whole session"
     case main = "Main agent"
     case subagents = "Subagents"
 }
 
-// Parts of a total in one small bar beside it.
 struct SplitMark: View {
     let parts: [(color: Color, value: Double)]
     // Parts of a larger whole leave the rest of the bar empty.
@@ -31,7 +28,6 @@ struct SplitMark: View {
     }
 }
 
-// How much of a session came from its subagents. Each part opens on a click.
 struct SessionSplit: View {
     let family: SessionGroup
     let row: SessionRow
@@ -139,7 +135,6 @@ struct SessionSplit: View {
     }
 }
 
-// The subagents of a session on its own time axis. A row opens its subagent.
 struct SubagentTable: View {
     let family: SessionGroup
     @Binding var all: Bool
@@ -268,7 +263,7 @@ struct SessionBar: View {
 }
 
 extension Stats {
-    // These numbers without a part of them. Times, speeds and counts of distinct things keep the whole.
+    // Subtract only additive fields. Keep times, speeds and distinct counts.
     func without(_ part: Stats) -> Stats {
         func less(_ a: Int?, _ b: Int?) -> Int? { a.map { max(0, $0 - (b ?? 0)) } }
         let cost = estimate.map { whole in

@@ -11,7 +11,7 @@ extension AppState {
         }
     }
 
-    // The computer that the footer names beside this one. With several, the one that waits longest.
+    // Show the peer with the longest delay.
     var pagePeer: Computer? {
         let choice: String
         switch page {

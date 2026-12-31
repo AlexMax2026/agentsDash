@@ -1,5 +1,4 @@
-//! Derived rows that were damaged are rebuilt from records: one session at a
-//! time, and for key indexes across all sessions, only the unreadable parts.
+//! Rebuild damaged sessions individually and cross-session key indexes only where unreadable.
 use super::{replica::Tools, *};
 use crate::history::store::{identity, meta};
 use rusqlite::types::ValueRef;
@@ -90,9 +89,8 @@ pub(crate) struct Fresh {
     pub own: Option<View>,
 }
 
-/// Derives a session anew for every book that has it. The caller has set damaged records aside.
-/// See `session::settle` for `elsewhere`. With `told`, a page may have shown it without the damaged
-/// row, so its days count as changed even when equal rows are there again.
+/// Rebuild the session in each book after isolating damaged records. With `told`, invalidate its
+/// days even if rows match because pages may have seen gaps. See `session::settle` for `elsewhere`.
 pub(crate) fn session(
     db: &Connection,
     owners: &Owners,

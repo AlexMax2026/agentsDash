@@ -1,4 +1,3 @@
-//! Every session since a moment, rebuilt from the events of the store.
 use super::{
     super::{
         parts::Prices,
@@ -76,7 +75,7 @@ pub(super) struct Log {
 
 pub(super) struct Thread {
     pub app: App,
-    /// Its latest event is of this computer, so its transcript is here as well.
+    /// The latest event is local, so its transcript is available here.
     pub here: bool,
     /// The store kept how its answers divide and what its calls do.
     pub hinted: bool,
@@ -392,7 +391,6 @@ impl<'a, 'b> Loader<'a, 'b> {
     }
 }
 
-/// The rows of a session, told from its events alone.
 #[derive(Default)]
 struct Order {
     row: i64,
@@ -413,10 +411,8 @@ impl Order {
     }
 }
 
-/// Read what the store leaves out about everything a thread did after `since`: what each call does,
-/// and when the model stopped thinking and began to write. Calls that failed or took `long` can be
-/// told apart on the page, so they also get words. Returns the program of each call that runs one.
-/// A history keeps the rest with its events, and then only the words and the programs are read.
+/// Recover call categories and thinking times from `since` onward unless already stored. Return
+/// program names and describe visible long or failed calls.
 pub(super) fn classify(
     t: &mut Thread,
     names: &Names,

@@ -1,8 +1,7 @@
 import Foundation
 
 extension AppState {
-    // Chart one session over its own active span. The page filters and search still apply,
-    // so the chart adds up to the totals in the session list. A session with subagents counts them too.
+    // Include subagents and retain filters so the chart matches the session totals.
     func sessionQuery(_ row: SessionRow, family: SessionGroup? = nil) -> Scope? {
         let whole = family?.root.id == row.id ? family : nil
         guard var q = lastQuery, let first = whole?.first ?? row.stats.first, let last = whole?.last ?? row.stats.last
@@ -21,8 +20,7 @@ extension AppState {
         return q
     }
 
-    // Keep the first and last peaks off the edges and give a single event ten seconds of axis.
-    // The chart never leaves the selected range.
+    // Pad peaks within the selected range. Give single events ten seconds.
     private func moments(_ first: Int, _ last: Int, from: Int, until: Int) -> [Int] {
         let margin = (last - first) / 50
         let end = min(max(last + 1 + margin, first + 10_000), until)
@@ -32,7 +30,7 @@ extension AppState {
         return (0...count).map { start + span * $0 / count }
     }
 
-    // Same boundaries as Overview and Model. Seven days are stored days, but 24 hours start inside one.
+    // Seven days follow stored days. The last 24 hours can start mid-day.
     func rollingQuery(_ window: HistoryRange, at now: Date) -> Scope {
         var q = makeQuery(now, calendar: window != .day)
         if window == .day { q.history = .recent }
@@ -81,7 +79,6 @@ extension AppState {
                 q.edges = [first] + Array(stride(from: next, to: last, by: width)) + [last]
             }
         }
-        // The split of a session into its main agent and subagents gives each part its cost.
         if page == .request && q.history == nil { q.prices = true }
         return q
     }

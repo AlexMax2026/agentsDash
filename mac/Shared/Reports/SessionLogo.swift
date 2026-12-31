@@ -67,7 +67,7 @@ extension ModelFamily {
     }
 }
 
-// What a chart shows for a group. The full name stays the identity for data, filters and exports.
+// Keep full names for identity, filters and exports.
 struct SeriesLabel {
     let text: String
     let logo: SessionLogo?
@@ -100,7 +100,6 @@ struct SessionIcon: View {
     }
 }
 
-// The mark takes the series color, so one glyph shows the maker and matches the chart.
 struct SeriesMark: View {
     let label: SeriesLabel
     let color: Color

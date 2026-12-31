@@ -1,4 +1,4 @@
-//! What each session used since it started, however long ago that was.
+//! Lifetime totals, independent of the visible range.
 use super::{
     super::parts::{Named, Prices},
     threads::Thread,
@@ -22,7 +22,6 @@ impl Total {
         self.unpriced += usd.is_none() as usize;
     }
 
-    /// Adds everything that one session used itself.
     fn add_session(
         &mut self,
         snapshot: &Snapshot,

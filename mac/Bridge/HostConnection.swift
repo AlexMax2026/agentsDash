@@ -1,7 +1,6 @@
 import Foundation
 
-// The window's link to the resident process. It shows the state that process pushes, sends it
-// commands, and starts it when needed. While the link is open the two end together.
+// The window and resident process exit together while connected.
 @MainActor
 final class HostConnection: ObservableObject {
     static let shared = HostConnection()
@@ -16,7 +15,7 @@ final class HostConnection: ObservableObject {
     private var replies = [Int: CheckedContinuation<Data, any Error>]()
     private var sent = 0
     private var following: Task<Void, Never>?
-    // The resident process forgets this with the connection, so every new one repeats it.
+    // Resend on reconnect because the resident forgets each connection's state.
     var watched = Watched(page: true, session: nil) {
         didSet {
             guard watched != oldValue else { return }

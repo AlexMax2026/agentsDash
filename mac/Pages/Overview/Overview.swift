@@ -1,7 +1,5 @@
 import SwiftUI
 
-// What runs now and what this Mac does for it at the top, then models and what is left, bars for the past week and day, and every
-// session of the week on the right.
 struct Overview: View {
     @ObservedObject var m: AppState
     @ObservedObject private var store: OverviewStore
@@ -27,7 +25,6 @@ struct Overview: View {
                 }.coordinateSpace(.named(HoverTip.space)).overlay { HoverTipLayer(tip: tip) }
             } else {
                 VStack {
-                    if m.choosesComputer { ComputerPicker(m: m).padding(.top, 12) }
                     if let issue = store.issue {
                         UnreadIndex(reason: issue)
                     } else {
@@ -66,7 +63,7 @@ struct Overview: View {
 
     private func machine(_ report: OverviewReport, column: CGFloat, margin: CGFloat, header: HourHeader) -> some View {
         HStack(spacing: 0) {
-            OverviewLive(report: report, tip: tip, cursor: cursor, margin: margin, header: header) { m.navigate(.monitor) }
+            OverviewLive(report: report, selection: m.view.overview, tip: tip, cursor: cursor, margin: margin, header: header) { m.navigate(.monitor) }
             Hairline(vertical: true)
             OverviewMac(
                 store: m.mac, helper: m.powerHelper, end: report.pace.time(OverviewPace.points - 1),
@@ -87,7 +84,6 @@ struct Overview: View {
                 Image(systemName: "chart.xyaxis.line").font(.system(size: 24)).foregroundStyle(secondaryInk)
                 Text("No activity recorded yet").font(.headline)
                 Note(text: "Sessions, model usage and trends appear after the collector indexes your first session.")
-                if m.choosesComputer { ComputerPicker(m: m) }
                 Button {
                     m.settingsRoute = SettingsRoute(.sources)
                     m.navigate(.settings)
@@ -115,7 +111,7 @@ struct Overview: View {
                 Hairline()
                 HStack(alignment: .top, spacing: 0) {
                     OverviewModels(
-                        m: m, usage: report.usage, tip: tip, width: column * 2 + 0.7, margin: margin)
+                        m: m, usage: report.usage, focus: report.activity[m.view.overview], tip: tip, width: column * 2 + 0.7, margin: margin)
                         .padding(.vertical, rows.middleInset)
                     Hairline(vertical: true)
                     OverviewLimits(

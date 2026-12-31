@@ -11,7 +11,7 @@ use std::collections::BTreeMap;
 #[derive(Clone, PartialEq)]
 pub struct Family {
     pub app: App,
-    /// The name of a model contains one of these. Without any, every model counts.
+    /// Empty keywords match every model.
     pub words: Vec<String>,
 }
 

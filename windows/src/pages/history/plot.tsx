@@ -1,5 +1,4 @@
-// What the calendar, the bars and the working hours of History share. They stand in one row of the page, so each has the
-// same parts at the same heights. Parity with WeekGrid.swift and ActivityKey.swift in mac/Pages/History.
+// Align calendar, bars and work hours with WeekGrid.swift and ActivityKey.swift in mac/Pages/History.
 import { useState, type MouseEvent, type ReactNode } from "react";
 import { SeriesMark } from "../../shared/components/SeriesMark";
 import { useHeat } from "../../shared/heat";
@@ -31,7 +30,7 @@ export function boxOf(step: number, rowHeight: number, { column, row }: Cell): B
   return { x: column * step + gap / 2, y: row * rowHeight + 1.5, width: step - gap, height: rowHeight - 3 };
 }
 
-/** A box with a radius of its own at each corner, clockwise from the top left. */
+/** Corner radii run clockwise from the top left. */
 export function boxPath({ x, y, width, height }: Box, radii: [number, number, number, number]): string {
   const [a, b, c, d] = radii.map((radius) => Math.min(radius, width / 2, height));
   const turn = (radius: number, dx: number, dy: number) => `a${radius} ${radius} 0 0 1 ${dx * radius} ${dy * radius}`;
@@ -67,7 +66,7 @@ export function Axis({ labels, step, width }: { labels: AxisLabel[]; step: numbe
   );
 }
 
-/** Cells for the weekdays below each other. The calendar has a column for each week, the working hours for each hour. */
+/** Weekdays are rows. Columns represent weeks or hours. */
 export function WeekGrid({ name, columns, labels, ringed, onPoint, onPick, children }: {
   /** For a screen reader. */
   name: string;
@@ -117,7 +116,6 @@ export function WeekGrid({ name, columns, labels, ringed, onPoint, onPick, child
   );
 }
 
-/** The key of a plot, then its facts. Under the pointer, the reading of one mark takes the place of the facts. */
 export function PlotFooter({ children, facts, reading }: { children: ReactNode; facts: ReactNode; reading: ReactNode }) {
   return (
     <div className="plot-footer digits">
@@ -130,18 +128,15 @@ export function PlotFooter({ children, facts, reading }: { children: ReactNode; 
   );
 }
 
-/** The first of the texts that fits into the rest of a row. */
 export function FittingText({ texts, help }: { texts: string[]; help?: string }) {
   const [ref, fitting] = useFitting<HTMLSpanElement>(texts.length, texts.join());
   return <span className="fitting hint" ref={ref} title={help}>{texts[texts.length - Math.max(1, fitting)]}</span>;
 }
 
-/** As many entries as the row has room for. A list opens with the others. */
 export function FittingKey({ items, most, entry, children }: {
   items: KeyItem[];
   most: number;
   entry: (item: KeyItem, index: number, before: KeyItem | null) => ReactNode;
-  /** Stands behind the entries. */
   children?: ReactNode;
 }) {
   const { open, setOpen, root } = usePopup(items.map(({ name }) => name).join());
@@ -192,11 +187,9 @@ export function FittingKey({ items, most, entry, children }: {
   );
 }
 
-/** The colors of a chart. The pointer on one dims the marks of the others. */
 export function ColorKey({ items, values = false, lit, focus, onFocus, children }: {
   items: KeyItem[];
   values?: boolean;
-  /** Whether the mark under the pointer has a color. */
   lit?: (index: number) => boolean;
   focus: number | null;
   onFocus: (index: number | null) => void;

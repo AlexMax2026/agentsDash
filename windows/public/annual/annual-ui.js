@@ -55,11 +55,11 @@ const AnnualView = (() => {
       if (!blob) { button.disabled = false; status.textContent = tr("导出失败，请重试","Export failed. Retry."); return; }
       const name = `agentsDash-${year}-${zh?"zh":"en"}-${edition}.png`;
       try {
-        const saved = await save(blob,name);
+        const result = await save(blob,name);
         if (status.dataset.busy === "changed") return;
-        if (!saved) { status.textContent = "1800 × 3900"; return; }
+        if (result !== true && !result?.saved) { status.textContent = "1800 × 3900"; return; }
         status.textContent = save === browserSave ? tr("已开始下载","Download started") : tr("已导出 PNG","PNG exported");
-        inviteStar(status.textContent);
+        if (result.invite !== false) inviteStar(status.textContent);
       } catch {
         status.textContent = tr("导出失败，请重试","Export failed. Retry.");
       } finally { button.disabled = false; }

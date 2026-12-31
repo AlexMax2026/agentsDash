@@ -1,5 +1,4 @@
-//! When the user works: every message they sent themself, over all history. Tokens would also count
-//! the hours in which agents run alone.
+//! Count human messages across history. Tokens include unattended work.
 use super::{
     history::charts::{HeatScale, Steps},
     report_lost,
@@ -30,9 +29,8 @@ pub struct WorkScope {
 /// Messages by the start of their quarter of an hour.
 type Slots = BTreeMap<i64, i64>;
 
-/// The messages of each hour of the week, on the clock of this computer. Subagents get their
-/// messages from the session that started them, so those are left out. A message belongs to every
-/// model that answered in its turn.
+/// Group human messages by local weekday and hour. Exclude inherited subagent prompts and credit
+/// every model that answered the turn.
 pub fn work(paths: &Paths, s: &WorkScope) -> Result<Value> {
     let term = s.search.trim().to_lowercase();
     let snapshot = Snapshot::open_wide_for(paths, &Reach::new(paths, &s.computer)?)?;

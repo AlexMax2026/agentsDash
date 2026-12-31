@@ -10,8 +10,7 @@ pub(crate) use format::{
     is_later as codex_is_later, limited_models, measured as codex_measured, thread as codex_thread,
 };
 
-// Count the embedded representation only. A local path, URL or file
-// reference does not tell us how many bytes were sent.
+// Paths and URLs reveal no byte count. Count only embedded data.
 fn embedded(v: &V) -> Option<&str> {
     let (_, body) = v.as_str()?.strip_prefix("data:")?.split_once(";base64,")?;
     Some(body)

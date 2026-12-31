@@ -1,4 +1,4 @@
-//! What one session did on one UTC day, added up by quarter hour and profile list.
+//! Quarter-hour sums by session, UTC day and profile list.
 //!
 //! ```text
 //! data     = checksum, 4 bytes | rows
@@ -105,7 +105,7 @@ impl Tier {
     }
 }
 
-/// What the sums take from one event. Reports fill it from a `Scan`, without building a `Fact`.
+/// Reports populate this from a `Scan` without constructing a `Fact`.
 #[derive(Clone, Copy, Debug)]
 pub struct Counted<'a> {
     pub kind: Kind,
@@ -179,8 +179,8 @@ pub struct Sums {
     pub tiers: [Tier; TIERS],
 }
 impl Sums {
-    /// Adds another set. `minutes`, `offset` and `span` come out right only for two sets of the
-    /// same slot, so a caller that joins slots must track activity itself.
+    /// Only same-slot merges preserve `minutes`, `offset` and `span`. Track activity separately
+    /// across slots.
     pub fn add(&mut self, other: &Self) {
         if other.events > 0 {
             self.reach(other.offset, other.offset.saturating_add(other.span));
@@ -230,9 +230,8 @@ impl Sums {
         self.bytes().saturating_sub(self.sent)
     }
 
-    /// The responses with a price, split into those up to `limit` input tokens and those above it.
-    /// Without a limit all are in the first part. None when no group starts at this limit, and
-    /// then only the events themselves can tell.
+    /// Split priced responses at `limit` input tokens (inclusive). Without a limit all fall in the
+    /// first group. An unknown boundary returns None and requires individual events.
     pub fn priced(&self, limit: Option<i64>) -> Option<[Tier; 2]> {
         let above = match limit {
             Some(limit) => above(&LIMITS, &self.tiers[UNPRICED + 1..], limit)?,
@@ -427,8 +426,8 @@ fn add_reported(sum: &mut Option<i64>, value: Option<i64>) {
 /// By slot of the day, 0 to 95, and profile list.
 pub type Rows = BTreeMap<(u8, Linked), Sums>;
 
-/// Adds up events of one session and one day, in any order. Times before 1970 count as the start
-/// of slot 0. Writing and rebuilding both use this function.
+/// Writers and rebuilds sum one session's day in any order. Pre-1970 times clamp to the start of
+/// slot 0.
 pub fn compute(facts: &[Fact]) -> Rows {
     let mut rows = Rows::new();
     // Neighbors mostly share a row, which saves looking it up for each event.
@@ -505,10 +504,9 @@ fn bits(set: &[bool]) -> u64 {
         .fold(0, |bits, &set| bits << 1 | u64::from(set))
 }
 
-/// Calls `row(slot, profiles, sums)` in stored order, by slot and list. The references are valid
-/// during the call only. Nothing is allocated per row. Fields that this version does not know are
-/// skipped. After an error the rows seen so far must not be used. Data that was changed, cut off
-/// or written for another row than `id` gives an error before the first call.
+/// Visit rows in stored slot and profile order without per-row allocations. References last only
+/// for the callback. Skip unknown fields. Discard all results on error. Changed or truncated data
+/// and mismatched IDs fail before the first callback.
 pub fn decode(id: EventId, data: &[u8], mut row: impl FnMut(u8, &[u32], &Sums)) -> Result<()> {
     let rows = seal(id)?.open(data).context("Damaged rollup")?;
     ensure!(!rows.is_empty(), "Damaged rollup");

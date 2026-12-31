@@ -174,7 +174,6 @@ final class EvalStore: ObservableObject {
         form.tools = "None"
         form.rounds = 1
         form.interval = 0
-        // A low effort keeps a test short. A client also needs time to start.
         form.effort = form.signedIn ? "low" : nil
         form.timeout = form.signedIn ? 180 : 60
         choose(tier: form.signedIn && form.allowsVision ? "Dubias" : form.tier)
@@ -225,7 +224,6 @@ final class EvalStore: ObservableObject {
         if offset != 0 { offset = 0 }
         tab = "Library"
     }
-    // Targets a model from another page while preserving any user-entered API origin and other settings.
     func prepare(_ model: String) {
         let entry: String? = switch ModelFamily(model: model) {
         case .claude: "Claude Code"

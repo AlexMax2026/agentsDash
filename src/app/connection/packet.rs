@@ -35,7 +35,7 @@ pub(super) struct Header {
     pub have: Vec<Have>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub now: Option<live::Message>,
-    /// What this computer has of the live state of the other one. Without it, it needs everything.
+    /// Omit the peer position to request a full live snapshot.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub now_have: Option<live::Position>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -330,7 +330,6 @@ impl Engine {
     }
 }
 
-/// What the writer has for one message.
 #[derive(Default)]
 struct Answer {
     have: Vec<Have>,

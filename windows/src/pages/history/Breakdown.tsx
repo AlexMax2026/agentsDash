@@ -30,7 +30,7 @@ export const wholeOf = ({ apps, models, points, total }: Report): Point => ({
 
 export function Breakdown({ point, waiting = false }: {
   point: Point;
-  /** The numbers are of another period. They keep the layout and do not show. */
+  /** Hide stale values without shifting layout. */
   waiting?: boolean;
 }) {
   const { stats } = point;
@@ -45,7 +45,7 @@ export function Breakdown({ point, waiting = false }: {
   );
 }
 
-/** The days or hours up to now. They are a report of their own, whatever dates the calendar shows. */
+/** Rolling ranges end now regardless of the calendar selection. */
 export function RecentBreakdown({ range, meanwhile }: { range: "7d" | "24h"; meanwhile: Point }) {
   const { readStatistics } = useApp();
   const filters = useStatisticsFilters();

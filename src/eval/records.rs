@@ -1,4 +1,4 @@
-//! The library as records, and what of it never leaves this computer.
+//! Evaluation records and local-only data.
 //!
 //! ```text
 //!              encode                                      restore
@@ -116,7 +116,7 @@ pub(super) fn control(run: &Key) -> Key {
     hash.finalize().as_bytes()[..16].try_into().unwrap()
 }
 
-/// Tells the identity of a run by its number. None when nobody knows the run any more.
+/// Resolve local run numbers, returning None for forgotten runs.
 type Runs<'a> = &'a dyn Fn(i64) -> Result<Option<Key>>;
 
 pub(super) fn run(db: &Connection, id: i64, own: Key, runs: Runs) -> Result<Run> {
@@ -376,10 +376,9 @@ pub(super) fn all(
     Ok(all)
 }
 
-/// How much of the library a question needs. The jobs always come with it.
+/// Jobs always accompany the requested library subset.
 #[derive(Clone, Copy, PartialEq)]
 pub(super) enum Want {
-    /// The rounds in progress.
     Open,
     /// Those of every job that is in progress or that could not finish.
     Jobs,
@@ -444,7 +443,7 @@ pub(super) fn load(paths: &Paths, want: Want) -> Result<Connection> {
     assemble(records, here.as_ref(), want)
 }
 
-/// The same for the evaluations of another computer. It has neither jobs nor answers.
+/// Peer evaluations exclude jobs and answers.
 pub(super) fn shared(history: &Connection, book: i64) -> Result<Connection> {
     assemble(
         all(history, None, &format!("b.id={book}"))?,
@@ -681,7 +680,6 @@ pub(super) fn setting<T: serde::de::DeserializeOwned>(
     Ok(value.transpose()?)
 }
 
-/// Returns the numbers of the jobs that a list shows.
 fn restore_local(here: &Connection, db: &Connection) -> Result<BTreeSet<i64>> {
     let mut jobs = BTreeSet::new();
     let mut query = here.prepare(
@@ -805,7 +803,7 @@ pub(super) fn numbers_of<'a>(
     }
     Ok(found)
 }
-/// What stays here of a run: its answers and the address that it asked.
+/// Keep replies and destination addresses local.
 pub(super) fn save_private(here: &Connection, key: &Key, run: Option<&Run>) -> Result<()> {
     let id = hex(key);
     let answers: Answers = run

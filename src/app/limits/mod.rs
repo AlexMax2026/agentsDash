@@ -1,5 +1,4 @@
-//! What is left of each subscription, and what was left before. A client says it when asked, and its
-//! logs hold some of it.
+//! Subscription limits from client queries and logs.
 //!
 //! ```text
 //! clients -- ask -+-> history -> Book -+-> left    Overview
@@ -7,12 +6,8 @@
 //!                                      `-> stored  the command line
 //! ```
 //!
-//! A limit belongs to an account and not to a computer. Each computer keeps who was signed in when, and
-//! the page finds the account of its tokens that way, because most logs do not name it. The books of
-//! other computers are in the history too.
-//!
-//! The resident process asks while the agents work. A visible page asks too, unless the last answer is
-//! still new.
+//! Limits follow accounts across computers. Attribute tokens using sign-in history because most
+//! logs omit accounts. The resident polls active clients. Visible pages refresh stale readings.
 mod book;
 mod left;
 mod page;
@@ -44,7 +39,7 @@ use std::{collections::BTreeMap, fs, process::Command, thread, time::Duration};
 const WAIT: Duration = Duration::from_secs(30);
 /// How often a client is asked while it works.
 const OFTEN: Duration = Duration::from_secs(5 * 60);
-/// How often it is asked otherwise. The subscription can be in use on another computer.
+/// Idle clients may still use the subscription elsewhere.
 const SELDOM: i64 = 60 * 60_000;
 /// An answer is as good as a new one for this long.
 const FRESH: i64 = 4 * 60_000;
@@ -206,7 +201,7 @@ impl Client {
     }
 }
 
-/// What the clients said last that is not in their logs, without asking any.
+/// Last non-log readings without querying clients.
 pub(super) fn stored(paths: &Paths) -> Outcome<Value> {
     let book = Book::told(paths)?;
     let mut answers = BTreeMap::new();

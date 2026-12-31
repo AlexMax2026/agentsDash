@@ -14,7 +14,7 @@ interface Shown {
   summary: boolean;
   expanded: ReadonlySet<EventId>;
   pinned: boolean;
-  /** What to select at a new place. Until its calls are there, the old ones stay and the page keeps its height. */
+  /** Retain old rows and page height until the new selection loads. */
   next?: { selection: EventId | null };
 }
 const START: Shown = { place: null, data: null, selection: null, summary: false, expanded: new Set(), pinned: false };
@@ -59,10 +59,10 @@ export function useTrace(
   const following = live && (listed ? isRunning(listed.row) : data?.running === true);
   // Reading stops in the background, but never before the first answer.
   const idle = (pinned && following) || (follows && !(windowFocused && windowVisible) && data !== null);
-  // A refresh moves the edges of the list. That alone changes nothing, since the row has the numbers of the range.
+  // Moving boundaries alone leave the session row's totals unchanged.
   const { start: _start, end: _end, ...unscoped } = query;
   const question = JSON.stringify([listed && !place ? unscoped : query, listed?.row, revision]);
-  // The raw view also shows lines that are no events, and agy rewrites a step while it runs. The row tells neither.
+  // Rows omit unindexed raw lines and in-progress agy rewrites.
   const unseen =
     listed !== undefined &&
     follows &&
@@ -142,7 +142,6 @@ export function useTrace(
       const patch: Partial<Shown> = { selection: event?.id ?? null, summary: !event || event.kind === "Turn" };
       if (event && data) {
         patch.expanded = new Set(expanded).add(data.root(event).id);
-        // It is on another page of the raw view.
         if (raw && !data.rows.includes(event.id)) {
           patch.place = { ...query, anchor: event.id };
           patch.pinned = false;

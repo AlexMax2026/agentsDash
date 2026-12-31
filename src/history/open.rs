@@ -1,4 +1,4 @@
-//! Opens the history of this computer for writing, in whatever state its files are.
+//! Open local history for writing.
 //!
 //! ```text
 //! damaged file -------> rescue -------+

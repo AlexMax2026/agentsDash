@@ -350,7 +350,6 @@ fn populate(src: &Connection, tx: &Connection) -> Result<()> {
     settle(tx, &mut dims)
 }
 
-/// Everything that is derived from rows, after they were put into an empty file.
 fn settle(tx: &Connection, dims: &mut Dims) -> Result<()> {
     let mut scan =
         tx.prepare("SELECT key FROM record WHERE book=1 AND kind=1 AND body IS NOT NULL")?;

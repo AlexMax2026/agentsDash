@@ -1,6 +1,6 @@
 import SwiftUI
 
-// The same columns for the header, every row and the panel below, so one time axis runs through all.
+// Align header, rows and usage panel on one time axis.
 struct BoardLayout: Equatable {
     static let margin: CGFloat = 19
     let size: CGSize
@@ -71,7 +71,6 @@ struct MonitorPage: View {
                     let usage = LiveUsage(report, priced: m.view.live.priced)
                 {
                     let ranking = m.view.live.order.ranking(report.lanes, priced: usage.priced)
-                    // The timers tick between two reads.
                     TimelineView(.periodic(from: origin, by: running ? 1 : 3600)) { tick in
                         let clock = m.paused ? LiveClock.paused(report)
                             : .reading(report, at: tick.date.ms, failing: live.issue != nil)
@@ -100,7 +99,7 @@ struct MonitorPage: View {
     }
 }
 
-// The first read takes a tenth of a second, so only a slow one shows that it goes on.
+// Delay progress to avoid flashing during typical 100 ms reads.
 private struct FirstRead: View {
     @State private var slow = false
 
@@ -164,7 +163,7 @@ private struct MonitorBoard: View {
             }
             quiet = board[.quiet]
         }
-        // A computer that went silent is worth a look, so its rows do not fold with the quiet ones.
+        // Keep unresponsive computers visible when quiet rows collapse.
         entries += quiet.filter(\.outdated).map(Entry.lane)
         let folded = quiet.filter { !$0.outdated }
         if !folded.isEmpty {
@@ -185,7 +184,6 @@ private struct MonitorBoard: View {
     // The lines of a row come with the next report after a click on it.
     private func shows(_ lane: LiveReport.Lane) -> Bool { live.opened == lane.id && (lane.timeline?.detail != nil || lane.remote) }
 
-    // Where each session row starts, to count the ones below the fold.
     private func tops(_ entries: [Entry]) -> [CGFloat] {
         var y: CGFloat = 0
         return entries.compactMap { entry in
@@ -244,7 +242,6 @@ private struct MonitorBoard: View {
         .coordinateSpace(.named(BoardPointer.space))
     }
 
-    // A first start has nothing to look back on. The list says so.
     private var warns: Bool { clock.seen > 0 && (clock.stale || (m.paused && live.issue != nil)) }
 
     private var warning: some View {
@@ -438,7 +435,6 @@ private struct MonitorBoard: View {
     }
 }
 
-// A mark of the timeline beside its name. Work sits above or below the middle line, as in the rows.
 struct TrackSwatch: View {
     static let width: CGFloat = 11
     let key: TrackKey
@@ -464,7 +460,6 @@ struct TrackSwatch: View {
 }
 
 extension View {
-    // The pointer over a name dims everything else in the rows.
     func lights(_ key: TrackKey, _ lit: Binding<TrackKey?>) -> some View {
         contentShape(Rectangle()).onHover { over in
             // The next name can take over before this one is left.

@@ -1,9 +1,8 @@
 import Foundation
 import os
 
-// Runs Apple's `powermetrics`, which needs root, and keeps its latest sample with the share of each
-// agent. It stops soon after the last request, so it never runs unattended. Reading IOReport here
-// cannot replace it: on the M5 Pro the CPU and neural engine energy only move while powermetrics samples.
+// M5 Pro CPU and neural energy counters advance only during root powermetrics sampling. Stop after requests
+// cease.
 final class PowerSampler: @unchecked Sendable {
     private let queue = DispatchQueue(label: PowerIdentity.service + ".sampler")
     private let log = Logger(subsystem: PowerIdentity.service, category: "power")

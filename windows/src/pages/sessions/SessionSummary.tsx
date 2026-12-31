@@ -18,7 +18,6 @@ const PARTS: [Part, string][] = [["all", "Whole session"], ["main", "Main agent"
 /** With subagents, the chart and mix show the chosen part, while model costs split into Main and Sub. */
 export function SessionSummary({ row, family, part, onPart, report, issue, width }: {
   row: SessionRow;
-  /** Only for a session with subagents. */
   family?: Family;
   part: Part;
   onPart: (part: Part) => void;

@@ -1,6 +1,6 @@
 import SwiftUI
 
-// The values under the pointer. Charts change it without drawing the page again.
+// Isolate hover changes from page redraws.
 @MainActor
 final class HoverTip: ObservableObject {
     static let space = "tip"

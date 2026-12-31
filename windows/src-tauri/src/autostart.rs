@@ -88,8 +88,7 @@ mod win {
     }
 }
 
-/// Registers login autostart once on first launch of a non-isolated installed build.
-/// Once initialized, disabling autostart in Settings stays disabled across restarts and upgrades.
+/// Register only on first installed, non-isolated launch. Preserve opt-outs across upgrades.
 pub fn ensure_default_on_first_run(paths: &Paths) {
     if cfg!(debug_assertions)
         || std::env::var_os("AGENTSDASH_STATE").is_some()

@@ -1,5 +1,5 @@
-//! Resource Optimize. The two clients select opaque scan identities. The host alone
-//! schedules work and owns the sleep assertion. No process arguments are persisted.
+//! Clients select opaque scan IDs. Only the host schedules work and owns sleep assertions. Never
+//! persist process arguments.
 //!
 //! ```text
 //! Swift / Tauri -> command -> scan -> classify -> store + report

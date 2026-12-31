@@ -1,5 +1,4 @@
-// Names, colors, and orders History chart counts from the core.
-// Parity with ActivityCalendar.swift, Breakdown.swift and UsageBars.swift in mac/Pages/History.
+// Match ActivityCalendar.swift, Breakdown.swift and UsageBars.swift in mac/Pages/History.
 import {
   compact,
   countLabel,
@@ -50,7 +49,7 @@ export const METRICS: Record<Metric, MetricRule> = {
   "Models used": { title: "Models used", icon: "square.stack.3d.up", tint: "sky", chart: "models", text: number },
 };
 
-/** The hours of a day have no count of distinct models. The calendar keeps its choice until the user is back. */
+/** Hours lack distinct model counts. Restore the calendar metric on return. */
 export function hourlyMetric({ historyMetric, historySegment }: ViewSelection): Metric | "Sent" | "Received" {
   const metric = historyMetric === "Models used" ? "Bytes" : historyMetric;
   return metric === "Bytes" && historySegment !== "Total" ? historySegment : metric;
@@ -61,7 +60,6 @@ export type Span = [start: number, end: number];
 export const spans = (edges: number[]) => edges.slice(1).map((end, i): Span => [edges[i], end]);
 export const overlap = (a: Span | null, b: Span) => a !== null && a[0] < b[1] && a[1] > b[0];
 
-/** Dates of more than a year need their year. */
 export const rangeDate = (ms: number, long: boolean) => (long ? historyDate : shortDay)(new Date(ms));
 
 export interface AxisLabel {
@@ -90,7 +88,7 @@ export function monthLabels(intervals: Span[], lead = 0, rows = 1): AxisLabel[] 
   });
 }
 
-/** What leads a day: one agent or model, several with the same amount, or without an amount every model of the day. */
+/** Include ties, or all models when no amounts are available. */
 export interface Leaders {
   names: string[];
   tones: SeriesTone[];
@@ -113,7 +111,6 @@ export function leadersOf({ amounts, leaders, names, series }: DayChart): (Leade
 export const leads = ({ versions }: DayChartSeries, places: number[]) =>
   versions.some(([place]) => places.includes(place));
 
-/** Claude 3  ·  GPT 2 */
 export function familySummary(names: string[]): string {
   const counts = new Map<string, number>();
   for (const name of names) {
@@ -123,10 +120,9 @@ export function familySummary(names: string[]): string {
   return [...counts].map(([family, count]) => `${family} ${number(count)}`).join("  ·  ");
 }
 
-/** An agent, a tier such as Opus or a maker such as Claude. The core leaves the name of an unknown one empty. */
+/** The core leaves unknown series names empty. */
 const seriesName = (name: string, byApp: boolean) => (byApp ? agentName(name) : name || "Unknown");
 
-/** Opus led 79 days  ·  Opus 5.5 on 70 days, Opus 5 on 8 */
 export function tallySummary({ days, family, name, versions }: DayChartSeries, names: string[], byApp: boolean, verb: string) {
   const total = `${seriesName(name, byApp)} ${verb} ${countLabel(days, "day")}`;
   if (!family) return total;
@@ -142,7 +138,7 @@ export interface KeyItem {
   tone: SeriesTone;
   family: ModelFamily | null;
   logo: string | null;
-  /** The entries with the highest amounts stay when the row runs out of width. */
+  /** Keep the largest amounts visible first. */
   amount: number;
   value: string;
   share?: string;
@@ -231,7 +227,7 @@ export function sortRows(rows: Breakdown[], { ascending, column }: HistoryOrder,
 
 export const rowColor = (name: string, byApp: boolean) => toneColor(byApp ? agentTone(name) : modelInfo(name).tone);
 
-/** The highest amounts of at most 18 equal parts of a range, which is as many bars as the figures have room for. */
+/** Peaks of up to 18 equal intervals to fit the available width. */
 export function sparkValues(values: number[]): number[] {
   const step = Math.max(1, Math.ceil(values.length / 18));
   return Array.from({ length: Math.ceil(values.length / step) }, (_, i) =>

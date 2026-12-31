@@ -47,7 +47,6 @@ final class LiveStore: ObservableObject {
     // False while the window is minimized or covered.
     @Published var visible = true
     @Published var opened: String?
-    // How wide the time axis is on the page.
     var width: CGFloat = 0
 
     let zoom = TimelineZoom(page: .monitor, limits: LiveSelection.bounds)
@@ -74,7 +73,7 @@ final class LiveStore: ObservableObject {
             }
             try Task.checkCancellation()
             loaded = Date()
-            // First, because it also takes the only computer off the sessions, as in the report before.
+            // Normalize the single computer before comparing with the previous report.
             next.restrictRemoteWords(host?.state?.connection?.liveWords)
             if request.bars { drawn = (scope, loaded) } else if let report { next.keepBars(of: report) }
             issue = nil

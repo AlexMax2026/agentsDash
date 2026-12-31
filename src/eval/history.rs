@@ -6,8 +6,7 @@ use super::{
 use crate::history::facts::{Change, Fields, Kind};
 use std::collections::HashMap;
 
-/// How far an evaluation got. When two books hold the same run (e.g., after
-/// copying a folder), the further one counts.
+/// If copied books share a run, keep the one with more progress.
 fn progress(change: &Change) -> Result<(u32, i64, i64)> {
     if change.kind == Kind::Evaluation && change.format == 2 {
         let usage: Vec<Expired> = serde_json::from_slice(change.body.as_deref().unwrap_or(b"[]"))?;

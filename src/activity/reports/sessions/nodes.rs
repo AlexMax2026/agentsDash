@@ -1,5 +1,4 @@
-//! What the inspector shows for each event of a turn besides what the log says: what is below it,
-//! whether that failed, how long a call took and the sums of the logged bytes.
+//! Derive child events, failures, call duration and logged bytes for the inspector.
 use crate::{
     activity::adapters::Usage,
     history::store::{Kind, link::CLASSES},

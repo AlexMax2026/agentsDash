@@ -6,7 +6,7 @@ struct OverviewSeries: Hashable, Decodable, Sendable {
 
     private enum Key: String, CodingKey { case name, tone }
 
-    // The helper names an app as the logs do, and sends no name for what they name no model or app for.
+    // The helper leaves unnamed apps or models blank.
     init(from decoder: Decoder) throws {
         let values = try decoder.container(keyedBy: Key.self)
         name = try agentName(values.decode(String.self, forKey: .name)).known
@@ -56,7 +56,6 @@ struct ClientLimits: Decodable, Sendable {
     // The main limits have the first two places, and all others share the third.
     let bars: [LimitBar?]
     let plan: String?
-    // Why it has not answered since.
     let issue: String?
 }
 
@@ -67,9 +66,8 @@ struct LimitBar: Decodable, Sendable {
         // Empty when it covers every model.
         let models: String
         let minutes, time: Int
-        // The share that is left.
         let left: Double
-        // The share of the period before the reset. Nil when the app does not say when that is.
+        // Fraction of time remaining, nil without a reset time.
         let rest: Double?
         let resetsIn: Int?
         // Nil when it lasts until the reset.
@@ -85,7 +83,6 @@ struct LimitBar: Decodable, Sendable {
     // The models that all these limits are for. Nil when they differ.
     let models: String?
     let limits: [Limit]
-    // The one with the least left.
     let least: Int
 
     var shown: Limit { limits[least] }

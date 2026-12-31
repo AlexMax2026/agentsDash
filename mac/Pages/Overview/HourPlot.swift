@@ -1,6 +1,6 @@
 import SwiftUI
 
-// The minute under the pointer. All four charts of the last hour mark it together.
+// Synchronize hover across all four charts.
 @MainActor
 final class HourCursor: ObservableObject {
     @Published var point: Int?
@@ -19,10 +19,8 @@ struct HourHeader {
     }
 }
 
-// The last hour as 60 points, one per minute. The amount of a peak goes above the plot, the times below it.
 struct HourPlot {
     let size: CGSize
-    // The value at the upper edge of the plot.
     let top: Double
     static let peakInset: CGFloat = 17
     private let below: CGFloat = 19, right: CGFloat = 5

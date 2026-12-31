@@ -14,7 +14,6 @@ pub(crate) enum Damaged {
     Keys,
     /// A record or a derived row of this session.
     Session(u32),
-    /// A record, by its row number.
     Row(i64),
 }
 impl std::fmt::Display for Damaged {

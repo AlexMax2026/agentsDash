@@ -44,20 +44,19 @@ extension AppState {
         edit { $0.computer = id }
     }
 
-    // Returns false and clears the choice when the requested computer is gone so the page reads again.
+    // Clear vanished computers and return false to trigger a new read.
     func keep(_ found: [Computer]?, asked: String, scope: ReportScope? = nil) -> Bool {
         let found = found ?? []
         if computers != found { computers = found }
         // The history of a removed computer can still be asked for, which only the scope tells.
         let known = scope.map { $0.unknown != true } ?? found.contains { $0.choice == asked }
         if asked.isEmpty || asked == Computer.this || known { return true }
-        // The question of a row, or of a choice that has changed since.
         guard asked == query.computer else { return true }
         chooseComputer("")
         return false
     }
 
-    // For Settings, which has no report that names the computers. A failure leaves the list as it is.
+    // Settings has no report to supply computers. Keep the list on failure.
     func loadComputers() async -> Bool {
         guard let found = try? await Bridge.status.fetch(ComputersReply.self, ["computers"]), !Task.isCancelled
         else { return false }

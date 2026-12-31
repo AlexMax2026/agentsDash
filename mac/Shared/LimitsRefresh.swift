@@ -6,8 +6,8 @@ final class LimitsRefresh {
     private var asked = Date.distantPast
     private var asking: Task<Void, Never>?
 
-    // Recheck installations when returning to the page. The helper reuses fresh answers without
-    // launching the clients. Debounce rapid focus changes, then use the normal five-minute cadence.
+    // Debounce focus changes and recheck installations on return. The helper caches fresh answers between
+    // five-minute refreshes.
     func keepCurrent(_ host: HostConnection, _ refresh: () -> Void) async {
         var interval: TimeInterval = 2
         while !Task.isCancelled {

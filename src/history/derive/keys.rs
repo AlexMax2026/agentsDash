@@ -1,9 +1,6 @@
-//! Which sessions of another computer hold an event key.
-//!
-//! `identity` gives a key of this computer one owner. A copy can hold one twice between the
-//! two pages that move an event, so this index keeps every (key, session) pair. A row
-//! covers the keys from its first one up to the next row's, and equal keys share a row. The
-//! row number is the book above the 56 bits of a key, and the row at key 0 always exists.
+//! Peer copies can temporarily duplicate a key across move pages, so index every (key, session)
+//! pair. Equal keys share a row. Each row spans its first key up to the next row's first key. Row
+//! IDs place the book above the 56-bit key. Key 0 always has a row.
 use super::facts::{Damaged, damage::blame};
 use crate::history::store::codec::{Reader, Role, Seal, put};
 use anyhow::{Context, Result, ensure};

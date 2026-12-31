@@ -13,7 +13,7 @@ extension AppState {
     // The resident process counts at any time. Nil while nothing is known about now.
     var needs: Int? { host.state?.attention }
 
-    // The resident process keeps the marks and judges by them, so the page asks for the result.
+    // The resident process owns marks and evaluates their effects.
     func mark(_ lane: LiveReport.Lane, done: Bool) async {
         do {
             if done {

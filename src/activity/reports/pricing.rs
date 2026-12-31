@@ -7,7 +7,7 @@ use crate::{
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
-/// The list price of a web search in USD. It comes on top of the tokens.
+/// USD per web search in addition to token charges.
 pub(super) const SEARCH: f64 = 0.01;
 
 /// USD per million tokens.
@@ -243,9 +243,8 @@ impl ModelPrice {
         charge.parts(self, false)
     }
 
-    /// The cost of responses that are already added up, for those that have one. None when the sums
-    /// cannot tell: the price changes at another input size than they know, or it has no rate for a
-    /// kind of tokens that some of the responses used. Then price each response by itself.
+    /// Price individual responses when sums lack the required input threshold or rates for used
+    /// token types.
     pub(super) fn parts_sums(&self, sums: &Sums) -> Option<Priced> {
         let mut charges = self.charges(sums)?.into_iter().flatten();
         charges.try_fold(Default::default(), |total, charge| {
@@ -253,9 +252,8 @@ impl ModelPrice {
         })
     }
 
-    /// The charge up to `above` and the one beyond it. The outer None: no responses with a price
-    /// there. The inner None: no rate for a kind of tokens that some of them used. No charges at all
-    /// when the sums do not know this limit.
+    /// Charges up to and above `above`. Missing threshold yields None overall. Within each band,
+    /// outer None means no priced responses and inner None means a missing rate for used tokens.
     fn charges(&self, sums: &Sums) -> Option<[Option<Option<Priced>>; 2]> {
         let [standard, long] = sums.priced(self.above)?;
         let charge = |tier: &Tier, long: bool| {

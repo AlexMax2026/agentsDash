@@ -118,7 +118,6 @@ function Mini({ parts, whole = parts.reduce((sum, [, value]) => sum + value, 0) 
 }
 
 function ListMenu({ families, unfolded, onFold }: {
-  /** The sessions that have subagents. */
   families: string[];
   unfolded: ReadonlySet<string>;
   onFold: (ids: string[], open: boolean) => void;

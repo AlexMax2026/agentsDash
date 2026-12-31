@@ -266,9 +266,8 @@ impl Dims {
         Ok(())
     }
 
-    /// The stored form of a parsed event. `seq` is 0, and `link` has not run yet. `parent` is not
-    /// part of it. Fails for a kind, day or line number that the format cannot hold, and for token
-    /// usage on another kind than `Usage`.
+    /// Produce an unlinked fact with zero sequence and no parent. Reject unrepresentable kinds,
+    /// days or lines and token counts outside `Usage`.
     pub fn fact(
         &mut self,
         db: &Connection,
@@ -393,9 +392,8 @@ impl Dims {
         })
     }
 
-    /// The event again. `key` is the stored number as 14 hex digits and `parent` is the session's.
-    /// Every other field is as parsed, with the profile that the client recorded, not the linked
-    /// one.
+    /// Restore parsed fields with the original profile, session parent and stored key as 14 hex
+    /// digits.
     pub fn event(
         &mut self,
         db: &Connection,

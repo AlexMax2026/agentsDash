@@ -41,7 +41,7 @@ const TOP = 18;
 const GAP = 3;
 const AMOUNTS = 16;
 
-/** Where the parts of the chart are. `strip` has the dates, `drops` the percentages below them. */
+/** `strip` holds dates and `drops` the percentages below them. */
 function planOf(width: number, height: number, { end, start }: UsageAxis) {
   // Both units share one scale so dates stay fixed when switching to API value.
   const left = width < 540 ? 48 : 54;
@@ -151,23 +151,12 @@ function valuesBetween({ app, limits, slots }: UsageAgent, from: number, until: 
   };
 }
 
-/**
- * What is left of each limit and what was used over the same interval.
- *
- *     dates      Now, Resets, Full reset
- *     curves     100% to 0%, with a mark for each line at Now
- *     time       dates or times just below the 0% line
- *     drops      of the 7d limit, by interval
- *     bars       until now
- *     amounts    by interval
- */
 export function LimitChart({ agent, axis, unit }: {
   agent: UsageAgent; axis: UsageAxis; unit: Unit;
 }) {
   const [box, { width, height }] = useSize<HTMLDivElement>();
   const plan = useMemo(() => planOf(width, height, axis), [width, height, axis]);
   const { hide, show } = useTips();
-  // The time under the pointer, or the stretch that was measured.
   const [span, setSpan] = useState<[from: number, until: number] | null>(null);
   const press = useRef<{ x: number; y: number; state: "down" | "dragging" | "done" } | null>(null);
 
@@ -292,7 +281,6 @@ const Drawing = memo(function Drawing({ agent, axis, unit, plan }: {
   const shares = Math.max(0, ...marks.map(({ share }) => textWidth(share, 11.5, 600)));
   const names = marks.map(({ name }) => textWidth(name, 11.5));
   const widest = shares + 5 + Math.max(0, ...names);
-  // The marks stand in two columns beside Now, or before it when the chart ends too soon.
   const first = here + 10 + widest > width ? here - 10 - widest : here + 10;
   const places = spread(marks.map(({ used }) => y(used)), marks.map(() => 15), [TOP - 0.5, low + 2.5]);
 
@@ -488,7 +476,6 @@ function Curve({ limit: { curve, end, endsAtChange }, ink, weight, plan, now }: 
   );
 }
 
-/** The lines that reach Now with what is left of their limit, from the most to the least left. */
 function marksOf({ left, limits }: UsageAgent, mainModels: string) {
   const lines = limits.filter(({ current }) => current);
   return left
@@ -518,7 +505,7 @@ function datesOf({ credits, left }: UsageAgent, { end, now }: UsageAxis) {
   return dates.sort((a, b) => a.time - b.time);
 }
 
-/** Keeps texts in a row apart, in the order given and as close to their places as they fit. */
+/** Prevent label collisions without changing order. */
 export function spread(places: number[], sizes: number[], [low, high]: [number, number], gap = 0): number[] {
   const pass = (from: number[], direction: 1 | -1) => {
     const out = [...from];
